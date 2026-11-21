@@ -2,11 +2,12 @@ import { signal } from '@preact/signals';
 
 import { GamePhase, IN_GAME_PHASES } from '@yasq/shared';
 import { gameStatus } from '@globals';
-import { WithTooltip } from './Tooltip';
+
+import { Placement, WithTooltip } from './Tooltip';
 
 export const isGameSettingsOpen = signal(false);
 export const isHowToPlayOpen = signal(false);
-export const isLocalSettingsOpen = signal(false);
+export const isUserSettingsOpen = signal(false);
 
 export const GameHeader = () => {
   const { state, settings } = gameStatus.value;
@@ -24,7 +25,10 @@ export const GameHeader = () => {
     >
       <div className="header-buttons left">
         {showGameSettings && (
-          <WithTooltip text="Game Settings">
+          <WithTooltip
+            text="Game Settings"
+            placement={Placement.BELOW}
+          >
             <button
               type="button"
               id="game-settings-btn"
@@ -43,7 +47,10 @@ export const GameHeader = () => {
         {renderHeaderContent()}
       </p>
       <div className="header-buttons right">
-        <WithTooltip text="How to Play">
+        <WithTooltip
+          text="How to Play"
+          placement={Placement.BELOW}
+        >
           <button
             type="button"
             id="how-to-play-btn"
@@ -53,12 +60,15 @@ export const GameHeader = () => {
             ❔
           </button>
         </WithTooltip>
-        <WithTooltip text="Local Settings">
+        <WithTooltip
+          text="User Settings"
+          placement={Placement.BELOW}
+        >
           <button
             type="button"
-            id="local-settings-btn"
+            id="user-settings-btn"
             className="header-btn"
-            onClick={() => (isLocalSettingsOpen.value = true)}
+            onClick={() => (isUserSettingsOpen.value = true)}
           >
             ⚙️
           </button>

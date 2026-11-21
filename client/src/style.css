@@ -24,8 +24,9 @@
   --bg-sidebar-card: #2f3136;
   --bg-input: #1a1a1a;
   --bg-dropdown-menu: #23272a;
-  --bg-button-group: #202225;
+  --bg-radio-group: #202225;
   --bg-dark: #1e1f22;
+  --bg-hover: #282a2ef2;
   --text-main: rgba(255, 255, 255, 0.87);
   --text-muted: #b9bbbe;
   --border-muted: #4f545c;
@@ -77,8 +78,9 @@
   --bg-sidebar-card: #ffffff;
   --bg-input: #e3e5e8;
   --bg-dropdown-menu: #f2f3f5;
-  --bg-button-group: #ebedef;
+  --bg-radio-group: #ebedef;
   --bg-dark: #e3e5e8;
+  --bg-hover: #e1e1e3f2;
   --text-main: #213547;
   --text-muted: #5c5e66;
   --border-muted: #c4c7cc;
@@ -271,6 +273,7 @@ img {
   flex-direction: column;
   gap: var(--space-small);
   text-align: left;
+  overflow: visible;
 }
 
 .setting-item > span {
@@ -278,6 +281,32 @@ img {
   font-size: 0.8rem;
   font-weight: bold;
   text-transform: uppercase;
+}
+
+.setting-item .toggle-setting {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  padding-left: 5px;
+}
+
+.toggle-setting .info {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 1px;
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--text-muted);
+  border-radius: var(--border-radius-small);
+  outline-offset: 1px;
+  cursor: help;
+}
+
+.toggle-setting .info svg {
+  display: inline-block;
+  height: 1.3em;
+  color: var(--text-muted);
 }
 
 .joker-config-row {
@@ -406,10 +435,12 @@ button {
   cursor: pointer;
   transition: border-color 0.25s;
 }
-input:not(:disabled):hover,
-select:not(:disabled):hover,
-button:not(:disabled):hover {
-  border-color: var(--blurple);
+@media (hover: hover) {
+  input:not(:disabled):hover,
+  select:not(:disabled):hover,
+  button:not(:disabled):hover {
+    border-color: var(--blurple);
+  }
 }
 button:disabled,
 select:disabled {
@@ -422,10 +453,100 @@ select:disabled option {
   color: graytext;
 }
 
+.toggle-switch {
+  display: inline-block;
+  width: 100%;
+  padding-top: 0.25em;
+  padding-bottom: 0.25em;
+  --toggle-width: 3em;
+  --toggle-height: 1.6em;
+  --circle-gap: 0.15em;
+}
+.toggle-switch label {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  cursor: pointer;
+  color: var(--text-muted);
+}
+@media (hover: hover) {
+  .toggle-switch label:hover {
+    color: var(--text-main);
+  }
+}
+
+.toggle-switch-track {
+  position: relative;
+  flex: 0 0 var(--toggle-width);
+  height: var(--toggle-height);
+  border-radius: var(--toggle-height);
+  background: var(--border-muted);
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s;
+}
+.toggle-switch label:hover .toggle-switch-track {
+  background: var(--border-input-header);
+}
+
+/* Circle moving within the track */
+.toggle-switch-track::after {
+  content: '';
+  position: absolute;
+  top: var(--circle-gap);
+  left: var(--circle-gap);
+  width: calc(var(--toggle-height) - 2 * var(--circle-gap));
+  height: calc(var(--toggle-height) - 2 * var(--circle-gap));
+  border-radius: 50%;
+  background: var(--fixed-white);
+  transform: translateX(0);
+  transition:
+    transform 0.15s,
+    background-color 0.15s;
+  will-change: transform;
+}
+.toggle-switch input[type='checkbox'] {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+/* Checked state */
+.toggle-switch input[type='checkbox']:checked + label .toggle-switch-track {
+  background: var(--blurple);
+}
+.toggle-switch input[type='checkbox']:checked:hover + label .toggle-switch-track {
+  filter: brightness(1.08);
+}
+.toggle-switch input[type='checkbox']:checked + label .toggle-switch-track::after {
+  transform: translateX(calc(var(--toggle-width) - var(--toggle-height)));
+}
+/* Focused state */
+.toggle-switch input[type='checkbox']:focus-visible + label .toggle-switch-track {
+  outline: 3px solid var(--blurple);
+  outline-offset: 2px;
+}
+/* Disabled state */
+.toggle-switch input[type='checkbox']:disabled + label {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.toggle-switch input[type='checkbox']:disabled + label .toggle-switch-track::after {
+  background: var(--text-muted);
+}
+
 .divider {
   border: 0;
   height: 1px;
   background: var(--divider);
+  margin: 0;
+}
+
+.divider.dashed {
+  border-bottom: 1px dashed var(--divider);
+  height: 0;
+  background: none;
   margin: 0;
 }
 
@@ -600,11 +721,20 @@ select:disabled option {
   justify-content: center;
 }
 
-.local-settings {
+.user-settings {
   display: flex;
   flex-flow: column;
   gap: var(--space-large);
 }
+
+/*.user-settings > hr {*/
+/*  width: 100%;*/
+/*  margin: 0;*/
+/*  border: 0;*/
+/*  height: 0;*/
+/*  !*border-top: 1px solid rgba(0, 0, 0, 0.1);*!*/
+/*  border-bottom: 1px solid color-mix(var(--text-main) 30%, transparent);*/
+/*}*/
 
 .instructions-tab-content {
   display: flex;
@@ -843,16 +973,13 @@ select:disabled option {
   font-weight: 600;
 }
 
-.score-details-btn {
-  font-style: italic;
-}
-
 .arrow-indicator {
   border: solid currentColor;
   border-width: 0 2px 2px 0;
   display: inline-block;
   padding: 3px;
   transform: rotate(45deg);
+  translate: -3px 0;
   transition: all 0.2s ease;
   margin-top: 0;
   margin-bottom: 2px;
@@ -874,7 +1001,7 @@ select:disabled option {
   gap: var(--space-large);
 }
 
-input[type='radio']:checked + .btn-radio {
+input[type='radio']:checked + .radio-btn-label {
   background-color: var(--blurple);
   color: var(--fixed-white);
 }
@@ -1623,64 +1750,153 @@ kbd {
   padding-right: 10px;
 }
 
-.button-group {
+.radio-group {
+  --count: 1; /* number of radio items to select from */
+  --index: 0; /* index of currently selected item */
+  --pad: 4px; /* padding around the thumb of the currently selected item */
+  --gap: var(--space-tiny); /* spacing between items of the radio button group */
+
+  position: relative;
   display: flex;
   width: 100%;
-  box-sizing: border-box;
   margin: 0 auto;
-  padding: 4px;
-  background: var(--bg-button-group);
+  padding: var(--pad);
+  gap: var(--gap);
+  background: var(--bg-radio-group);
   border-radius: var(--border-radius-medium);
-  gap: var(--space-tiny);
+  box-sizing: border-box;
+  isolation: isolate;
 }
 
-.button-group input[type='radio'] {
+.radio-group input[type='radio'] {
   position: absolute;
   opacity: 0;
   width: 0;
   height: 0;
 }
 
-.button-group input[type='radio']:focus-visible + .btn-radio {
-  outline: 3px solid var(--accent-color, #5865f2);
-  outline-offset: 2px;
-  border-radius: var(--border-radius-small);
-}
-
-.btn-radio {
-  flex: 1;
-  margin: 0;
+.radio-btn-label {
+  position: relative;
   display: flex;
+  flex: 1 1 0;
   align-items: center;
   justify-content: center;
+  margin: 0;
   padding: 10px 5px;
-  cursor: pointer;
+  border-radius: var(--border-radius-small);
   font-weight: bold;
   font-size: 0.85rem;
-  border-radius: var(--border-radius-small);
-  transition: all 0.2s ease;
-  color: var(--text-muted);
   text-transform: uppercase;
+  color: var(--text-muted);
+  background-color: transparent;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+.radio-btn-label > span {
+  position: relative;
+  z-index: 2;
+}
+.radio-btn-label.active {
+  color: var(--fixed-white);
+}
+/* Phantom hover thumb on inactive options */
+.radio-btn-label:not(.active)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--border-radius-small);
+  background: var(--bg-hover);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+@media (hover: hover) {
+  .radio-btn-label:not(.active):hover {
+    color: var(--text-main);
+  }
+
+  .radio-btn-label:not(.active):hover::before {
+    opacity: 1;
+  }
 }
 
-.btn-radio:hover {
-  background: rgba(0, 0, 0, 0.1);
-  color: var(--text-main);
+/* Label of currently selected radio button */
+.radio-group input[type='radio']:checked + .radio-btn-label {
+  background-color: transparent;
+  color: var(--fixed-white);
 }
 
-input[value='0']:checked + .btn-radio.wrong {
+/* Label of currently keyboard-focused radio button */
+.radio-group input[type='radio']:focus-visible + .radio-btn-label {
+  outline: 3px solid var(--blurple);
+  outline-offset: 3px;
+  border-radius: var(--border-radius-small);
+}
+
+.radio-group,
+.radio-btn-label {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.radio-thumb {
+  --thumb-width: calc((100% - 2 * var(--pad) - (var(--count) - 1) * var(--gap)) / var(--count));
+
+  position: absolute;
+  top: var(--pad);
+  bottom: var(--pad);
+  left: var(--pad);
+  width: var(--thumb-width);
+  z-index: 0; /* below .radio-btn-label::before (z-index: 1) and label text (z-index: 2) */
+  border-radius: var(--border-radius-small);
+  background: var(--blurple);
+  pointer-events: none;
+  will-change: transform, background-color;
+
+  transform: translate3d(calc(var(--index) * (100% + var(--gap))), 0, 0);
+  transition:
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.15s;
+}
+.radio-thumb.wrong {
   background: var(--red);
-  color: var(--fixed-white);
 }
-
-input[value='0.5']:checked + .btn-radio.partial {
+.radio-thumb.partial {
   background: var(--yellow);
-  color: var(--fixed-white);
+}
+.radio-thumb.correct {
+  background: var(--green);
 }
 
-input[value='1']:checked + .btn-radio.correct {
-  background: var(--green);
-  color: var(--fixed-white);
+.radio-group:has(input[type='radio']:focus-visible),
+.radio-group:has(input[type='radio']:focus-visible) .radio-btn-label,
+.radio-group:has(input[type='radio']:focus-visible) .radio-thumb {
+  transition: none !important;
+}
+
+@keyframes key-commit {
+  0% {
+    outline-offset: 0;
+    filter: brightness(1.25);
+  }
+  100% {
+    outline-offset: 3px;
+    filter: brightness(1);
+  }
+}
+
+/* Small animation to clearly communicate that the selection is immediately logged in during keyboard movement */
+.radio-group:has(input[type='radio']:focus-visible) .radio-btn-label.active {
+  animation: key-commit 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radio-thumb,
+  .radio-group .radio-btn-label,
+  .radio-btn-label:not(.active)::before {
+    transition: none !important;
+    animation: none !important;
+  }
 }
 
 .track-details {
@@ -1701,9 +1917,15 @@ input[value='1']:checked + .btn-radio.correct {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: var(--space-medium);
-  margin-top: var(--space-small);
+  gap: var(--space-large);
   padding: var(--space-tiny);
+}
+
+.general-results {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-semilarge);
 }
 
 .own-results .user-guess-result {
@@ -1763,7 +1985,7 @@ input[value='1']:checked + .btn-radio.correct {
 
 .rolling-number {
   display: inline-block;
-  min-width: 3ch;
+  text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1780,6 +2002,7 @@ input[value='1']:checked + .btn-radio.correct {
   width: 100%;
   max-width: 500px;
   margin-bottom: 20px;
+  isolation: isolate;
 }
 
 .results-title {
@@ -1956,7 +2179,7 @@ input[value='1']:checked + .btn-radio.correct {
   font-size: 0.75rem;
   padding: 4px 8px;
   border-radius: var(--border-radius-small);
-  background: var(--bg-button-group);
+  background: var(--bg-radio-group);
   cursor: default;
   outline: none;
 }
@@ -1968,12 +2191,12 @@ input[value='1']:checked + .btn-radio.correct {
 .round-bubble.partial {
   border: 1px dashed color-mix(in srgb, var(--green) 80%, transparent);
   color: color-mix(in srgb, var(--green) 80%, transparent);
-  background: color-mix(in srgb, var(--bg-button-group) 60%, transparent);
+  background: color-mix(in srgb, var(--bg-radio-group) 60%, transparent);
 }
 .round-bubble.incorrect {
   border: 1px dashed color-mix(in srgb, var(--red) 60%, transparent);
   color: color-mix(in srgb, var(--red) 60%, transparent);
-  background: color-mix(in srgb, var(--bg-button-group) 60%, transparent);
+  background: color-mix(in srgb, var(--bg-radio-group) 60%, transparent);
 }
 .round-bubble.correct.first {
   border: 1px solid var(--gold);
@@ -2257,12 +2480,12 @@ input[value='1']:checked + .btn-radio.correct {
 }
 
 .points-bubble {
-  padding: 0.3em 0.6em;
+  padding: 0.3em 0.5em 0.3em 0.6em;
   color: color-mix(in srgb, var(--blurple), white 5%);
   font-weight: bold;
   font-size: 1.2em;
   border-radius: var(--border-radius-medium);
-  background: var(--bg-button-group);
+  background: var(--bg-radio-group);
   border: 3px solid color-mix(in srgb, var(--blurple), white 7%);
   margin-bottom: 2px;
   white-space: nowrap;
@@ -2276,15 +2499,57 @@ input[value='1']:checked + .btn-radio.correct {
   }
 }
 
+#score-details {
+  padding: 0;
+  margin-top: var(--space-small);
+  border: 1px dashed var(--border-muted);
+  border-radius: var(--border-radius-medium);
+}
+
+#score-details.open .score-details-btn {
+  border-bottom: 1px dashed var(--border-muted);
+}
+
+#score-details.forced {
+  border: none !important;
+  margin-top: 0;
+
+  .score-details-panel {
+    padding: 0;
+  }
+}
+
 .score-details-panel {
   display: block;
-  padding: 0 var(--space-small);
+  padding: var(--space-small);
+  padding-top: var(--space-tiny);
 }
 
 .score-details-panel .divider {
   margin-top: 0.8em;
   clear: both;
   visibility: hidden;
+}
+.score-details-panel .section-heading:first-of-type {
+  margin-top: var(--space-tiny) !important;
+}
+
+.score-details-btn,
+.score-details-btn:active {
+  color: var(--text-muted) !important;
+  font-style: italic;
+  padding-left: 8px;
+  padding-right: 8px;
+  border-radius: calc(var(--border-radius-medium) - 1px);
+  border: none;
+  transition: border 0s;
+}
+
+@media (hover: hover) {
+  .score-details-btn:hover {
+    color: var(--text-main) !important;
+    background-color: var(--bg-radio-group);
+  }
 }
 
 .host-details-panel {
@@ -2305,6 +2570,7 @@ input[value='1']:checked + .btn-radio.correct {
 }
 
 .time-bonus-heading {
+  margin-top: var(--space-small);
   margin-bottom: 7px;
 }
 
@@ -2973,6 +3239,10 @@ input[value='1']:checked + .btn-radio.correct {
   padding: 0.25em;
   border-radius: 0 var(--border-radius-medium) 0 0;
   transition: background-color 0.15s ease;
+
+  &:focus-visible {
+    outline-offset: -3px;
+  }
 }
 
 .modal-close-cross-icon {
@@ -3297,7 +3567,7 @@ input[value='1']:checked + .btn-radio.correct {
 @media (pointer: coarse) {
   /* Don't display shortcut badges on mobile devices */
   .shortcut-badge,
-  .shortcut-badge-settings {
+  .keyboard-only {
     display: none;
   }
 }

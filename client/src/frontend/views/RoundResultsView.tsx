@@ -24,11 +24,15 @@ import { TooltipDiv } from '@components/Tooltip';
 import { LoadingSpinner } from '@components/LoadingSpinner';
 
 import { findUser } from '../../utils/helper';
+import { alwaysShowScoreDetails } from '../../utils/preferences';
 
 export const RoundResultsView = ({ isHost }: { isHost: boolean }) => {
   const backend = useBackend();
   const roundData = useSignal<Fallible<RoundDataDto> | null>(null);
   const isPointsDetailsOpen = useSignal(false);
+
+  const forceShowScoreDetails = alwaysShowScoreDetails.value;
+  const isScoreDetailsOpen = forceShowScoreDetails || isPointsDetailsOpen.value;
 
   const isFinalRound = gameStatus.value.state.round >= gameStatus.value.settings.rounds;
   const hasTimeBonus = !!gameStatus.value.settings.timeBonus;
@@ -211,110 +215,124 @@ export const RoundResultsView = ({ isHost }: { isHost: boolean }) => {
             id="own-results"
             className="own-results"
           >
-            {userResult ? (
-              <>
-                <p className={`user-guess-result ${statusClass}`}>{statusMessage}</p>
-                <div className="user-evaluation">
-                  <div className="user-guess-wrapper">
-                    <span className="guess-label">Your guess:</span>
-                    <span
-                      id="guess"
-                      className="user-guess guess-text"
+            <div className="general-results">
+              {userResult ? (
+                <>
+                  <p className={`user-guess-result ${statusClass}`}>{statusMessage}</p>
+                  <div className="user-evaluation">
+                    <div className="user-guess-wrapper">
+                      <span className="guess-label">Your guess:</span>
+                      <span
+                        id="guess"
+                        className="user-guess guess-text"
+                      >
+                        {userResult?.guess || 'No guess submitted'}
+                      </span>
+                    </div>
+                    <div
+                      id="score"
+                      className="points-bubble"
                     >
-                      {userResult?.guess || 'No guess submitted'}
-                    </span>
+                      <RollingNumber target={userResult?.points || 0} /> pt.
+                    </div>
                   </div>
-                  <div
-                    id="score"
-                    className="points-bubble"
-                  >
-                    <RollingNumber target={userResult?.points || 0} /> pt.
+                </>
+              ) : (
+                <p className="info-message leaderboard-absent-message">
+                  You were not in the leaderboard for this round.
+                </p>
+              )}
+
+              <div
+                id="correct-players"
+                className="inline-players"
+              >
+                <span className="inline-players-label">Correct players ({correctParticipants.length}):</span>
+                <div className="inline-players-list">
+                  {correctParticipants.length === 0 ? (
+                    <span className="inline-players-empty">Nobody got it fully correct!</span>
+                  ) : (
+                    correctParticipants.map((p: Participant) => (
+                      <DiscordAvatar
+                        src={getAvatarUrl(p)}
+                        userName={getDisplayName(p)}
+                        hasTooltip={true}
+                      />
+                    ))
+                  )}
+                </div>
+              </div>
+
+              {lostStreaksListHtml}
+
+              {hasTimeBonus && !userResult && (
+                <div id="host-details">
+                  <hr className="divider" />
+                  <div className="host-details-panel">
+                    <h3 className="section-heading time-bonus-heading">Time bonus calculation:</h3>
+                    <div className="center-box">
+                      <TimeBonusPlot
+                        currentPlayer={currentPlayer}
+                        participants={participants.value}
+                        data={roundData.value.summary?.timeBonusSummary ?? null}
+                      />
+                    </div>
                   </div>
                 </div>
-              </>
-            ) : (
-              <p className="info-message leaderboard-absent-message">You were not in the leaderboard for this round.</p>
-            )}
-
-            <div
-              id="correct-players"
-              className="inline-players"
-            >
-              <span className="inline-players-label">Correct players ({correctParticipants.length}):</span>
-              <div className="inline-players-list">
-                {correctParticipants.length === 0 ? (
-                  <span className="inline-players-empty">Nobody got it fully correct!</span>
-                ) : (
-                  correctParticipants.map((p: Participant) => (
-                    <DiscordAvatar
-                      src={getAvatarUrl(p)}
-                      userName={getDisplayName(p)}
-                      hasTooltip={true}
-                    />
-                  ))
-                )}
-              </div>
+              )}
             </div>
 
-            {lostStreaksListHtml}
-
-            {hasTimeBonus && !userResult && (
-              <div id="host-details">
-                <hr className="divider" />
-                <div className="host-details-panel">
-                  <h3 className="section-heading time-bonus-heading">Time bonus calculation:</h3>
-                  <div className="center-box">
-                    <TimeBonusPlot
-                      currentPlayer={currentPlayer}
-                      participants={participants.value}
-                      data={roundData.value.summary?.timeBonusSummary ?? null}
-                    />
-                  </div>
-                </div>
-              </div>
-            )}
-
             {needsScoreDetails && (
-              <div id="score-details">
-                <button
-                  type="button"
-                  id="score-details-btn"
-                  className="toggle-btn score-details-btn"
-                  onClick={() => (isPointsDetailsOpen.value = !isPointsDetailsOpen.value)}
-                >
-                  <span>{isPointsDetailsOpen.value ? 'Hide score details' : 'See score details'}</span>
-                  <span className={`arrow-indicator ${isPointsDetailsOpen.value ? 'open' : ''}`} />
-                </button>
+              <>
+                {forceShowScoreDetails && <hr className="divider dashed" />}
 
-                {isPointsDetailsOpen.value && (
-                  <div className="score-details-panel">
-                    {userResult.points > 0 && (
-                      <>
-                        <h3 className="section-heading points-table-heading">Points calculation:</h3>
-                        <div className="center-box">
-                          <PointsCalculationTable
-                            baseMultiplier={userResult?.scoreValue}
-                            awardedBonuses={userResult?.awardedBonuses || []}
-                          />
-                        </div>
-                        <hr className="divider" />
-                      </>
-                    )}
-                    {hasTimeBonus && (
-                      <>
-                        <h3 className="section-heading time-bonus-heading">Time bonus calculation:</h3>
-                        <div className="center-box">
-                          <TimeBonusPlot
-                            currentPlayer={currentPlayer}
-                            participants={participants.value}
-                            data={roundData.value.summary?.timeBonusSummary ?? null}
-                          />
-                        </div>
-                      </>
-                    )}
-                  </div>
-                )}
-              </div>
+                <div
+                  id="score-details"
+                  className={`${isScoreDetailsOpen ? 'open' : 'closed'} ${forceShowScoreDetails ? 'forced' : 'manual'}`}
+                >
+                  {/* Button to show/hide score details */}
+                  {!forceShowScoreDetails && (
+                    <button
+                      type="button"
+                      id="score-details-btn"
+                      className="toggle-btn score-details-btn"
+                      onClick={() => (isPointsDetailsOpen.value = !isPointsDetailsOpen.value)}
+                    >
+                      <span>{isPointsDetailsOpen.value ? 'Hide score details' : 'See score details'}</span>
+                      <span className={`arrow-indicator ${isPointsDetailsOpen.value ? 'open' : ''}`} />
+                    </button>
+                  )}
+
+                  {isScoreDetailsOpen && (
+                    <div className="score-details-panel">
+                      {userResult.points > 0 && (
+                        <>
+                          <h3 className="section-heading points-table-heading">Points calculation:</h3>
+                          <div className="center-box">
+                            <PointsCalculationTable
+                              baseMultiplier={userResult?.scoreValue}
+                              awardedBonuses={userResult?.awardedBonuses || []}
+                            />
+                          </div>
+                          <hr className="divider" />
+                        </>
+                      )}
+                      {hasTimeBonus && (
+                        <>
+                          <h3 className="section-heading time-bonus-heading">Time bonus calculation:</h3>
+                          <div className="center-box">
+                            <TimeBonusPlot
+                              currentPlayer={currentPlayer}
+                              participants={participants.value}
+                              data={roundData.value.summary?.timeBonusSummary ?? null}
+                            />
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </>
             )}
           </div>
         )}

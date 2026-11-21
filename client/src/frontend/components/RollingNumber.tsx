@@ -30,5 +30,14 @@ export const RollingNumber = ({ target, className }: RollingNumberProps) => {
     requestAnimationFrame(animate);
   }, [target]);
 
-  return <span className={className || 'rolling-number'}>{displayValue}</span>;
+  const finalDigits = target.toString().length;
+
+  return (
+    <span
+      className={className || 'rolling-number'}
+      style={{ minWidth: `${finalDigits}ch` }}
+    >
+      {displayValue}
+    </span>
+  );
 };

@@ -140,7 +140,7 @@ export const FinalResultsView = ({ isHost }: { isHost: boolean }) => {
 
       <div
         className="stats-and-controls"
-        style={{ animationDelay: `${statsAndControlsAnimationDelay}s`, zIndex: 1001 }}
+        style={{ animationDelay: `${statsAndControlsAnimationDelay}s` }}
       >
         {gameStats.value && (
           <GameStatsSummary

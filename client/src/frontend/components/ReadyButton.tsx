@@ -1,20 +1,35 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
+
 import { gameStatus, isMac, useBackend } from '@globals';
+
 import { getActionKeyLabel } from '../../utils/helper';
 import { useKeyboardShortcut } from '../hooks/useKeyboardShortcut';
+import { defaultReadyState } from '../../utils/preferences';
 
 // Custom hook to inform the backend about the user's ready status
 export const useReadyButtonLogic = () => {
   const backend = useBackend();
   const [hasInteracted, setHasInteracted] = useState(false);
 
+  const currentReadyState = gameStatus.value.readyPlayers.includes(backend.userId);
+  const currentDefaultSetting = defaultReadyState.value;
+
+  // Notify server about initial ready state on component mount
+  useEffect(() => {
+    // Check signal once but do not subscribe to changes
+    const serverReady = gameStatus.peek().readyPlayers.includes(backend.userId);
+
+    if (!hasInteracted && currentDefaultSetting !== serverReady) {
+      void backend.updateReadyStatus(currentDefaultSetting);
+    }
+  }, [backend, currentDefaultSetting]);
+
   const handleReady = async () => {
     setHasInteracted(true);
-
-    await backend.updateReadyStatus(!gameStatus.value.readyPlayers.includes(backend.userId));
+    await backend.updateReadyStatus(!currentReadyState);
   };
 
-  return { hasInteracted, handleReady };
+  return { isReady: currentReadyState, hasInteracted, handleReady };
 };
 
 interface ReadyButtonProps {
@@ -23,10 +38,8 @@ interface ReadyButtonProps {
 }
 
 export const ReadyButton = ({ promptText }: ReadyButtonProps) => {
-  const backend = useBackend();
-  const { hasInteracted, handleReady } = useReadyButtonLogic();
+  const { isReady, hasInteracted, handleReady } = useReadyButtonLogic();
 
-  const isReady = gameStatus.value.readyPlayers.includes(backend.userId);
   const isFinalRound = gameStatus.value.state.round >= gameStatus.value.settings.rounds;
 
   useKeyboardShortcut({ key: 'R', altKey: !isMac, metaKey: isMac }, () => {
