@@ -1,6 +1,14 @@
 import { test } from '@playwright/test';
-import { expect } from './Tooltip.assertions';
+
 import { LONG_PRESS_MILLIS } from '@yasq/shared';
+
+import {
+  DEFAULT_MAX_WIDTH,
+  expect,
+  hoverAndAwaitTooltip,
+  SAFE_AREA_PADDING,
+  tooltipWidthOf,
+} from './Tooltip.assertions';
 
 test.describe('Tooltip - Mobile', () => {
   test('should toggle tooltip instantly on tap for non-interactive children', async ({ page, mount }) => {
@@ -119,5 +127,28 @@ test.describe('Tooltip - Mobile', () => {
     await button.dispatchEvent('touchcancel');
 
     await expect(button).not.toHaveActiveTooltip();
+  });
+
+  for (const id of ['max-width-px', 'max-width-default']) {
+    test(`should ignore the requested max width and use the full safe area width (#${id})`, async ({ mount, page }) => {
+      const component = await mount('Tooltip/MaxWidthTest');
+      const trigger = component.locator(`#${id}`);
+
+      await hoverAndAwaitTooltip(trigger);
+
+      const viewportWidth = await page.evaluate(() => window.innerWidth);
+      const safeWidth = viewportWidth - 2 * SAFE_AREA_PADDING;
+      expect(safeWidth).toBeGreaterThan(DEFAULT_MAX_WIDTH); // precondition: there is room to grow beyond the default
+      expect(await tooltipWidthOf(trigger)).toBeCloseTo(safeWidth, 0);
+    });
+  }
+
+  test('should not artificially stretch tooltips with short content to custom max-width', async ({ mount }) => {
+    const component = await mount('Tooltip/MaxWidthTest');
+    const trigger = component.locator('#max-width-short-text');
+
+    await hoverAndAwaitTooltip(trigger);
+
+    expect(await tooltipWidthOf(trigger)).toBeLessThan(DEFAULT_MAX_WIDTH);
   });
 });

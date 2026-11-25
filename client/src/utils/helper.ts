@@ -26,7 +26,8 @@ export function UrlToAudioSource(url: string | null): string {
 }
 
 export function formatBonusMultiplier(rate: number, nullValue = 'Off'): string {
-  if (rate === 0) return nullValue;
+  if (rate === 0 || !Number.isFinite(rate)) return nullValue;
+
   const percent = (Math.round(rate * 100 * 10) / 10).toFixed(1);
   return `+${percent}%`;
 }
@@ -57,6 +58,12 @@ export const isTouchDevice = (): boolean => {
   const hasTouchEvents = 'ontouchstart' in window;
 
   return isCoarsePointer || hasTouchEvents;
+};
+
+const MOBILE_BREAKPOINT_PX = 768;
+
+export const isMobileSize = (): boolean => {
+  return window.innerWidth <= MOBILE_BREAKPOINT_PX;
 };
 
 /** Extracts the x-coordinate in client viewport pixels from a mouse or touch event. */

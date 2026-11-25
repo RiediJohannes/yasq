@@ -11,7 +11,8 @@
 }
 
 .gallery-root > * {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
+  gap: 1rem;
 }
 
 .flex-row {

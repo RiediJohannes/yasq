@@ -127,7 +127,7 @@ const PlotStoryContent = ({ data, currentPlayer, placeOffscreen = false }: PlotC
   return (
     <div
       id="plot-base"
-      style={{ maxWidth: 'min(700px, 90%)', margin: '0 auto' }}
+      style={{ maxWidth: 'min(700px, 90%)', margin: '0 auto', flexGrow: 1 }}
       onKeyDown={e => {
         if (e.key === 'Escape') setEscapeCount(count => count + 1);
       }}
