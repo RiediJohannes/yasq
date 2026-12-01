@@ -2,10 +2,11 @@ import { ComponentChildren, CSSProperties, TargetedKeyboardEvent, TargetedMouseE
 import { Signal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
 
-import { CrossIcon } from './Icons';
-import { TooltipBoundaryContext } from './Tooltip';
-import { CommonCSSProperties } from '../../common/types';
-import { isTouchDevice } from '../../utils/helper';
+import { CrossIcon } from '@components/data/Icons';
+import { TooltipBoundaryContext } from '@components/layout/Tooltip';
+
+import { CommonCSSProperties } from '../../../common/types';
+import { isTouchDevice } from '../../../utils/helper';
 
 let numOpenModals: number = 0;
 

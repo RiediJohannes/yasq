@@ -24,11 +24,11 @@ import {
   TimeBonusSummary,
 } from '@yasq/shared';
 
-import { WithTooltip } from '@components/Tooltip';
-import { ZoomLens } from '@components/Icons';
+import { WithTooltip } from '@components/layout/Tooltip';
+import { ZoomLens } from '@components/data/Icons';
 
-import { binarySearchClosestItem, findUser, getPointerX } from '../../utils/helper';
-import { useRovingTabIndex } from '../hooks/useRovingTabIndex';
+import { binarySearchClosestItem, findUser, getPointerX } from '../../../utils/helper';
+import { useRovingTabIndex } from '../../hooks/useRovingTabIndex';
 
 enum DataPointType {
   CURVE = 'curve',

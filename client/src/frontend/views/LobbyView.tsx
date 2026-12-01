@@ -1,7 +1,8 @@
 import { gameStatus, participants, useBackend } from '@globals';
-import { ReadyButton } from '@components/ReadyButton';
-import { InviteButton } from '@components/InviteButton';
-import { GameSettings } from '@components/GameSettings';
+
+import { ReadyButton } from '@components/controls/ReadyButton';
+import { InviteButton } from '@components/controls/InviteButton';
+import { GameSettings } from '@views/nested/GameSettings';
 
 export const LobbyView = ({ isHost }: { isHost: boolean }) => {
   const backend = useBackend();

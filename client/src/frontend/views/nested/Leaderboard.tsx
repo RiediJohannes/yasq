@@ -5,10 +5,12 @@ import {
   type LeaderboardEntryDto,
   type Participant,
 } from '@yasq/shared';
-import { findUser } from '../../utils/helper';
-import { RoundBubblesGroup } from './RoundBubble';
-import { DiscordAvatar } from './DiscordAvatar';
-import { TooltipDiv } from './Tooltip';
+
+import { RoundBubblesGroup } from '@components/data/RoundBubble';
+import { DiscordAvatar } from '@components/data/DiscordAvatar';
+import { TooltipDiv } from '@components/layout/Tooltip';
+
+import { findUser } from '../../../utils/helper';
 
 interface LeaderboardProps {
   leaderboard: LeaderboardEntryDto[];

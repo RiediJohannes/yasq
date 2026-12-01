@@ -13,15 +13,15 @@ import {
 } from '@yasq/shared';
 import { gameStatus, participants, useBackend } from '@globals';
 
-import { NonDraggableImg } from '@components/NonDraggableImg';
-import { RoundBubblesGroup } from '@components/RoundBubble';
-import { PointsCalculationTable } from '@components/PointsCalculationTable';
-import { RollingNumber } from '@components/RollingNumber';
-import { DiscordAvatar } from '@components/DiscordAvatar';
-import { TimeBonusPlot } from '@components/TimeBonusPlot';
-import { ReadyButton } from '@components/ReadyButton';
-import { TooltipDiv } from '@components/Tooltip';
-import { LoadingSpinner } from '@components/LoadingSpinner';
+import { NonDraggableImg } from '@components/data/NonDraggableImg';
+import { RoundBubblesGroup } from '@components/data/RoundBubble';
+import { PointsCalculationTable } from '@components/data/PointsCalculationTable';
+import { RollingNumber } from '@components/data/RollingNumber';
+import { DiscordAvatar } from '@components/data/DiscordAvatar';
+import { TimeBonusPlot } from '@components/data/TimeBonusPlot';
+import { ReadyButton } from '@components/controls/ReadyButton';
+import { TooltipDiv } from '@components/layout/Tooltip';
+import { LoadingSpinner } from '@components/data/LoadingSpinner';
 
 import { findUser } from '../../utils/helper';
 import { alwaysShowScoreDetails } from '../../utils/preferences';

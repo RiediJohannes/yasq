@@ -2,16 +2,16 @@ import { useSignal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 
 import { capitalize, getAvatarUrl, getDisplayName } from '@yasq/shared';
-
 import { participants, useBackend } from '@globals';
+
+import { ALL_JOKER_ICONS } from '@components/data/Icons';
+import { DiscordAvatar } from '@components/data/DiscordAvatar';
+import { TooltipDiv } from '@components/layout/Tooltip';
+import { LoadingSpinner } from '@components/data/LoadingSpinner';
+import { RadioGroup } from '@components/controls/RadioGroup';
+
 import { ReviewDataViewModel } from '../../common/types';
 import { findUser } from '../../utils/helper';
-
-import { ALL_JOKER_ICONS } from '@components/Icons';
-import { DiscordAvatar } from '@components/DiscordAvatar';
-import { TooltipDiv } from '@components/Tooltip';
-import { LoadingSpinner } from '@components/LoadingSpinner';
-import { RadioGroup } from '@components/RadioGroup';
 
 export const HostReviewView = ({ isHost }: { isHost: boolean }) => {
   const backend = useBackend();

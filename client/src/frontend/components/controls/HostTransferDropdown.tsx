@@ -3,7 +3,8 @@ import { useEffect } from 'preact/hooks';
 
 import { gameStatus, participants, useBackend } from '@globals';
 import { getAvatarUrl, getDisplayName } from '@yasq/shared';
-import { DiscordAvatar } from './DiscordAvatar';
+
+import { DiscordAvatar } from '@components/data/DiscordAvatar';
 
 export const HostTransferDropdown = () => {
   const backend = useBackend();

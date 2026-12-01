@@ -1,8 +1,8 @@
 import { Signal, useSignal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 
-import { AchievementBonusRule, AchievementBonuses, AchievementBonusMode, DEFAULT_RANDOM_COUNT } from '@yasq/shared';
-import { RadioGroup } from './RadioGroup';
+import { AchievementBonuses, AchievementBonusMode, AchievementBonusRule, DEFAULT_RANDOM_COUNT } from '@yasq/shared';
+import { RadioGroup } from '@components/controls/RadioGroup';
 
 type PanelMode = 'off' | AchievementBonusMode;
 

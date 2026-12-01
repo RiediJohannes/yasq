@@ -1,18 +1,18 @@
 import { useSignal } from '@preact/signals';
 
-import { PLAYER_TIME_BONUS_LABELS } from '../../common/constants';
-import { OptionalTimeBonus, TOptionalTimeBonus } from '../../common/types';
-import { formatBonusMultiplier } from '../../utils/helper';
-import { useRovingTabIndex } from '../hooks/useRovingTabIndex';
-import { useTimeBonusSamples } from '../hooks/useTimeBonusSamples';
-
-import { gameStatus } from '@globals';
 import { AchievementBonusMode, capitalize, Joker } from '@yasq/shared';
+import { gameStatus } from '@globals';
 
-import { ALL_JOKER_ICONS, InfoIcon } from '@components/Icons';
-import { Modal } from '@components/Modal';
-import { TimeBonusPlot } from '@components/TimeBonusPlot';
-import { TooltipDiv, WithTooltip } from '@components/Tooltip';
+import { ALL_JOKER_ICONS, InfoIcon } from '@components/data/Icons';
+import { Modal } from '@components/layout/Modal';
+import { TimeBonusPlot } from '@components/data/TimeBonusPlot';
+import { TooltipDiv, WithTooltip } from '@components/layout/Tooltip';
+
+import { PLAYER_TIME_BONUS_LABELS } from '../../../common/constants';
+import { OptionalTimeBonus, TOptionalTimeBonus } from '../../../common/types';
+import { formatBonusMultiplier } from '../../../utils/helper';
+import { useRovingTabIndex } from '../../hooks/useRovingTabIndex';
+import { useTimeBonusSamples } from '../../hooks/useTimeBonusSamples';
 
 export const GameSettings = ({ onSettingsEdit }: { onSettingsEdit?: () => Promise<void> }) => {
   const jokers = gameStatus.value.settings.enabledJokers;

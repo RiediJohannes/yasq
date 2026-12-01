@@ -2,9 +2,9 @@ import { useSignal } from '@preact/signals';
 
 import { capitalize } from '@yasq/shared';
 
-import { RadioGroup } from './RadioGroup';
-import { NonDraggableImg } from './NonDraggableImg';
-import { ALL_JOKER_ICONS } from './Icons';
+import { RadioGroup } from '@components/controls/RadioGroup';
+import { NonDraggableImg } from '@components/data/NonDraggableImg';
+import { ALL_JOKER_ICONS } from '@components/data/Icons';
 
 export const HowToPlay = ({ isHost }: { isHost: boolean }) => {
   const activeTab = useSignal<'player' | 'host'>(isHost ? 'host' : 'player');

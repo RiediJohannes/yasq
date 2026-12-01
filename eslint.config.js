@@ -1,7 +1,6 @@
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import prettier from 'eslint-config-prettier';
-import prettierPlugin from 'eslint-plugin-prettier';
 
 export default [
   {
@@ -9,20 +8,19 @@ export default [
       'node_modules',
       '**/node_modules',
       '**/dist',
-      'build',
-      'data/temp',
-      'coverage',
+      '**/build',
+      '**/data/temp',
+      '**/coverage',
       '.git',
       '.github',
-      '.next',
       '.turbo',
       '.husky',
       '.idea',
-      '*.config.js',
-      '*.config.cjs',
+      '**/.next',
+      '**/*.config.js',
+      '**/*.config.cjs',
       'tests/**/playwright-report/**',
       'tests/**/test-results/**',
-      'server/coverage/**',
     ],
   },
   js.configs.recommended,
@@ -43,12 +41,7 @@ export default [
         },
       },
     },
-    plugins: {
-      '@typescript-eslint': tseslint.plugin,
-      prettier: prettierPlugin,
-    },
     rules: {
-      'prettier/prettier': 'error',
       '@typescript-eslint/no-unused-vars': [
         'error',
         {
@@ -57,7 +50,7 @@ export default [
         },
       ],
       '@typescript-eslint/no-explicit-any': 'warn',
-      '@typescript-eslint/explicit-function-return-types': 'off',
+      '@typescript-eslint/explicit-function-return-type': 'off',
       '@typescript-eslint/no-namespace': 'off',
     },
   },

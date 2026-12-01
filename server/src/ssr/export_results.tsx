@@ -1,6 +1,4 @@
 import * as PreactCompat from 'preact/compat';
-globalThis.React = PreactCompat;
-
 import { chromium } from 'playwright';
 import fs from 'fs';
 import path from 'path';
@@ -13,6 +11,8 @@ import { LogCategory, logger } from '../utils/logger.js';
 import type { GameStats } from '../models/game_stats.js';
 import type { AchievementBonusManager } from '../models/achievement_bonus.js';
 import { enrichParticipantsWithGuildNicknames } from '../utils/discord.js';
+
+globalThis.React = PreactCompat;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -34,8 +34,8 @@ export async function generateResultsImage(
   gameStats: GameStats,
   achievementBonusManager: AchievementBonusManager
 ) {
-  const leaderboardModulePath: string = '../../../client/src/frontend/components/Leaderboard.js';
-  const gameStatsModulePath: string = '../../../client/src/frontend/components/GameStatsSummary.js';
+  const leaderboardModulePath: string = '../../../client/src/frontend/views/nested/Leaderboard.js';
+  const gameStatsModulePath: string = '../../../client/src/frontend/views/nested/GameStatsSummary.js';
   const { Leaderboard } = await import(leaderboardModulePath);
   const { GameStatsSummary } = await import(gameStatsModulePath);
 

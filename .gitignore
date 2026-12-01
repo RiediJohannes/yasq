@@ -15,6 +15,7 @@ node_modules
 dist
 dist-ssr
 *.local
+.eslintcache
 
 # Database files
 *.db

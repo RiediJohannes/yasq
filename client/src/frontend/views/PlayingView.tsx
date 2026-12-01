@@ -13,17 +13,17 @@ import {
   RoundTimings,
   Tag,
 } from '@yasq/shared';
-
 import { audioPlayer, gameStatus, isMac, participants, useBackend } from '@globals';
+
+import { ALL_JOKER_ICONS } from '@components/data/Icons';
+import { NonDraggableImg } from '@components/data/NonDraggableImg';
+import { DiscordAvatar } from '@components/data/DiscordAvatar';
+import { TooltipDiv, WithTooltip } from '@components/layout/Tooltip';
+import { LoadingSpinner } from '@components/data/LoadingSpinner';
+
 import { useKeyboardShortcut } from '../hooks/useKeyboardShortcut';
 import { getSyncedServerTime } from '../../backend/timing';
 import { findUser, getActionKeyLabel, UrlToAudioSource } from '../../utils/helper';
-
-import { ALL_JOKER_ICONS } from '@components/Icons';
-import { NonDraggableImg } from '@components/NonDraggableImg';
-import { DiscordAvatar } from '@components/DiscordAvatar';
-import { TooltipDiv, WithTooltip } from '@components/Tooltip';
-import { LoadingSpinner } from '@components/LoadingSpinner';
 
 type SubmitFunction = (guess: string) => Promise<void>;
 

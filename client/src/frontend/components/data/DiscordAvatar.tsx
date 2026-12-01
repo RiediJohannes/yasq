@@ -1,6 +1,7 @@
-import { NonDraggableImg } from './NonDraggableImg';
-import { TooltipDiv } from './Tooltip';
-import { getStreakTier } from '../../utils/helper';
+import { NonDraggableImg } from '@components/data/NonDraggableImg';
+import { TooltipDiv } from '@components/layout/Tooltip';
+
+import { getStreakTier } from '../../../utils/helper';
 
 interface DiscordAvatarProps extends DiscordAvatarInnerProps {
   streak?: number;

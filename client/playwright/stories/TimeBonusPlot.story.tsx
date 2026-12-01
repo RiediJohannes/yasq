@@ -10,7 +10,8 @@ import {
   type TimeBonusSummary,
 } from '@yasq/shared';
 import { BackendContext } from '@globals';
-import { TimeBonusPlot } from '@components/TimeBonusPlot';
+
+import { TimeBonusPlot } from '@components/data/TimeBonusPlot';
 
 import { AuthenticationResult, BackendApiFacade, TimeBonusPlotPayload } from '../../src/backend/apiFacade';
 import { useTimeBonusSamples } from '../../src/frontend/hooks/useTimeBonusSamples';

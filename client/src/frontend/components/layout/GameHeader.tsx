@@ -3,7 +3,7 @@ import { signal } from '@preact/signals';
 import { GamePhase, IN_GAME_PHASES } from '@yasq/shared';
 import { gameStatus } from '@globals';
 
-import { Placement, WithTooltip } from './Tooltip';
+import { Placement, WithTooltip } from '@components/layout/Tooltip';
 
 export const isGameSettingsOpen = signal(false);
 export const isHowToPlayOpen = signal(false);

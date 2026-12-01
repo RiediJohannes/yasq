@@ -17,9 +17,9 @@ import {
   closeActiveTooltip,
   fitTooltip,
   Placement,
-} from '../../utils/exclusiveTooltip';
+} from '../../../utils/exclusiveTooltip';
 
-export { Placement } from '../../utils/exclusiveTooltip';
+export { Placement } from '../../../utils/exclusiveTooltip';
 
 /**
  * Provide a value to this context in order to constraint the placement of any tooltip inside it to the bounding

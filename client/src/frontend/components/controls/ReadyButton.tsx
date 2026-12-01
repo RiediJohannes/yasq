@@ -2,9 +2,9 @@ import { useEffect, useState } from 'preact/hooks';
 
 import { gameStatus, isMac, useBackend } from '@globals';
 
-import { getActionKeyLabel } from '../../utils/helper';
-import { useKeyboardShortcut } from '../hooks/useKeyboardShortcut';
-import { defaultReadyState } from '../../utils/preferences';
+import { useKeyboardShortcut } from '../../hooks/useKeyboardShortcut';
+import { getActionKeyLabel } from '../../../utils/helper';
+import { defaultReadyState } from '../../../utils/preferences';
 
 // Custom hook to inform the backend about the user's ready status
 export const useReadyButtonLogic = () => {

@@ -1,11 +1,11 @@
-import { ToggleSwitch } from '@components/ToggleSwitch';
-import { InfoIcon } from '@components/Icons';
-import { TooltipDiv } from '@components/Tooltip';
+import { ToggleSwitch } from '@components/controls/ToggleSwitch';
+import { InfoIcon } from '@components/data/Icons';
+import { TooltipDiv } from '@components/layout/Tooltip';
+import { RadioGroup } from '@components/controls/RadioGroup';
 
-import { RadioGroup } from './RadioGroup';
-import { themePreference, ThemePreference } from '../../utils/switchTheme';
-import { alwaysShowScoreDetails, defaultReadyState, showKeyboardHints } from '../../utils/preferences';
-import { setSignal } from '../../utils/helper';
+import { themePreference, ThemePreference } from '../../../utils/switchTheme';
+import { alwaysShowScoreDetails, defaultReadyState, showKeyboardHints } from '../../../utils/preferences';
+import { setSignal } from '../../../utils/helper';
 
 export const UserSettings = () => {
   return (

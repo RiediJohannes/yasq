@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import { useSignal } from '@preact/signals';
 
-import { Modal } from '@components/Modal';
+import { Modal } from '@components/layout/Modal';
 
 interface GeneralModalProps {
   startOpen: boolean;

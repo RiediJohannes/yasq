@@ -1,9 +1,10 @@
 import { AchievementStateDto, GameStatsDto, getAvatarUrl, getDisplayName, Participant, TrackInfo } from '@yasq/shared';
 
-import { findUser, getGameDuration } from '../../utils/helper';
-import { DiscordAvatar } from './DiscordAvatar';
-import { NonDraggableImg } from './NonDraggableImg';
-import { TooltipDiv } from './Tooltip';
+import { DiscordAvatar } from '@components/data/DiscordAvatar';
+import { NonDraggableImg } from '@components/data/NonDraggableImg';
+import { TooltipDiv } from '@components/layout/Tooltip';
+
+import { findUser, getGameDuration } from '../../../utils/helper';
 
 export const GameStatsSummary = ({
   stats,

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { Permissions, PermissionUtils } from '@discord/embedded-app-sdk';
 
 import { discordSdk } from '@globals';
-import { WithTooltip } from './Tooltip';
+import { WithTooltip } from '@components/layout/Tooltip';
 
 export function InviteButton() {
   const [canInvite, setCanInvite] = useState(false);

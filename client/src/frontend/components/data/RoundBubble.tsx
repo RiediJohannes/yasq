@@ -1,6 +1,8 @@
 import type { RoundResultDto } from '@yasq/shared';
-import { TooltipDiv } from './Tooltip';
-import { useRovingTabIndex } from '../hooks/useRovingTabIndex';
+
+import { TooltipDiv } from '@components/layout/Tooltip';
+
+import { useRovingTabIndex } from '../../hooks/useRovingTabIndex';
 
 interface RoundBubblesGroupProps {
   rounds: RoundResultDto[];

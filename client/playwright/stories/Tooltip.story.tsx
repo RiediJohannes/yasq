@@ -1,7 +1,7 @@
 import { useRef, useState } from 'preact/hooks';
 import { ComponentChildren, TargetedKeyboardEvent } from 'preact';
 
-import { Placement, TooltipBoundaryContext, TooltipDiv, WithTooltip } from '@components/Tooltip';
+import { Placement, TooltipBoundaryContext, TooltipDiv, WithTooltip } from '@components/layout/Tooltip';
 
 export const WrapBasicChild = () => (
   <div id="direct-parent">

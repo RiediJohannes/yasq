@@ -2,8 +2,13 @@ import { computed, signal, useSignal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 
 import { GAME_COVERS_DIR, GameEvent, Playlist } from '@yasq/shared';
-
 import { useBackend } from '@globals';
+
+import { LoadingSpinner } from '@components/data/LoadingSpinner';
+import { NonDraggableImg } from '@components/data/NonDraggableImg';
+import { TagFilterDropdown } from '@components/controls/TagFilterDropdown';
+import { SimpleDropdown } from '@components/controls/SimpleDropdown';
+
 import { TrackViewModel } from '../../common/types';
 import {
   getAvailableTagsByType,
@@ -14,11 +19,6 @@ import {
   SortOption,
 } from '../../utils/trackFiltering';
 import { onGameEvent } from '../../backend/connections';
-
-import { LoadingSpinner } from '@components/LoadingSpinner';
-import { NonDraggableImg } from '@components/NonDraggableImg';
-import { TagFilterDropdown } from '@components/TagFilterComponent';
-import { SimpleDropdown } from '@components/SimpleDropdown';
 
 const selectedPlaylistName = signal<string>('All playlists');
 const selectedTags = signal<Record<string, string[]>>({});

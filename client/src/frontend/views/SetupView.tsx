@@ -1,7 +1,6 @@
 import { useSignal } from '@preact/signals';
 import { TargetedEvent } from 'preact';
 
-import { audioPlayer, gameStatus, useBackend } from '@globals';
 import {
   AchievementBonuses,
   DEFAULT_ENABLED_JOKERS,
@@ -14,18 +13,19 @@ import {
   StreakBonusMultiplier,
   TimeBonus,
 } from '@yasq/shared';
+import { audioPlayer, gameStatus, useBackend } from '@globals';
+
+import { AchievementBonusSettingsPanel } from '@views/nested/AchievementBonusSettings';
+import { ALL_JOKER_ICONS } from '@components/data/Icons';
+import { HostTransferDropdown } from '@components/controls/HostTransferDropdown';
+import { TimeBonusPlot } from '@components/data/TimeBonusPlot';
+import { WithTooltip } from '@components/layout/Tooltip';
+import { RadioGroup } from '@components/controls/RadioGroup';
 
 import { HOST_TIME_BONUS_LABELS } from '../../common/constants';
 import { OptionalTimeBonus, TOptionalTimeBonus } from '../../common/types';
 import { formatBonusMultiplier } from '../../utils/helper';
 import { useTimeBonusSamples } from '../hooks/useTimeBonusSamples';
-
-import { ALL_JOKER_ICONS } from '@components/Icons';
-import { HostTransferDropdown } from '@components/HostTransferDropdown';
-import { TimeBonusPlot } from '@components/TimeBonusPlot';
-import { WithTooltip } from '@components/Tooltip';
-import { RadioGroup } from '@components/RadioGroup';
-import { AchievementBonusSettingsPanel } from '@components/AchievementBonusSettings';
 
 export const SetupView = ({ isHost }: { isHost: boolean }) => {
   const backend = useBackend();

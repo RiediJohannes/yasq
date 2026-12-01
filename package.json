@@ -30,8 +30,8 @@
     "prod:server": "npm run prod -w server",
     "prod:client": "npm run preview -w client",
     "prod": "npm run build && concurrently \"npm run prod:server\" \"wait-on http://localhost:3001/health && npm run prod:client\"",
-    "lint": "eslint . --ext .ts,.tsx,.js,.jsx",
-    "lint:fix": "eslint . --ext .ts,.tsx,.js,.jsx --fix",
+    "lint": "eslint . --cache --no-warn-ignored",
+    "lint:fix": "eslint . --fix --cache --no-warn-ignored",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky",
@@ -66,7 +66,6 @@
     "cross-env": "^10.1.0",
     "eslint": "^10.8.0",
     "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-prettier": "^5.5.6",
     "husky": "^9.1.7",
     "lint-staged": "^17.3.0",
     "prettier": "^3.9.6",
@@ -78,9 +77,10 @@
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx}": [
-      "npm run lint:fix --",
-      "npm run format --"
-    ]
+      "eslint --fix --cache --cache-strategy content --no-warn-ignored",
+      "prettier --write"
+    ],
+    "*.{json,md,css,yml,yaml}": "prettier --write"
   },
   "allowScripts": {
     "better-sqlite3@13.2.0": true,
