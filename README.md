@@ -72,7 +72,6 @@ A Multiplayer Soundtrack Quiz built as a Discord Activity.
 1. **Start Client and Server** (Terminal window 1)
 
    Choose one mode:
-
    - **Development Mode** — runs the client with Vite's development server and the server in watch mode. Code changes are applied directly without rebuilding. Use this while working on the code.
 
      ```bash
@@ -80,6 +79,7 @@ A Multiplayer Soundtrack Quiz built as a Discord Activity.
      ```
 
    - **Production Mode** — builds the client first, then starts the server in production mode and serves the built client through Vite's preview server. Use this to host actual quizzes.
+
      ```bash
      npm run prod
      ```
@@ -92,7 +92,6 @@ A Multiplayer Soundtrack Quiz built as a Discord Activity.
    ```
 
 3. **Update Tunnel URL**
-
    - Set `VITE_URL_MAPPING` in `.env` to the tunnel URL **without** `https://`.
    - Follow these steps in the Discord Developer Portal:
      - Create URL Mapping under the Activities tab
@@ -173,6 +172,7 @@ Within a given quiz directory (`quizDir`), data must be structured in the follow
    Nevertheless, each game should have at least one tag for the Trivia joker to make sense.
 
 4. (Optional) A `playlists.json` file in `quizDir` with the following format:
+
    ```json
    [
        {
@@ -186,8 +186,10 @@ Within a given quiz directory (`quizDir`), data must be structured in the follow
        ...
    ]
    ```
+
    This file can be used to bundle certain tracks in playlists, which is just a way to organize tracks to make them easier to find for the quiz host.
 5. (Optional) A `permissions.json` in `quizDir` to restrict access to specific tracks to certain Discord User IDs:
+
    ```json
    [
        {

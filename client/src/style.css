@@ -1346,7 +1346,7 @@ input[type='radio']:checked + .radio-btn-label {
 
 .cover-wrapper {
   position: relative;
-  aspect-ratio: 1/1;
+  aspect-ratio: 1 / 1;
 }
 
 .cover-wrapper img {
@@ -1546,7 +1546,7 @@ input[type='radio']:checked + .radio-btn-label {
 .glimpse img {
   width: 100%;
   max-width: 350px;
-  aspect-ratio: 1/1;
+  aspect-ratio: 1 / 1;
   object-fit: cover;
   border-radius: var(--border-radius-medium);
 }
@@ -1912,7 +1912,7 @@ kbd {
   width: 150px;
   height: 150px;
   border-radius: var(--border-radius-medium);
-  aspect-ratio: 1/1;
+  aspect-ratio: 1 / 1;
 }
 
 .own-results {
