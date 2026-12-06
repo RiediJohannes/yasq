@@ -30,10 +30,12 @@
     "prod:server": "npm run prod -w server",
     "prod:client": "npm run preview -w client",
     "prod": "npm run build && concurrently \"npm run prod:server\" \"wait-on http://localhost:3001/health && npm run prod:client\"",
-    "lint": "eslint . --cache --no-warn-ignored",
-    "lint:fix": "eslint . --fix --cache --no-warn-ignored",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
+    "lint": "biome lint --reporter=concise",
+    "lint:fix": "biome lint --reporter=concise --fix",
+    "format": "biome format --reporter=concise --write",
+    "format:check": "biome format --reporter=concise",
+    "check": "biome check --assist-enabled=false --reporter=concise",
+    "check:fix": "biome check --assist-enabled=false --reporter=concise --fix",
     "prepare": "husky",
     "test:unit": "concurrently \"npm run test:unit:server\" \"npm run test:unit:client\" \"npm run test:unit:shared\"",
     "test:unit:server": "npm run test -w server",
@@ -58,29 +60,23 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
-    "@eslint/js": "^10.0.1",
+    "@biomejs/biome": "2.6.10",
     "@playwright/test": "^1.65.1",
     "@typescript/native": "npm:typescript@^7.0.2",
     "@vitest/coverage-v8": "^5.0.3",
     "concurrently": "^10.0.5",
     "cross-env": "^10.1.0",
-    "eslint": "^10.8.0",
-    "eslint-config-prettier": "^10.1.8",
     "husky": "^9.1.7",
     "lint-staged": "^17.3.0",
-    "prettier": "^3.9.6",
     "sharp": "^0.35.5",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "typescript-eslint": "^8.65.0",
     "vitest": "^5.0.3",
     "wait-on": "^9.0.10"
   },
   "lint-staged": {
-    "*.{ts,tsx,js,jsx}": [
-      "eslint --fix --cache --cache-strategy content --no-warn-ignored",
-      "prettier --write"
-    ],
-    "*.{json,md,css,yml,yaml}": "prettier --write"
+    "*": [
+      "biome check --no-errors-on-unmatched --assist-enabled=false --write"
+    ]
   },
   "allowScripts": {
     "better-sqlite3@13.2.0": true,
