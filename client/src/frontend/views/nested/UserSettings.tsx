@@ -1,13 +1,16 @@
+import type { JSX } from 'preact';
+
+import { RadioGroup } from '@components/controls/RadioGroup';
 import { ToggleSwitch } from '@components/controls/ToggleSwitch';
 import { InfoIcon } from '@components/data/Icons';
 import { TooltipDiv } from '@components/layout/Tooltip';
-import { RadioGroup } from '@components/controls/RadioGroup';
 
-import { themePreference, ThemePreference } from '../../../utils/switchTheme';
-import { alwaysShowScoreDetails, defaultReadyState, showKeyboardHints } from '../../../utils/preferences';
 import { setSignal } from '../../../utils/helper';
+import { alwaysShowScoreDetails, defaultReadyState, showKeyboardHints } from '../../../utils/preferences';
+import type { ThemePreference } from '../../../utils/switchTheme';
+import { themePreference } from '../../../utils/switchTheme';
 
-export const UserSettings = () => {
+export const UserSettings = (): JSX.Element => {
   return (
     <div className="user-settings">
       <div className="setting-item">

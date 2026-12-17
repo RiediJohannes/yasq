@@ -1,8 +1,10 @@
-import { describe, expect, it } from 'vitest';
 import type { Request } from 'express';
+import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { defineSchema, SanitizationMode, type UntypedObject, validateRequest } from './middleware.js';
+
 import { ApiError } from './errors.js';
+import type { UntypedObject } from './middleware.js';
+import { defineSchema, SanitizationMode, validateRequest } from './middleware.js';
 
 interface MockRequestOptions {
   body?: UntypedObject;
@@ -34,7 +36,7 @@ describe('validateRequest', () => {
 
       const result = validateRequest(req, bodySchema);
 
-      expect(result).toEqual(payload);
+      expect(result).toStrictEqual(payload);
     });
 
     it('should throw ApiError 400 with "Missing body property" when a required field is absent', () => {
@@ -70,7 +72,7 @@ describe('validateRequest', () => {
 
       const result = validateRequest(req, schemas);
 
-      expect(result).toEqual({
+      expect(result).toStrictEqual({
         id: 'abc-123',
         includeDetails: true,
         title: 'Soundtrack Quiz',
@@ -123,7 +125,7 @@ describe('validateRequest', () => {
       const req = mockRequest({ body: { name: 'Player 1', unknownField: true } });
       const result = validateRequest(req, normalSchema);
 
-      expect(result).toEqual({ name: 'Player 1' });
+      expect(result).toStrictEqual({ name: 'Player 1' });
       expect(result).not.toHaveProperty('unknownField');
     });
   });

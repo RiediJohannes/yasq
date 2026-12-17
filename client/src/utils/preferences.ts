@@ -1,11 +1,13 @@
+import type { Signal } from '@preact/signals';
 import { effect, signal } from '@preact/signals';
+
 import { parseLiteral } from './helper';
 
 /**
  * Declares a Preact signal, whose initial value is read from localStorage by the given key, and automatically
  * updates localStorage when the signal's value changes.
  */
-function persistedSignal<T extends string | number | boolean>(key: string, defaultValue: T) {
+function persistedSignal<T extends string | number | boolean>(key: string, defaultValue: T): Signal<T> {
   const persistedValue = parseLiteral<T>(localStorage.getItem(key), defaultValue);
 
   const signalVar = signal<T>(persistedValue);

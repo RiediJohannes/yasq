@@ -64,7 +64,7 @@ export const mockDiscordSdk = {
       const hasPermission = window.__MOCK_CAN_INVITE__ ?? true;
 
       if (!hasPermission) {
-        throw { code: 4006, message: 'No invite permissions for mock channel' };
+        throw new Error('No invite permissions for mock channel (code 4006)');
       }
 
       return {

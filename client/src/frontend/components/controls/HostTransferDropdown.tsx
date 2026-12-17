@@ -1,4 +1,5 @@
 import { useSignal } from '@preact/signals';
+import type { JSX } from 'preact';
 import { useEffect } from 'preact/hooks';
 
 import { gameStatus, participants, useBackend } from '@globals';
@@ -6,7 +7,7 @@ import { getAvatarUrl, getDisplayName } from '@yasq/shared';
 
 import { DiscordAvatar } from '@components/data/DiscordAvatar';
 
-export const HostTransferDropdown = () => {
+export const HostTransferDropdown = (): JSX.Element => {
   const backend = useBackend();
   const isOpen = useSignal(false);
   const selectedPlayer = useSignal<{
@@ -26,7 +27,7 @@ export const HostTransferDropdown = () => {
     }
   }, [isOpen.value]);
 
-  const performTransfer = async () => {
+  const performTransfer = async (): Promise<void> => {
     if (!selectedPlayer.value) return;
     isTransferring.value = true;
     try {
@@ -97,7 +98,7 @@ export const HostTransferDropdown = () => {
                 </div>
               ) : (
                 players.map(p => {
-                  const selectThisPlayer = () => {
+                  const selectThisPlayer = (): void => {
                     selectedPlayer.value = {
                       id: p.id,
                       name: getDisplayName(p),
@@ -157,6 +158,7 @@ export const HostTransferDropdown = () => {
         </div>
 
         <button
+          type="button"
           id="btn-confirm-transfer"
           disabled={!selectedPlayer.value || isTransferring.value}
           onClick={performTransfer}

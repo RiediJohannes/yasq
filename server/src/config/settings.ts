@@ -1,6 +1,7 @@
-import fs from 'fs';
+import fs from 'node:fs';
 import { z } from 'zod';
 
+import type { AchievementBonuses, AppSettings, GameSettings } from '@yasq/shared';
 import {
   AchievementBonusAggregate,
   AchievementBonusFilter,
@@ -8,26 +9,19 @@ import {
   AchievementBonusMetric,
   AchievementBonusMode,
   APP_SOUNDS_DIR,
-  type AchievementBonuses,
-  type AppSettings,
-  DEFAULT_APP_SETTINGS,
   DEFAULT_ACHIEVEMENT_BONUS_RULES,
+  DEFAULT_APP_SETTINGS,
   DEFAULT_GAME_SETTINGS,
   DEFAULT_SETTINGS,
   FirstBonusMultiplier,
-  GameSettings,
   Joker,
   StreakBonusMultiplier,
   TimeBonus,
 } from '@yasq/shared';
 
 import { LogCategory, logger } from '../utils/logger.js';
-import {
-  fileExistsAtValidLocation,
-  formatPropertyValidationIssue,
-  type PropertyValidationIssue,
-  resolveProperty,
-} from './validate_config.js';
+import type { PropertyValidationIssue } from './validateConfig.js';
+import { fileExistsAtValidLocation, formatPropertyValidationIssue, resolveProperty } from './validateConfig.js';
 
 let issues: PropertyValidationIssue[] = [];
 let userDefinedGameSettings: GameSettings<Set<Joker>> | null = null;
@@ -37,7 +31,7 @@ let userDefinedAppSettings: AppSettings | null = null;
  * Loads the default settings of any new {@link GameInstance} from a given config file. Upon passing validation,
  * the settings are exposed globally via the {@link getGameSettings} function.
  */
-export function loadSettingsConfig(configPath: string) {
+export function loadSettingsConfig(configPath: string): void {
   const settings = readSettings(configPath);
 
   userDefinedGameSettings = {
@@ -76,6 +70,7 @@ const fallbackWithWarning = <T>(propertyName: string, fallback: T) => {
 
       const nestedPropertyPath = issue.path?.length ? issue.path : undefined;
       const propertyPath = nestedPropertyPath ? `${propertyName}.${nestedPropertyPath.join('.')}` : propertyName;
+      // biome-ignore lint/suspicious/noUnnecessaryConditions: Defensively use null-coalescing here because ctx.error is already marked as deprecated
       const errorMessage = issue.message ?? ctx.error?.issues?.[idx]?.message ?? 'Unknown error';
 
       issues.push({

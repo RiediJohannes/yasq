@@ -1,5 +1,5 @@
-import { useState } from 'preact/hooks';
 import { useSignal } from '@preact/signals';
+import { useState } from 'preact/hooks';
 
 import { Modal } from '@components/layout/Modal';
 
@@ -24,6 +24,7 @@ const GeneralModal = ({ startOpen, hasBigCloseButton, title = 'Custom Title' }: 
       style={{ width: '100vw', height: '100vh' }}
     >
       <button
+        type="button"
         id="open-btn"
         onClick={() => (isOpen.value = true)}
       >
@@ -38,6 +39,7 @@ const GeneralModal = ({ startOpen, hasBigCloseButton, title = 'Custom Title' }: 
       >
         <div id="modal-content">
           <button
+            type="button"
             id="inner-btn"
             onClick={handleClose}
           >

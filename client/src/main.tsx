@@ -1,24 +1,25 @@
-import { render } from 'preact';
 import { signal } from '@preact/signals';
+import type { JSX } from 'preact';
+import { render } from 'preact';
 
+import { BackendContext, backend, discordSdk, gameStatus, isMac, participants } from '@globals';
 import { GamePhase } from '@yasq/shared';
-import { backend, BackendContext, discordSdk, gameStatus, isMac, participants } from '@globals';
 
+import { FinalResultsView } from '@views/FinalResultsView';
+import { HostReviewView } from '@views/HostReviewView';
+import { LobbyView } from '@views/LobbyView';
+import { PlayingView } from '@views/PlayingView';
+import { RoundResultsView } from '@views/RoundResultsView';
+import { SetupView } from '@views/SetupView';
+import { TrackSelectionView } from '@views/TrackSelectionView';
+import { GameSettings } from '@views/nested/GameSettings';
 import { HowToPlay } from '@views/nested/HowToPlay';
 import { UserSettings } from '@views/nested/UserSettings';
-import { SetupView } from '@views/SetupView';
-import { LobbyView } from '@views/LobbyView';
-import { TrackSelectionView } from '@views/TrackSelectionView';
-import { PlayingView } from '@views/PlayingView';
-import { HostReviewView } from '@views/HostReviewView';
-import { RoundResultsView } from '@views/RoundResultsView';
-import { FinalResultsView } from '@views/FinalResultsView';
-import { GameSettings } from '@views/nested/GameSettings';
 
+import { LoadingState } from '@components/data/LoadingSpinner';
 import { GameHeader, isGameSettingsOpen, isHowToPlayOpen, isUserSettingsOpen } from '@components/layout/GameHeader';
 import { Modal } from '@components/layout/Modal';
 import { Sidebar } from '@components/layout/Sidebar';
-import { LoadingState } from '@components/data/LoadingSpinner';
 
 import { authenticateWithDiscord, establishServerConnection, syncParticipants } from './backend/connections';
 import { useKeyboardShortcut } from './frontend/hooks/useKeyboardShortcut';
@@ -28,13 +29,13 @@ import './style.css';
 const isInitializing = signal<boolean>(true);
 const initError = signal<string | null>(null);
 
-export const triggerManualReconnect = async () => {
+export const triggerManualReconnect = async (): Promise<void> => {
   if (isInitializing.value) return;
 
   await initializeApplication();
 };
 
-const App = () => {
+const App = (): JSX.Element => {
   useKeyboardShortcut({ key: 'Q', altKey: !isMac, metaKey: isMac }, () => {
     void triggerManualReconnect();
   });
@@ -115,7 +116,7 @@ const App = () => {
   );
 };
 
-const renderView = (isHost: boolean) => {
+const renderView = (isHost: boolean): JSX.Element => {
   switch (gameStatus.value.state.phase) {
     case GamePhase.SETUP:
       return <SetupView isHost={isHost} />;
@@ -134,9 +135,13 @@ const renderView = (isHost: boolean) => {
   }
 };
 
-render(<App />, document.getElementById('app')!);
+const appRoot = document.getElementById('app');
+if (!appRoot) {
+  throw new Error('Boot failed: No element with id "app" found in index.html');
+}
+render(<App />, appRoot);
 
-export const initializeApplication = async () => {
+export const initializeApplication = async (): Promise<void> => {
   isInitializing.value = true;
   initError.value = null;
   console.log(`\n=== STARTING INITIALIZATION (${import.meta.env.MODE}) ===`);

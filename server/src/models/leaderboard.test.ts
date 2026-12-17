@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+
 import { Leaderboard, LeaderboardEntry, RoundResult } from './leaderboard.js';
 
-function makeRound(round: number, points: number | null, isFirst: boolean, time: number | null): RoundResult {
+function makeRound(round: number, points: number, isFirst: boolean, time: number | null): RoundResult {
   return new RoundResult(round, 'guess', points, 1.0, isFirst, time);
 }
 
@@ -48,7 +49,7 @@ describe('Leaderboard - sort', () => {
     const leaderboard = new Leaderboard([player1, player2, player3]);
     leaderboard.sort();
 
-    expect(leaderboard.getAll().map(e => e.userId)).toEqual(['Player2', 'Player3', 'Player1']);
+    expect(leaderboard.getAll().map(e => e.userId)).toStrictEqual(['Player2', 'Player3', 'Player1']);
   });
 
   it('should break ties in totalScore by most isFirst counts descending', () => {
@@ -67,7 +68,7 @@ describe('Leaderboard - sort', () => {
     const leaderboard = new Leaderboard([player1, player2]);
     leaderboard.sort();
 
-    expect(leaderboard.getAll().map(e => e.userId)).toEqual(['Player2', 'Player1']);
+    expect(leaderboard.getAll().map(e => e.userId)).toStrictEqual(['Player2', 'Player1']);
   });
 
   it('should break ties in both totalScore and isFirst count by lowest overall time ascending', () => {
@@ -84,6 +85,6 @@ describe('Leaderboard - sort', () => {
     const leaderboard = new Leaderboard([player1, player2]);
     leaderboard.sort();
 
-    expect(leaderboard.getAll().map(e => e.userId)).toEqual(['Player2', 'Player1']);
+    expect(leaderboard.getAll().map(e => e.userId)).toStrictEqual(['Player2', 'Player1']);
   });
 });

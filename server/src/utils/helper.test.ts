@@ -1,6 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { execSync } from 'node:child_process';
 import { ChannelType } from 'discord-api-types/v10';
-import { execSync } from 'child_process';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { filterDiscordTextChannels, getAudioDuration, invalidateToken, validateToken } from './helper.js';
 
@@ -39,7 +39,7 @@ describe('validateToken', () => {
 
     const secondResult = await validateToken(token);
     expect(secondResult).toBe('discord_123');
-    expect(mockFetch).toHaveBeenCalledTimes(0);
+    expect(mockFetch).not.toHaveBeenCalled();
 
     // 3. Fetch again after token expired
     vi.advanceTimersByTime(11 * 60 * 1000);
@@ -110,7 +110,7 @@ describe('filterDiscordTextChannels', () => {
   });
 
   it('should handle an empty array gracefully', () => {
-    expect(filterDiscordTextChannels([])).toEqual([]);
+    expect(filterDiscordTextChannels([])).toStrictEqual([]);
   });
 });
 

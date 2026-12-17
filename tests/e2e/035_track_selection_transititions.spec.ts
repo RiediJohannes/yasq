@@ -1,11 +1,11 @@
-import { expect, test } from './test_setup.js';
 import sessionData from '../../mock_data/fixtures/track_selection.json';
+import { expect, test } from './testSetup';
 
 test.use({
   sessionConfig: {
     playerCount: 3,
     userIndex: 0,
-    sessionData: sessionData,
+    sessionData,
   },
 });
 

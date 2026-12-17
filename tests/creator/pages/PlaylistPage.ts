@@ -1,4 +1,5 @@
-import { Locator, Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
+
 import { CreatorPage } from './CreatorPage';
 
 export class PlaylistPage extends CreatorPage {

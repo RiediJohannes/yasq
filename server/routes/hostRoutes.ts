@@ -1,55 +1,58 @@
-import express, { type Router } from 'express';
-import path from 'path';
-import fs from 'fs';
-import { fileURLToPath } from 'url';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { APIChannel } from 'discord-api-types/v10';
+import { z } from 'zod';
 
-import type { GameInstance } from '../src/models/game_instance.js';
+import type { Playlist, Track } from '@yasq/shared';
 import {
   AchievementBonusMode,
   FirstBonusMultiplier,
   GamePhase,
   GameSettings,
+  HOST_PREFIX,
   INSTANCE_PATH,
   INT32_MAX_VALUE,
   Joker,
-  type Playlist,
   RoundTimings,
   STATIC_FILES_DIR,
   StreakBonusMultiplier,
   TEMP_FILES_DIR,
   TimeBonus,
-  type Track,
 } from '@yasq/shared';
-import { filterDiscordTextChannels, getCachedDisplayName, userDataCache } from '../src/utils/helper.js';
-import { isAllowed } from '../src/config/permissions.js';
-import { generateResultsImage } from '../src/ssr/export_results.js';
-import { LogCategory, logger } from '../src/utils/logger.js';
-import { getChannelsForGuild, postResultsToChannel } from '../src/utils/discord.js';
-import { getConfiguredAchievementBonusRules } from '../src/models/achievement_bonus.js';
 
-import { authenticateUser, createFetchGameMiddleware, defineSchema, isHost, validateRequest } from './middleware.js';
+import { isAllowed } from '../src/config/permissions.js';
+import { getConfiguredAchievementBonusRules } from '../src/models/achievementBonus.js';
+import type { GameInstance } from '../src/models/gameInstance.js';
+import { generateResultsImage } from '../src/ssr/exportResults.js';
+import { getChannelsForGuild, postResultsToChannel } from '../src/utils/discord.js';
+import { filterDiscordTextChannels, getCachedDisplayName, userDataCache } from '../src/utils/helper.js';
+import { LogCategory, logger } from '../src/utils/logger.js';
 import { ApiError } from './errors.js';
-import { z } from 'zod';
+import { authenticateUser, createFetchGameMiddleware, defineSchema, isHost, validateRequest } from './middleware.js';
+import type { RouteBuilder } from './routeBuilder.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export const setupHostRoutes = (
+export const attachHostRoutes = (
+  routeBuilder: RouteBuilder,
   instances: Record<string, GameInstance>,
   getTracks: () => Track[],
   getPlaylists: () => Playlist[]
-): Router => {
+): RouteBuilder => {
   const fetchGame = createFetchGameMiddleware(instances);
-  const router = express.Router();
 
-  // Always run the full middleware chain on paths starting with an instance resource identifier
-  // (note: isHost depends on the authenticateUser and fetchGame to run before it)
-  router.use(`/${INSTANCE_PATH}`, authenticateUser, fetchGame, isHost);
+  // Endpoints scoped to a specific instance, where the targeted {@link GameInstance} is auto-fetched and stored in {@link GameLocals},
+  // the user is authenticated (result stored in {@link AuthLocals}) and their identity is verified as the host of the targeted game.
+  const hostRoutes = routeBuilder
+    .scope(`/${HOST_PREFIX}/${INSTANCE_PATH}`)
+    .extract(authenticateUser)
+    .extract(fetchGame)
+    .guard(isHost);
 
-  router.get(`/${INSTANCE_PATH}/tracks`, async (req, res) => {
-    const userId = req.userId!;
-    const game = req.game!;
+  hostRoutes.get('/tracks', async (_req, res) => {
+    const { userId, game } = res.locals;
 
     if (getTracks().length === game.trackHistory.length) {
       game.trackHistory = []; // Reset history if all tracks have been played
@@ -68,13 +71,13 @@ export const setupHostRoutes = (
       }));
 
     res.json({
-      tracks: tracks,
+      tracks,
       playlists: getPlaylists(),
     });
   });
 
-  router.put(`/${INSTANCE_PATH}/transfer`, async (req, res) => {
-    const game = req.game!;
+  hostRoutes.put('/transfer', async (req, res) => {
+    const { game } = res.locals;
 
     const transferHostBodySchema = defineSchema({
       newHostId: z.literal([...game.registeredUsers], 'New host must be a registered user'),
@@ -132,10 +135,10 @@ export const setupHostRoutes = (
     }),
   });
 
-  router.post(`/${INSTANCE_PATH}/setup`, async (req, res) => {
+  hostRoutes.post('/setup', async (req, res) => {
     const { settings: validatedSettings } = validateRequest(req, setupGameBodySchema);
     const settings = GameSettings.withJokerArray(validatedSettings);
-    const game = req.game!;
+    const { game } = res.locals;
 
     game.setupGame(settings);
     logger.debug(
@@ -156,8 +159,8 @@ export const setupHostRoutes = (
     res.send({ status: GamePhase.LOBBY });
   });
 
-  router.post(`/${INSTANCE_PATH}/new`, async (req, res) => {
-    const game = req.game!;
+  hostRoutes.post('/new', async (_req, res) => {
+    const { game } = res.locals;
 
     game.restart();
     logger.debug(`Host has started new game #${game.state.game}`, LogCategory.GAME, game.instanceId);
@@ -167,11 +170,11 @@ export const setupHostRoutes = (
     res.sendStatus(205); // 205 Reset Content (previous game is discarded)
   });
 
-  router.post(`/${INSTANCE_PATH}/start`, async (req, res) => {
-    const game = req.game!;
+  hostRoutes.post('/start', async (_req, res) => {
+    const { game } = res.locals;
 
     game.startGame();
-    logger.info(`Game started!`, LogCategory.GAME, game.instanceId);
+    logger.info('Game started!', LogCategory.GAME, game.instanceId);
 
     game.notifyUpdate();
 
@@ -182,10 +185,9 @@ export const setupHostRoutes = (
     fileName: z.string().trim().nonempty(),
   });
 
-  router.post(`/${INSTANCE_PATH}/tracks/play`, async (req, res) => {
+  hostRoutes.post('/tracks/play', async (req, res) => {
     const { fileName } = validateRequest(req, playTrackBodySchema);
-    const userId = req.userId!;
-    const game = req.game!;
+    const { userId, game } = res.locals;
 
     if (!isAllowed(userId, fileName)) {
       logger.warn(
@@ -211,8 +213,8 @@ export const setupHostRoutes = (
     });
   });
 
-  router.get(`/${INSTANCE_PATH}/guesses`, async (req, res) => {
-    const game = req.game!;
+  hostRoutes.get('/guesses', async (_req, res) => {
+    const { game } = res.locals;
 
     const currentRound = game.state.round;
     const roundGuesses = game.guesses[currentRound] || {};
@@ -251,9 +253,9 @@ export const setupHostRoutes = (
     corrections: z.record(z.string(), z.number()),
   });
 
-  router.post(`/${INSTANCE_PATH}/round-results`, async (req, res) => {
+  hostRoutes.post('/round-results', async (req, res) => {
     const { corrections } = validateRequest(req, postRoundResultsBodySchema);
-    const game = req.game!;
+    const { game } = res.locals;
 
     logger.debug(
       `Host submitted corrections: ${JSON.stringify(corrections, null, 2)}`,
@@ -273,8 +275,8 @@ export const setupHostRoutes = (
     res.send({ status: GamePhase.ROUND_RESULTS });
   });
 
-  router.post(`/${INSTANCE_PATH}/rounds/next`, async (req, res) => {
-    const game = req.game!;
+  hostRoutes.post('/rounds/next', async (req, res) => {
+    const { game } = res.locals;
 
     if (game.state.phase !== GamePhase.ROUND_RESULTS) {
       throw new ApiError(409, 'Can only start next round after round results have been shown', req);
@@ -283,7 +285,7 @@ export const setupHostRoutes = (
     const newState = game.advanceRound();
 
     if (newState.phase === GamePhase.FINAL_RESULTS) {
-      logger.info(`Game ended!`, LogCategory.GAME, game.instanceId);
+      logger.info('Game ended!', LogCategory.GAME, game.instanceId);
       void generateResultsImage(
         game.instanceId,
         game.temporaryDirectory(true),
@@ -300,7 +302,7 @@ export const setupHostRoutes = (
     }
 
     if (newState.phase === GamePhase.TRACK_SELECTION) {
-      logger.debug(`Game has advanced to next round!`, LogCategory.GAME, game.instanceId);
+      logger.debug('Game has advanced to next round!', LogCategory.GAME, game.instanceId);
     }
 
     game.notifyUpdate();
@@ -312,9 +314,9 @@ export const setupHostRoutes = (
     channelId: z.string().trim().nonempty(),
   });
 
-  router.post(`/${INSTANCE_PATH}/results/send`, async (req, res) => {
+  hostRoutes.post('/results/send', async (req, res) => {
     const { channelId } = validateRequest(req, exportResultsBodySchema);
-    const game = req.game!;
+    const { game } = res.locals;
 
     if (game.state.phase !== GamePhase.FINAL_RESULTS) {
       throw new ApiError(409, 'Game has not finished yet.', req);
@@ -342,7 +344,7 @@ export const setupHostRoutes = (
 
       return res.json({ success: true });
     } catch (error: unknown) {
-      logger.error(`Discord API rejected request`, LogCategory.DISCORD, game.instanceId, error as Error);
+      logger.error('Discord API rejected request', LogCategory.DISCORD, game.instanceId, error as Error);
       throw new ApiError(500, 'Internal system operation processing failure.', req);
     }
   });
@@ -351,13 +353,13 @@ export const setupHostRoutes = (
     guildId: z.string().trim().nonempty(),
   });
 
-  router.get(`/${INSTANCE_PATH}/guild/:guildId/channels`, fetchGame, async (req, res) => {
+  hostRoutes.get('/guild/:guildId/channels', async (req, res) => {
     const { guildId } = validateRequest(req, { params: getDiscordChannelsParamsSchema });
-    const game = req.game!;
+    const { game } = res.locals;
 
     // Return empty list if bot token is not set
     if (!process.env.DISCORD_BOT_TOKEN) {
-      logger.warn(`DISCORD_BOT_TOKEN not set, returning empty list`, LogCategory.DISCORD, game.instanceId);
+      logger.warn('DISCORD_BOT_TOKEN not set, returning empty list', LogCategory.DISCORD, game.instanceId);
       return res.json([]);
     }
 
@@ -367,10 +369,10 @@ export const setupHostRoutes = (
 
       res.json(textChannels);
     } catch (err: unknown) {
-      logger.error(`Discord API rejected request`, LogCategory.DISCORD, game.instanceId, err as Error);
+      logger.error('Discord API rejected request', LogCategory.DISCORD, game.instanceId, err as Error);
       throw new ApiError(500, 'Could not fetch channels', req);
     }
   });
 
-  return router;
+  return routeBuilder;
 };

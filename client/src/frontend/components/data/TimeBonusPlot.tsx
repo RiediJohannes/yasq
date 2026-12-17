@@ -10,22 +10,15 @@
  * the file.
  */
 
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import type { JSX } from 'preact';
 import { memo } from 'preact/compat';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 
-import {
-  getAvatarUrl,
-  getDisplayName,
-  MAX_TIME_MULTIPLIER,
-  MIN_TIME_MULTIPLIER,
-  Participant,
-  PlayerTimeBonusPoint,
-  TimeBonusPoint,
-  TimeBonusSummary,
-} from '@yasq/shared';
+import type { Participant, PlayerTimeBonusPoint, TimeBonusPoint, TimeBonusSummary } from '@yasq/shared';
+import { getAvatarUrl, getDisplayName, MAX_TIME_MULTIPLIER, MIN_TIME_MULTIPLIER } from '@yasq/shared';
 
-import { WithTooltip } from '@components/layout/Tooltip';
 import { ZoomLens } from '@components/data/Icons';
+import { WithTooltip } from '@components/layout/Tooltip';
 
 import { binarySearchClosestItem, findUser, getPointerX } from '../../../utils/helper';
 import { useRovingTabIndex } from '../../hooks/useRovingTabIndex';
@@ -51,7 +44,8 @@ type CurvePoint = TimeBonusPoint;
 
 /** A general representation of a data point (either a sample of the curve or a player's time bonus point). */
 type DataPoint =
-  { type: DataPointType.CURVE; item: CurvePoint } | { type: DataPointType.PLAYER; item: PlayerTimeBonusPoint };
+  | { type: DataPointType.CURVE; item: CurvePoint }
+  | { type: DataPointType.PLAYER; item: PlayerTimeBonusPoint };
 
 /**
  * Various constants used throughout the {@link TimeBonusPlot} component to affect
@@ -117,9 +111,10 @@ const TimeBonusPlotSettings = {
 const { plot, yDomain, zoom, interaction, tooltip, markers } = TimeBonusPlotSettings;
 const svgHeight = plot.height + plot.avatarRowHeight;
 
-const formatTimeInSeconds = (timeInMilliseconds: number) => (timeInMilliseconds / 1000).toFixed(tooltip.timeDecimals);
+const formatTimeInSeconds = (timeInMilliseconds: number): string =>
+  (timeInMilliseconds / 1000).toFixed(tooltip.timeDecimals);
 
-const isSameHoverTarget = (first: DataPoint, second: DataPoint) =>
+const isSameHoverTarget = (first: DataPoint, second: DataPoint): boolean =>
   first.type === second.type &&
   first.item.time === second.item.time &&
   first.item.multiplier === second.item.multiplier;
@@ -208,7 +203,7 @@ interface PlotTooltipProps {
  * Must be rendered inside a container that is exactly as large as the SVG, because the tooltip is
  * positioned in percent of that container, which makes it independent of the SVG's rendered pixel size.
  */
-const PlotTooltip = ({ hoverTarget, plotPosition, playerName, accentColor }: PlotTooltipProps) => (
+const PlotTooltip = ({ hoverTarget, plotPosition, playerName, accentColor }: PlotTooltipProps): JSX.Element => (
   <div
     class="plot-tooltip"
     style={{
@@ -265,7 +260,15 @@ interface PlayerMarkerProps {
 
 /** Marker for a single player's guess. */
 const PlayerMarker = memo(
-  ({ plotX, plotY, isIncorrect, isHovered, isCurrentPlayer, markerColor, avatarUrl }: PlayerMarkerProps) => {
+  ({
+    plotX,
+    plotY,
+    isIncorrect,
+    isHovered,
+    isCurrentPlayer,
+    markerColor,
+    avatarUrl,
+  }: PlayerMarkerProps): JSX.Element => {
     const avatarCenterY = plot.height + markers.avatarTopOffset + markers.avatarRadius;
     const chevron = markers.playerChevron;
 
@@ -365,7 +368,7 @@ interface TimeBonusPlotProps {
  * @param currentPlayer - The {@link Participant} logged into the client where the time bonus plot is displayed.
  * @constructor
  */
-export const TimeBonusPlot = ({ data, participants, currentPlayer }: TimeBonusPlotProps) => {
+export const TimeBonusPlot = ({ data, participants, currentPlayer }: TimeBonusPlotProps): JSX.Element | null => {
   if (!data) return null;
 
   const plotRef = useRef<HTMLDivElement>(null);
@@ -400,7 +403,11 @@ export const TimeBonusPlot = ({ data, participants, currentPlayer }: TimeBonusPl
   const fastestSuccessTime = playerGuessesSortedByTime.find(guess => guess.multiplier !== null)?.time;
   const slowestSuccessTime = playerGuessesSortedByTime.findLast(guess => guess.multiplier !== null)?.time;
 
-  const calculateZoomTimeRange = (totalTime: number, fastestSuccessTime?: number, slowestSuccessTime?: number) => {
+  const calculateZoomTimeRange = (
+    totalTime: number,
+    fastestSuccessTime?: number,
+    slowestSuccessTime?: number
+  ): { minTime: number; maxTime: number } => {
     if (fastestSuccessTime === undefined || slowestSuccessTime === undefined) {
       return { minTime: 0, maxTime: totalTime }; // nobody succeeded -> nothing to zoom into
     }
@@ -461,11 +468,11 @@ export const TimeBonusPlot = ({ data, participants, currentPlayer }: TimeBonusPl
 
   // Functions to convert between the domain space (time/multiplier) and plot space (SVG viewBox units),
   // dynamically adjusting to the currently visible time range
-  const timeToPlotX = (time: number) => ((time - minVisibleTime) / visibleTimeSpan) * plot.width;
-  const plotUnitsToMs = (plotX: number) => (plotX / plot.width) * visibleTimeSpan;
-  const multiplierToPlotY = (multiplier: number) =>
+  const timeToPlotX = (time: number): number => ((time - minVisibleTime) / visibleTimeSpan) * plot.width;
+  const plotUnitsToMs = (plotX: number): number => (plotX / plot.width) * visibleTimeSpan;
+  const multiplierToPlotY = (multiplier: number): number =>
     plot.height - ((multiplier - yDomain.min) / (yDomain.max - yDomain.min)) * plot.height;
-  const playerGuessToPlotY = (playerGuess: PlayerTimeBonusPoint) => {
+  const playerGuessToPlotY = (playerGuess: PlayerTimeBonusPoint): number => {
     // Incorrect guesses have no multiplier and sit on the axis
     return playerGuess.multiplier === null ? plot.height : multiplierToPlotY(playerGuess.multiplier);
   };
@@ -473,7 +480,7 @@ export const TimeBonusPlot = ({ data, participants, currentPlayer }: TimeBonusPl
    * Converts an absolute X coordinate in client space (e.g. position of the user's pointer) into the corresponding
    * value in the plot's time domain, clamping at the boundaries of the currently visible time range.
    */
-  const clientXtoTime = (clientXPosition: number, svgRect: DOMRect) => {
+  const clientXtoTime = (clientXPosition: number, svgRect: DOMRect): number => {
     const pointerFraction = Math.max(0, Math.min(1, (clientXPosition - svgRect.left) / svgRect.width));
     return minVisibleTime + pointerFraction * visibleTimeSpan;
   };
@@ -483,7 +490,7 @@ export const TimeBonusPlot = ({ data, participants, currentPlayer }: TimeBonusPl
     if (!curvePoints.length) return { svgCurvePath: '', leftCutoffPoint: null, rightCutoffPoint: null };
 
     /** Multiplier of the curve at an arbitrary time, linearly interpolated between its neighbouring points */
-    const getCurveMultiplierAt = (time: number) => {
+    const getCurveMultiplierAt = (time: number): number => {
       const nextIndex = curvePoints.findIndex(pt => pt.time >= time);
       if (nextIndex === -1) return curvePoints[curvePoints.length - 1].multiplier;
       if (nextIndex === 0) return curvePoints[0].multiplier;
@@ -523,13 +530,13 @@ export const TimeBonusPlot = ({ data, participants, currentPlayer }: TimeBonusPl
         : multiplierToPlotY(hoverTarget.item.multiplier),
   };
 
-  const getPlayerName = (playerGuess: PlayerTimeBonusPoint) => {
+  const getPlayerName = (playerGuess: PlayerTimeBonusPoint): string => {
     if (playerGuess.playerId === currentPlayerId) return 'You';
     const participant = findUser(participants, playerGuess.playerId);
-    return participant !== null ? getDisplayName(participant) : 'Unknown Player';
+    return getDisplayName(participant);
   };
 
-  const getGuessLabel = (guess: PlayerTimeBonusPoint) => {
+  const getGuessLabel = (guess: PlayerTimeBonusPoint): string => {
     const result =
       guess.multiplier !== null ? `${(100 * guess.multiplier).toFixed(tooltip.multiplierDecimals)}%` : 'incorrect';
     return `${getPlayerName(guess)}: ${result}, ${formatTimeInSeconds(guess.time)} seconds`;
@@ -566,7 +573,7 @@ export const TimeBonusPlot = ({ data, participants, currentPlayer }: TimeBonusPl
   );
 
   /** Only updates the hover target if the new target differs from the current target. */
-  const updateHoverTarget = (nextHoverTarget: DataPoint) =>
+  const updateHoverTarget = (nextHoverTarget: DataPoint): void =>
     setHoverTarget(previous => (previous && isSameHoverTarget(previous, nextHoverTarget) ? previous : nextHoverTarget));
 
   /**
@@ -578,7 +585,7 @@ export const TimeBonusPlot = ({ data, participants, currentPlayer }: TimeBonusPl
    * distance threshold.
    * Finally, the function updates the hover target with the selected data item.
    */
-  const handlePointerInteraction = (e: MouseEvent | TouchEvent) => {
+  const handlePointerInteraction = (e: MouseEvent | TouchEvent): void => {
     if (!svgRef.current || !curvePoints.length) return;
 
     const pointerClientX = getPointerX(e);
@@ -631,7 +638,7 @@ export const TimeBonusPlot = ({ data, participants, currentPlayer }: TimeBonusPl
     });
   };
 
-  const handleTouchStart = (e: TouchEvent) => {
+  const handleTouchStart = (e: TouchEvent): void => {
     const touchPoint = e.touches[0];
     if (!touchPoint) return;
 
@@ -642,7 +649,7 @@ export const TimeBonusPlot = ({ data, participants, currentPlayer }: TimeBonusPl
     handlePointerInteraction(e);
   };
 
-  const handleTouchMove = (e: TouchEvent) => {
+  const handleTouchMove = (e: TouchEvent): void => {
     const touchPoint = e.touches[0];
     const startPoint = touchGestureStartRef.current;
     if (!touchPoint || !startPoint) return;
@@ -664,26 +671,26 @@ export const TimeBonusPlot = ({ data, participants, currentPlayer }: TimeBonusPl
     handlePointerInteraction(e);
   };
 
-  const handlePointerLeave = (_: MouseEvent | TouchEvent) => {
+  const handlePointerLeave = (_: MouseEvent | TouchEvent): void => {
     // Show the focused marker tooltip again when the mouse leaves the plot
     const focusedGuess = showFocusedMarkerTooltip.current ? tabStopGuessRef.current : null;
     setHoverTarget(focusedGuess && { type: DataPointType.PLAYER, item: focusedGuess });
   };
 
-  const handleTouchEnd = (e: TouchEvent) => {
+  const handleTouchEnd = (e: TouchEvent): void => {
     touchGestureStartRef.current = null;
     touchGestureDirectionRef.current = GestureDirection.NONE;
     if (e.cancelable) e.preventDefault();
     handlePointerLeave(e);
   };
 
-  const handleMarkerFocus = (guess: PlayerTimeBonusPoint) => {
+  const handleMarkerFocus = (guess: PlayerTimeBonusPoint): void => {
     tabStopGuessRef.current = guess;
     showFocusedMarkerTooltip.current = true;
     updateHoverTarget({ type: DataPointType.PLAYER, item: guess });
   };
 
-  const handleMarkerBlur = (guess: PlayerTimeBonusPoint) => {
+  const handleMarkerBlur = (guess: PlayerTimeBonusPoint): void => {
     if (tabStopGuessRef.current?.playerId === guess.playerId) {
       showFocusedMarkerTooltip.current = false;
     }
@@ -693,7 +700,7 @@ export const TimeBonusPlot = ({ data, participants, currentPlayer }: TimeBonusPl
     );
   };
 
-  const revealPlot = () => {
+  const revealPlot = (): void => {
     const plot = plotRef.current;
     if (!plot) return;
 
@@ -747,6 +754,7 @@ export const TimeBonusPlot = ({ data, participants, currentPlayer }: TimeBonusPl
           ref={svgRef}
           viewBox={`0 0 ${plot.width} ${svgHeight}`}
           class="time-bonus-plot"
+          role="presentation"
         >
           <defs>{plotDefinitions}</defs>
 
@@ -818,9 +826,8 @@ export const TimeBonusPlot = ({ data, participants, currentPlayer }: TimeBonusPl
         </svg>
 
         {/* Invisible but tab-navigable markers at the player points */}
-        <div
-          class="plot-keyboard-layer"
-          role="group"
+        <fieldset
+          class="inputs-group plot-keyboard-layer"
           aria-label="Player guesses. Use the left and right arrow keys to move between players."
         >
           {visiblePlayerGuessesSortedByTime.map((playerGuess, index) => {
@@ -860,7 +867,7 @@ export const TimeBonusPlot = ({ data, participants, currentPlayer }: TimeBonusPl
               />
             );
           })}
-        </div>
+        </fieldset>
 
         {/* Tooltip displaying some information about the currently hovered curve or player point */}
         {hoverTarget && hoverPlotPosition && (

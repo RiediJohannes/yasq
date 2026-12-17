@@ -1,17 +1,17 @@
-import { expect, test } from './test_setup.js';
+import * as crypto from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
-import sessionData from '../../mock_data/fixtures/final_results.json';
-
-import * as crypto from 'crypto';
 import sharp from 'sharp';
+
+import sessionData from '../../mock_data/fixtures/final_results.json';
 import { formatViolations, highlightAccessibilityViolations } from '../utils/accessibility.js';
+import { expect, test } from './testSetup';
 
 test.describe('Host UI', () => {
   test.use({
     sessionConfig: {
       playerCount: 4,
       userIndex: 0,
-      sessionData: sessionData,
+      sessionData,
     },
   });
 
@@ -48,7 +48,7 @@ test.describe('Player UI', () => {
     sessionConfig: {
       playerCount: 4,
       userIndex: 1,
-      sessionData: sessionData,
+      sessionData,
     },
   });
 
@@ -184,7 +184,7 @@ test.describe('Player UI', () => {
       .disableRules(['color-contrast', 'page-has-heading-one'])
       .analyze();
 
-    highlightAccessibilityViolations(page, accessibilityScanResults.violations);
+    await highlightAccessibilityViolations(page, accessibilityScanResults.violations);
 
     await testInfo.attach('violations', {
       body: JSON.stringify(accessibilityScanResults.violations, null, 2),
@@ -194,6 +194,6 @@ test.describe('Player UI', () => {
     expect(
       accessibilityScanResults.violations.length,
       `Accessibility violations found:${formatViolations(accessibilityScanResults.violations)}\n\nSee attached violations file for more details.`
-    ).toEqual(0);
+    ).toStrictEqual(0);
   });
 });

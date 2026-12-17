@@ -1,5 +1,6 @@
-import { Playlist } from '@yasq/shared';
-import { TrackViewModel } from '../common/types';
+import type { Playlist } from '@yasq/shared';
+
+import type { TrackViewModel } from '../common/types';
 
 export type SortOption = 'Default Order' | 'A-Z' | 'Z-A';
 
@@ -128,7 +129,7 @@ export function getReachableTags(
 
     const reachableInCat = baseTracks.filter(track =>
       otherFilters.every(([type, selectedVals]) =>
-        track.tags?.some(t => t.type === type && selectedVals.includes(t.value))
+        track.tags.some(t => t.type === type && selectedVals.includes(t.value))
       )
     );
 

@@ -1,14 +1,9 @@
 import { test } from '@playwright/test';
+
 import { expect } from './TimeBonusPlot.assertions';
 import { TimeBonusPlotComponent } from './TimeBonusPlot.object';
 
 test.describe('TimeBonusPlot - Mobile', () => {
-  // Requires Chrome DevTools Protocol to simulate more complex touch events than a simple "tap"
-  test.skip(
-    ({ browserName }) => browserName !== 'chromium',
-    'Complex touches are simulated via the Chrome DevTools Protocol'
-  );
-
   test('should show the player tooltip while a finger rests on a marker and hide it on release', async ({ mount }) => {
     const { plot, guesses } = await TimeBonusPlotComponent.create(mount);
     const [firstMarkerX] = await plot.getMarkerPlotXs();

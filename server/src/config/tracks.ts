@@ -1,16 +1,17 @@
-import fs from 'fs';
+import fs from 'node:fs';
 import { z } from 'zod';
 
-import { GAME_COVERS_DIR, type Track, TRACK_AUDIO_DIR } from '@yasq/shared';
+import type { Track } from '@yasq/shared';
+import { GAME_COVERS_DIR, TRACK_AUDIO_DIR } from '@yasq/shared';
 
 import { LogCategory, logger } from '../utils/logger.js';
+import type { ListItemValidationIssue } from './validateConfig.js';
 import {
   fileExistsAtValidLocation,
   formatListItemValidationIssue,
-  type ListItemValidationIssue,
   resolveProperty,
   ValidationError,
-} from './validate_config.js';
+} from './validateConfig.js';
 
 const trackSchema = z.object({
   game: z.string().nonempty(),

@@ -1,32 +1,45 @@
 import { useSignal } from '@preact/signals';
+import type { JSX } from 'preact';
 import { useEffect } from 'preact/hooks';
 
-import { capitalize, getAvatarUrl, getDisplayName } from '@yasq/shared';
 import { participants, useBackend } from '@globals';
+import { capitalize, getAvatarUrl, getDisplayName, LogLevel } from '@yasq/shared';
 
-import { ALL_JOKER_ICONS } from '@components/data/Icons';
-import { DiscordAvatar } from '@components/data/DiscordAvatar';
-import { TooltipDiv } from '@components/layout/Tooltip';
-import { LoadingSpinner } from '@components/data/LoadingSpinner';
 import { RadioGroup } from '@components/controls/RadioGroup';
+import { DiscordAvatar } from '@components/data/DiscordAvatar';
+import { ALL_JOKER_ICONS } from '@components/data/Icons';
+import { LoadingSpinner } from '@components/data/LoadingSpinner';
+import { TooltipDiv } from '@components/layout/Tooltip';
 
-import { ReviewDataViewModel } from '../../common/types';
+import type { ReviewDataViewModel } from '../../common/types';
 import { findUser } from '../../utils/helper';
 
-export const HostReviewView = ({ isHost }: { isHost: boolean }) => {
+export const HostReviewView = ({ isHost }: { isHost: boolean }): JSX.Element => {
   const backend = useBackend();
   const reviewData = useSignal<ReviewDataViewModel | null>(null);
   const corrections = useSignal<Record<string, number>>({});
 
   useEffect(() => {
     if (isHost) {
-      backend.getGuesses().then((data: any) => {
-        reviewData.value = data;
-        // Pre-populate corrections with 0 (Wrong) for everyone who guessed
-        const initial: Record<string, number> = {};
-        Object.keys(data.guesses).forEach(uid => (initial[uid] = 0));
-        corrections.value = initial;
-      });
+      backend
+        .getGuesses()
+        .then((data: any) => {
+          reviewData.value = data;
+          // Pre-populate corrections with 0 (Wrong) for everyone who guessed
+          const initial: Record<string, number> = {};
+          Object.keys(data.guesses).forEach(uid => (initial[uid] = 0));
+          corrections.value = initial;
+        })
+        .catch(async reason => {
+          try {
+            await backend.logToServer(
+              LogLevel.ERROR,
+              `Failed to retrieve guesses on HostReviewView! Reason: ${reason}`
+            );
+          } catch (logError) {
+            console.error('Could not log to server:', logError, reason);
+          }
+        });
     }
   }, [isHost]);
 
@@ -45,7 +58,7 @@ export const HostReviewView = ({ isHost }: { isHost: boolean }) => {
     return <LoadingSpinner />;
   }
 
-  const handleSubmit = async (e: MouseEvent) => {
+  const handleSubmit = async (e: MouseEvent): Promise<void> => {
     const btn = e.currentTarget as HTMLButtonElement;
     btn.disabled = true;
     await backend.submitRoundResults(corrections.value);
@@ -130,6 +143,7 @@ export const HostReviewView = ({ isHost }: { isHost: boolean }) => {
       )}
 
       <button
+        type="button"
         id="btn-submit-reviewed-results"
         onClick={handleSubmit}
       >

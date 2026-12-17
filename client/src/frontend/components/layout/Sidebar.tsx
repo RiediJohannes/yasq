@@ -1,18 +1,19 @@
 import { useSignal } from '@preact/signals';
+import type { JSX } from 'preact';
 
-import { DEFAULT_VOLUME_SLIDER_VAL, getAvatarUrl, getDisplayName, MAX_VOLUME } from '@yasq/shared';
 import { gainNode, gameStatus, isMac, participants, volume } from '@globals';
+import { DEFAULT_VOLUME_SLIDER_VAL, getAvatarUrl, getDisplayName, MAX_VOLUME } from '@yasq/shared';
 
-import { WithTooltip } from '@components/layout/Tooltip';
 import { DiscordAvatar } from '@components/data/DiscordAvatar';
+import { WithTooltip } from '@components/layout/Tooltip';
 
-import { useKeyboardShortcut } from '../../hooks/useKeyboardShortcut';
 import { getActionKeyLabel, getStreakTier } from '../../../utils/helper';
+import { useKeyboardShortcut } from '../../hooks/useKeyboardShortcut';
 
-export const Sidebar = () => {
+export const Sidebar = (): JSX.Element => {
   const mutedVolume = useSignal<number | null>(null);
 
-  const toggleMute = () => {
+  const toggleMute = (): void => {
     if (gainNode.gain.value > 0) {
       mutedVolume.value = volume.value;
       volume.value = 0;
@@ -25,7 +26,7 @@ export const Sidebar = () => {
     }
   };
 
-  const updateVolume = (newVal: number) => {
+  const updateVolume = (newVal: number): void => {
     const clamped = Math.max(0, Math.min(1, newVal));
     volume.value = clamped;
     gainNode.gain.value = clamped * MAX_VOLUME;
@@ -122,6 +123,7 @@ export const Sidebar = () => {
             <div className="volume-stack">
               <WithTooltip text={volume.value === 0 ? 'Unmute' : 'Mute'}>
                 <button
+                  type="button"
                   className="mute-button"
                   onClick={toggleMute}
                 >

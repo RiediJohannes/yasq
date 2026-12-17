@@ -1,12 +1,5 @@
-import {
-  cloneElement,
-  ComponentChildren,
-  createContext,
-  HTMLAttributes,
-  isValidElement,
-  RefObject,
-  VNode,
-} from 'preact';
+import type { ComponentChildren, HTMLAttributes, JSX, RefObject } from 'preact';
+import { cloneElement, createContext, isValidElement } from 'preact';
 import { useContext, useEffect, useId, useLayoutEffect, useRef } from 'preact/hooks';
 
 import { LONG_PRESS_MILLIS } from '@yasq/shared';
@@ -44,7 +37,7 @@ interface BaseTooltipProps {
 
 interface WithTooltipProps extends BaseTooltipProps {
   /** Single child element extended by the dynamic tooltip */
-  children: VNode<any>;
+  children: JSX.Element;
 }
 
 export const WithTooltip = ({
@@ -55,7 +48,7 @@ export const WithTooltip = ({
   placement = Placement.ABOVE,
   maxWidthPx = 220,
   elementRef,
-}: WithTooltipProps) => {
+}: WithTooltipProps): JSX.Element => {
   const boundary = useContext(TooltipBoundaryContext);
 
   const generatedId = useId();
@@ -79,7 +72,8 @@ export const WithTooltip = ({
     const triggerElement = tooltipElement?.parentElement;
     if (!isTooltipOpen || !tooltipElement || !triggerElement) return;
 
-    const adjustTooltip = () => fitTooltip(triggerElement, tooltipElement, placement, boundary?.current, maxWidthPx);
+    const adjustTooltip = (): void =>
+      fitTooltip(triggerElement, tooltipElement, placement, boundary?.current, maxWidthPx);
     adjustTooltip();
 
     // Update tooltip sizing and placement on resizes (e.g. tooltip content changes, viewport resize/rotation)
@@ -98,18 +92,18 @@ export const WithTooltip = ({
     return children;
   }
 
-  const handleOpen = () => {
+  const handleOpen = (): void => {
     activeTooltipContent.value = text;
     activeTooltipId.value = tooltipId;
   };
 
-  const handleClose = () => {
+  const handleClose = (): void => {
     if (activeTooltipId.value === tooltipId) {
       closeActiveTooltip();
     }
   };
 
-  const handleToggle = () => {
+  const handleToggle = (): void => {
     if (isTooltipOpen) {
       closeActiveTooltip();
     } else {
@@ -118,7 +112,7 @@ export const WithTooltip = ({
   };
 
   // Helper function to abort a deferred tooltip action (abort a long-press)
-  const abortDeferredTooltip = () => {
+  const abortDeferredTooltip = (): void => {
     if (deferredToggleTimer.current) {
       window.clearTimeout(deferredToggleTimer.current);
       deferredToggleTimer.current = null;
@@ -224,7 +218,7 @@ export const TooltipDiv = ({
   tabIndex = 0,
   elementRef,
   ...restProps
-}: TooltipDivProps) => {
+}: TooltipDivProps): JSX.Element => {
   return (
     <WithTooltip
       text={text}

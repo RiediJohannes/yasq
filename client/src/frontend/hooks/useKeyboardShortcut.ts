@@ -14,7 +14,7 @@ type KeyCombo = {
  * @param callback The callback function to be executed when the shortcut is triggered.
  * A callback may return `false` to indicate that the handler had no effect, so the event will not be consumed.
  */
-export const useKeyboardShortcut = (shortcut: KeyCombo, callback: (e: KeyboardEvent) => void | boolean) => {
+export const useKeyboardShortcut = (shortcut: KeyCombo, callback: (e: KeyboardEvent) => void | boolean): void => {
   const callbackRef = useRef(callback);
   callbackRef.current = callback;
 
@@ -25,7 +25,7 @@ export const useKeyboardShortcut = (shortcut: KeyCombo, callback: (e: KeyboardEv
   const reqMeta = !!shortcut.metaKey;
 
   useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
+    const handleKeyDown = (event: KeyboardEvent): void => {
       const matchKey = event.key.toLowerCase() === targetKey;
       const matchCtrl = event.ctrlKey === reqCtrl;
       const matchAlt = event.altKey === reqAlt;

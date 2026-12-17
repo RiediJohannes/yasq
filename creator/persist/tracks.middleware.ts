@@ -1,8 +1,8 @@
-import { Connect } from 'vite';
-import fs from 'fs';
-import http from 'http';
+import fs from 'node:fs';
+import type http from 'node:http';
+import type { Connect } from 'vite';
 
-import { Track } from '@yasq/shared';
+import type { Track } from '@yasq/shared';
 
 import { paths } from './paths.js';
 
@@ -11,12 +11,12 @@ const readTracks = (): Track[] => {
   return JSON.parse(fs.readFileSync(paths.tracksFile, 'utf-8'));
 };
 
-const writeTracks = (tracks: Track[]) => {
+const writeTracks = (tracks: Track[]): void => {
   fs.mkdirSync(paths.baseDir, { recursive: true });
   fs.writeFileSync(paths.tracksFile, JSON.stringify(tracks, null, 2));
 };
 
-export function registerTracksMiddleware(server: { middlewares: Connect.Server }) {
+export function registerTracksMiddleware(server: { middlewares: Connect.Server }): void {
   server.middlewares.use('/api/tracks', async (req: http.IncomingMessage, res: http.ServerResponse) => {
     const url = new URL(req.url || '', `http://${req.headers.host}`);
     const pathSegments = url.pathname.split('/').filter(Boolean);

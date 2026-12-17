@@ -1,8 +1,8 @@
-import { Connect } from 'vite';
-import fs from 'fs';
-import http from 'http';
+import fs from 'node:fs';
+import type http from 'node:http';
+import type { Connect } from 'vite';
 
-import { Playlist } from '@yasq/shared';
+import type { Playlist } from '@yasq/shared';
 
 import { paths } from './paths.js';
 
@@ -11,12 +11,12 @@ const readPlaylists = (): Playlist[] => {
   return JSON.parse(fs.readFileSync(paths.playlistsFile, 'utf-8'));
 };
 
-const writePlaylists = (playlists: Playlist[]) => {
+const writePlaylists = (playlists: Playlist[]): void => {
   fs.mkdirSync(paths.baseDir, { recursive: true });
   fs.writeFileSync(paths.playlistsFile, JSON.stringify(playlists, null, 2));
 };
 
-export function registerPlaylistsMiddleware(server: { middlewares: Connect.Server }) {
+export function registerPlaylistsMiddleware(server: { middlewares: Connect.Server }): void {
   server.middlewares.use('/api/playlists', (req: http.IncomingMessage, res: http.ServerResponse) => {
     const url = new URL(req.url || '', `http://${req.headers.host}`);
     const pathSegments = url.pathname.split('/').filter(Boolean);
@@ -53,7 +53,7 @@ export function registerPlaylistsMiddleware(server: { middlewares: Connect.Serve
       }
 
       // PUT /api/playlists/:index -> Update an existing playlist
-      if (req.method === 'PUT' && !isNaN(indexParam)) {
+      if (req.method === 'PUT' && Number.isFinite(indexParam)) {
         const chunks: Buffer[] = [];
         req.on('data', (chunk: Buffer) => chunks.push(chunk));
         req.on('end', () => {
@@ -79,7 +79,7 @@ export function registerPlaylistsMiddleware(server: { middlewares: Connect.Serve
       }
 
       // DELETE /api/playlists/:index -> Delete a playlist
-      if (req.method === 'DELETE' && !isNaN(indexParam)) {
+      if (req.method === 'DELETE' && Number.isFinite(indexParam)) {
         const playlists = readPlaylists();
 
         if (indexParam < 0 || indexParam >= playlists.length) {

@@ -1,9 +1,11 @@
-import { Signal, useSignal } from '@preact/signals';
+import type { Signal } from '@preact/signals';
+import { useSignal } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 
-import { TimeBonus } from '@yasq/shared';
 import { useBackend } from '@globals';
-import { TimeBonusPlotPayload } from '../../backend/apiFacade';
+import { TimeBonus } from '@yasq/shared';
+
+import type { TimeBonusPlotPayload } from '../../backend/apiFacade';
 
 /**
  * Fetch and cache sample data to display in a {@link TimeBonusPlot} for each variant of {@link TimeBonus}.
@@ -31,18 +33,22 @@ export const useTimeBonusSamples = (): {
           return null;
         }
       })
-    ).then(results => {
-      const newSamplesMap = new Map<TimeBonus, TimeBonusPlotPayload>();
-      for (const result of results) {
-        if (result) {
-          const [bonusType, payload] = result;
-          newSamplesMap.set(bonusType as TimeBonus, payload);
+    )
+      .then(results => {
+        const newSamplesMap = new Map<TimeBonus, TimeBonusPlotPayload>();
+        for (const result of results) {
+          if (result) {
+            const [bonusType, payload] = result;
+            newSamplesMap.set(bonusType as TimeBonus, payload);
+          }
         }
-      }
 
-      samplesCache.value = newSamplesMap;
-      isLoading.value = false;
-    });
+        samplesCache.value = newSamplesMap;
+      })
+      .catch(() => {})
+      .finally(() => {
+        isLoading.value = false;
+      });
   }, []);
 
   return { timeBonusSamples: samplesCache, isLoading };

@@ -1,7 +1,7 @@
 :root {
   font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
-  font-weight: 400;
+  font-weight: normal;
 
   color-scheme: light dark;
 
@@ -197,13 +197,30 @@ button {
   display: none;
 }
 
+fieldset.field {
+  border: 0;
+  margin-inline: 0;
+  padding: 0;
+  min-inline-size: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+fieldset.field > legend {
+  float: left;
+  padding: 0;
+}
+
 .field {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
 }
 
-.field label {
+.field label,
+.field > legend {
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--text-muted);
@@ -231,6 +248,15 @@ button {
 .field small {
   color: var(--text-dim);
   font-size: 0.8rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .tag-row {
@@ -428,7 +454,7 @@ button {
   padding: 0.2rem 0.55rem;
   border-radius: 999px;
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: bold;
   text-transform: uppercase;
 }
 
@@ -875,10 +901,14 @@ button:focus-visible {
   gap: 6px;
 }
 
-.creator-sidebar label {
+.creator-sidebar label,
+.creator-sidebar legend {
   font-size: 0.85rem;
   font-weight: 500;
   color: var(--text-muted);
+  padding: 0;
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 .search-input-wrapper {
@@ -972,6 +1002,7 @@ button:focus-visible {
   font-size: 0.85rem;
   color: var(--text-secondary);
   cursor: pointer;
+  -webkit-user-select: none;
   user-select: none;
 }
 
@@ -1112,7 +1143,7 @@ select {
   background: var(--blurple);
   border-color: var(--blurple);
   color: var(--text-white);
-  font-weight: 700;
+  font-weight: bold;
   opacity: 1;
   margin-bottom: -1px;
   padding-bottom: calc(0.6rem + 1px);
@@ -1137,6 +1168,7 @@ select {
 }
 
 .radio-pill {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1146,6 +1178,7 @@ select {
   border-radius: 4px;
   cursor: pointer;
   background: var(--bg-control);
+  -webkit-user-select: none;
   user-select: none;
   transition: all 0.2s ease;
   box-sizing: border-box;
@@ -1160,6 +1193,11 @@ select {
   background: var(--blurple);
   color: var(--text-white);
   border-color: var(--blurple);
+}
+
+.radio-pill:has(input:focus-visible) {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 
 .file-input-wrapper {

@@ -1,73 +1,54 @@
-import type { NextFunction, Request, Response } from 'express';
-
-import { validateToken } from '../src/utils/helper.js';
-import type { GameInstance } from '../src/models/game_instance.js';
-import { LogCategory, logger } from '../src/utils/logger.js';
-import { ApiError } from './errors.js';
+import type { Request } from 'express';
 import { z } from 'zod';
 
-declare global {
-  namespace Express {
-    // Extend Request type by additional optional fields
-    interface Request {
-      userId?: string;
-      token?: string;
-      game?: GameInstance;
-    }
-  }
-}
+import type { GameInstance } from '../src/models/gameInstance.js';
+import { validateToken } from '../src/utils/helper.js';
+import { LogCategory, logger } from '../src/utils/logger.js';
+import { ApiError } from './errors.js';
+import type { AuthLocals, Extractor, GameLocals, Guard, NoLocals } from './routeBuilder.js';
 
 /**
  * Authenticate a user via the Discord OAuth2 API based on the request's authorization header.
  */
-export const authenticateUser = async (req: Request, _res: Response, next: NextFunction) => {
+export const authenticateUser: Extractor<NoLocals, AuthLocals> = async req => {
   const authHeader = req.headers.authorization;
   if (!authHeader) throw new ApiError(401, 'No token provided', req);
 
   const token = authHeader.split(' ')[1] || '';
   const userId = await validateToken(token);
 
-  if (!userId) {
-    throw new ApiError(401, 'Invalid Discord token', req);
-  }
+  if (!userId) throw new ApiError(401, 'Invalid Discord token', req);
 
-  req.token = token;
-  req.userId = userId;
-  next();
+  return { token, userId };
 };
 
 /**
  * Checks if the requesting user is the game's host.
  */
-export const isHost = (req: Request, _res: Response, next: NextFunction) => {
-  const userId = req.userId;
-
-  if (!req.game?.isHost(userId!)) {
-    logger.warn(`Unauthorized host attempt by user ${userId}`, LogCategory.SECURITY, req.body.instanceId);
+export const isHost: Guard<AuthLocals & GameLocals> = (req, { userId, game }) => {
+  if (!game.isHost(userId)) {
+    logger.warn(`Unauthorized host attempt by user ${userId}`, LogCategory.SECURITY, game.instanceId);
     throw new ApiError(403, 'Only host can perform this action', req);
   }
-
-  next();
 };
 
 /**
  * Fetches the correct {@link GameInstance} based on the `instanceId` targeted by the request.
  */
-export type FetchGameMiddleware = (req: Request, _res: Response, next: NextFunction) => void;
+export type FetchGameMiddleware = Extractor<NoLocals, GameLocals>;
 
-export const createFetchGameMiddleware = (instances: Record<string, GameInstance>): FetchGameMiddleware => {
-  return (req: Request, _res: Response, next: NextFunction) => {
+export const createFetchGameMiddleware =
+  (instances: Record<string, GameInstance>): FetchGameMiddleware =>
+  req => {
     const instanceId = (req.params?.instanceId || req.body?.instanceId || req.query?.instanceId) as string | undefined;
-    const game = instances[instanceId!];
+    const game = instanceId ? instances[instanceId] : undefined;
 
     if (!game) {
       throw new ApiError(400, `Instance '${instanceId}' not found`, req);
     }
 
-    req.game = game;
-    next();
+    return { game };
   };
-};
 
 export enum SanitizationMode {
   NO_SANITIZATION = 'loose',
@@ -98,7 +79,6 @@ export function defineSchema<Z extends z.ZodRawShape>(
     case SanitizationMode.NO_SANITIZATION:
       return z.compile(z.looseObject(objectStructure));
     case SanitizationMode.STRIP_UNKNOWN_PROPERTIES:
-    default:
       return z.compile(z.object(objectStructure));
   }
 }
@@ -132,7 +112,7 @@ type Flatten<T> = { [K in keyof T]: T[K] } & {};
 
 type MergeSchemas<B, P, Q> = Flatten<InferOrEmpty<B> & InferOrEmpty<P> & InferOrEmpty<Q>>;
 
-const enum RequestComponent {
+enum RequestComponent {
   BODY = 'body',
   PARAMS = 'params',
   QUERY = 'query',

@@ -4,7 +4,7 @@
  * for the domain models on the server.
  */
 
-import { type AchievementBonusRule, Joker } from './constants.js';
+import type { AchievementBonusRule, Joker } from './constants.js';
 import type {
   GlimpseHint,
   MultipleChoiceHint,
@@ -24,10 +24,10 @@ import type {
 export type Fallible<T extends object> = ({ ok: true } & T) | { ok: false; error: string };
 
 export interface RoundResultDto {
+  userId: string;
   round: number;
   guess?: string | undefined;
-  userId?: string;
-  time?: number;
+  time: number | null;
   points: number;
   scoreValue: number;
   isFirst: boolean;

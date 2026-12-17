@@ -1,6 +1,8 @@
+import type { JSX } from 'preact';
+
 import { Joker } from '@yasq/shared';
 
-const ObfuscationIcon = ({ size = 24, className = '' }) => (
+const ObfuscationIcon = ({ size = 24, className = '' }): JSX.Element => (
   <svg
     width={size}
     height={size}
@@ -11,6 +13,8 @@ const ObfuscationIcon = ({ size = 24, className = '' }) => (
     strokeLinecap="round"
     strokeLinejoin="round"
     className={className}
+    role="img"
+    aria-label="Obfuscation Joker"
   >
     <path d="M2 19L7 5L12 19M5 14H9" />
     <line
@@ -24,7 +28,7 @@ const ObfuscationIcon = ({ size = 24, className = '' }) => (
 ObfuscationIcon.jokerType = Joker.OBFUSCATION;
 ObfuscationIcon.description = 'Reveals the game title with most letters hidden by underscores';
 
-const TriviaIcon = ({ size = 24, className = '' }) => (
+const TriviaIcon = ({ size = 24, className = '' }): JSX.Element => (
   <svg
     width={size}
     height={size}
@@ -36,6 +40,8 @@ const TriviaIcon = ({ size = 24, className = '' }) => (
     strokeLinecap="round"
     strokeLinejoin="round"
     className={className}
+    role="img"
+    aria-label="Trivia Joker"
   >
     <circle
       cx="11"
@@ -53,7 +59,7 @@ const TriviaIcon = ({ size = 24, className = '' }) => (
 TriviaIcon.jokerType = Joker.TRIVIA;
 TriviaIcon.description = 'Reveals metadata about the game, e.g. platform and release year';
 
-const MultipleChoiceIcon = ({ size = 24, className = '' }) => (
+const MultipleChoiceIcon = ({ size = 24, className = '' }): JSX.Element => (
   <svg
     width={size}
     height={size}
@@ -64,6 +70,8 @@ const MultipleChoiceIcon = ({ size = 24, className = '' }) => (
     strokeLinecap="round"
     strokeLinejoin="round"
     className={className}
+    role="img"
+    aria-label="Multiple Choice Joker"
   >
     <rect
       x="3"
@@ -99,7 +107,7 @@ const MultipleChoiceIcon = ({ size = 24, className = '' }) => (
 MultipleChoiceIcon.jokerType = Joker.MULTIPLE_CHOICE;
 MultipleChoiceIcon.description = 'Provides four game titles to choose from, with only one being the correct answer';
 
-const SpyIcon = ({ size = 24, className = '' }) => (
+const SpyIcon = ({ size = 24, className = '' }): JSX.Element => (
   <svg
     width={size}
     height={size}
@@ -110,6 +118,8 @@ const SpyIcon = ({ size = 24, className = '' }) => (
     strokeLinecap="round"
     strokeLinejoin="round"
     className={className}
+    role="img"
+    aria-label="Spy Joker"
   >
     <path d="M16 9l.5-3c.2-1.5-1-2.5-4.5-2.5S7.3 4.5 7.5 6L8 9" />
     <path d="M3 11c4-2 14-2 18 0-1 1-8 2.5-10 2.5S4 12 3 11z" />
@@ -127,7 +137,7 @@ SpyIcon.description = 'Allows you to copy the answer of another player';
  * Source: https://www.svgrepo.com/svg/524042/eye-scan
  * License: CC Attribution License
  */
-const GlimpseIcon = ({ size = 24, className = '' }) => (
+const GlimpseIcon = ({ size = 24, className = '' }): JSX.Element => (
   <svg
     width={size}
     height={size}
@@ -137,6 +147,8 @@ const GlimpseIcon = ({ size = 24, className = '' }) => (
     stroke="currentColor"
     xmlns="http://www.w3.org/2000/svg"
     className={className}
+    role="img"
+    aria-label="Glimpse Joker"
   >
     <path
       d="M5.89243 14.0598C5.29748 13.3697 5 13.0246 5 12C5 10.9754 5.29747 10.6303 5.89242 9.94021C7.08037 8.56222 9.07268 7 12 7C14.9273 7 16.9196 8.56222 18.1076 9.94021C18.7025 10.6303 19 10.9754 19 12C19 13.0246 18.7025 13.3697 18.1076 14.0598C16.9196 15.4378 14.9273 17 12 17C9.07268 17 7.08038 15.4378 5.89243 14.0598Z"
@@ -173,7 +185,7 @@ const GlimpseIcon = ({ size = 24, className = '' }) => (
 GlimpseIcon.jokerType = Joker.GLIMPSE;
 GlimpseIcon.description = "Reveals a blurred image of the game's cover art";
 
-const ShieldIcon = ({ size = 24, className = '' }) => (
+const ShieldIcon = ({ size = 24, className = '' }): JSX.Element => (
   <svg
     width={size}
     height={size}
@@ -184,6 +196,8 @@ const ShieldIcon = ({ size = 24, className = '' }) => (
     strokeLinecap="round"
     strokeLinejoin="round"
     className={className}
+    role="img"
+    aria-label="Shield Joker"
   >
     <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
   </svg>
@@ -193,7 +207,7 @@ ShieldIcon.description = 'Protects you from losing your streak on a wrong answer
 
 export const ALL_JOKER_ICONS = [ObfuscationIcon, TriviaIcon, MultipleChoiceIcon, SpyIcon, GlimpseIcon, ShieldIcon];
 
-export const InfoIcon = ({ size = 24, className = '' }) => (
+export const InfoIcon = ({ size = 24, className = '' }): JSX.Element => (
   <svg
     width={size}
     height={size}
@@ -201,6 +215,8 @@ export const InfoIcon = ({ size = 24, className = '' }) => (
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
     className={className}
+    role="img"
+    aria-label="Info"
   >
     <path
       d="M11 10.9794C11 10.4271 11.4477 9.97937 12 9.97937C12.5523 9.97937 13 10.4271 13 10.9794V16.9794C13 17.5317 12.5523 17.9794 12 17.9794C11.4477 17.9794 11 17.5317 11 16.9794V10.9794Z"
@@ -219,13 +235,15 @@ export const InfoIcon = ({ size = 24, className = '' }) => (
   </svg>
 );
 
-export const CrossIcon = ({ size = 24, className = '' }) => (
+export const CrossIcon = ({ size = 24, className = '' }): JSX.Element => (
   <svg
     width={size}
     height={size}
     viewBox="0 0 1024 1024"
     xmlns="http://www.w3.org/2000/svg"
     className={className}
+    role="img"
+    aria-label="Close"
   >
     <path
       fill="currentColor"
@@ -234,7 +252,7 @@ export const CrossIcon = ({ size = 24, className = '' }) => (
   </svg>
 );
 
-export const ZoomLens = ({ size = 24, zoomIn = false, className = '' }) => (
+export const ZoomLens = ({ size = 24, zoomIn = false, className = '' }): JSX.Element => (
   <svg
     width={size}
     height={size}
@@ -245,6 +263,8 @@ export const ZoomLens = ({ size = 24, zoomIn = false, className = '' }) => (
     stroke-linecap="round"
     stroke-linejoin="round"
     className={className}
+    role="img"
+    aria-label={`Zoom ${zoomIn ? 'In' : 'Out'}`}
   >
     <circle
       cx="11"

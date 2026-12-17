@@ -1,20 +1,22 @@
-import { expect, test as base } from '@playwright/test';
+import { test as base, expect } from '@playwright/test';
 
 import { BackendApiFacade } from '@yasq/client/src/backend/apiFacade';
-import { generatePlayers, Player } from '../utils/helper';
+
+import type { Player } from '../utils/helper';
+import { generatePlayers } from '../utils/helper';
 import { TestBackendApi } from '../utils/testApi';
-import { SetupPage } from './pages/SetupPage';
-import { LobbyPage } from './pages/LobbyPage';
-import { TrackSelectionPage } from './pages/TrackSelectionPage';
-import { PlayingPage } from './pages/PlayingPage';
-import { HostReviewPage } from './pages/HostReviewPage';
-import { RoundResultsPage } from './pages/RoundResultsPage';
-import { FinalResultsPage } from './pages/FinalResultsPage';
-import { Sidebar } from './pages/components/Sidebar';
-import { Header } from './pages/components/Header';
-import { UserSettingsModal } from './pages/components/UserSettingsModal';
-import { HowToPlayModal } from './pages/components/HowToPlayModal';
 import { GameSettingsModal } from './pages/components/GameSettingsModal';
+import { Header } from './pages/components/Header';
+import { HowToPlayModal } from './pages/components/HowToPlayModal';
+import { Sidebar } from './pages/components/Sidebar';
+import { UserSettingsModal } from './pages/components/UserSettingsModal';
+import { FinalResultsPage } from './pages/FinalResultsPage';
+import { HostReviewPage } from './pages/HostReviewPage';
+import { LobbyPage } from './pages/LobbyPage';
+import { PlayingPage } from './pages/PlayingPage';
+import { RoundResultsPage } from './pages/RoundResultsPage';
+import { SetupPage } from './pages/SetupPage';
+import { TrackSelectionPage } from './pages/TrackSelectionPage';
 
 type GameOptions = {
   sessionConfig: {

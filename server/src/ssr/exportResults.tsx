@@ -1,16 +1,17 @@
-import * as PreactCompat from 'preact/compat';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import * as PreactCompat from 'preact/compat';
 import { renderToString } from 'preact-render-to-string';
 
 import type { Participant } from '@yasq/shared';
+
+import type { AchievementBonusManager } from '../models/achievementBonus.js';
+import type { GameStats } from '../models/gameStats.js';
 import type { Leaderboard } from '../models/leaderboard.js';
-import { LogCategory, logger } from '../utils/logger.js';
-import type { GameStats } from '../models/game_stats.js';
-import type { AchievementBonusManager } from '../models/achievement_bonus.js';
 import { enrichParticipantsWithGuildNicknames } from '../utils/discord.js';
+import { LogCategory, logger } from '../utils/logger.js';
 
 globalThis.React = PreactCompat;
 
@@ -33,7 +34,7 @@ export async function generateResultsImage(
   userData: Map<string, Participant>,
   gameStats: GameStats,
   achievementBonusManager: AchievementBonusManager
-) {
+): Promise<void> {
   const leaderboardModulePath: string = '../../../client/src/frontend/views/nested/Leaderboard.js';
   const gameStatsModulePath: string = '../../../client/src/frontend/views/nested/GameStatsSummary.js';
   const { Leaderboard } = await import(leaderboardModulePath);
@@ -55,7 +56,7 @@ export async function generateResultsImage(
   try {
     cssContent = fs.readFileSync(cssFilePath, 'utf8');
   } catch (err: unknown) {
-    logger.error(`Could not load client-side stylesheet`, LogCategory.GAME, instanceId, err as Error);
+    logger.error('Could not load client-side stylesheet', LogCategory.GAME, instanceId, err as Error);
   }
   const logoData = fs.readFileSync(logoFilePath).toString('base64');
   cssContent = cssContent.replaceAll("url('/logo.svg')", `url('data:image/svg+xml;base64,${logoData}')`);
@@ -75,7 +76,7 @@ export async function generateResultsImage(
     await enrichParticipantsWithGuildNicknames(participantsList, instanceId);
   } catch (error: unknown) {
     logger.warn(
-      `Failed to fetch guild user data. Make sure bot has required permissions. Continuing with global user names.`,
+      'Failed to fetch guild user data. Make sure bot has required permissions. Continuing with global user names.',
       LogCategory.DISCORD,
       instanceId,
       error as Error

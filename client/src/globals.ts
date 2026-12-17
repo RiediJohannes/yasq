@@ -1,9 +1,12 @@
+import { DiscordSDK } from '@discord/embedded-app-sdk';
 import { signal } from '@preact/signals';
 import { createContext } from 'preact';
 import { useContext } from 'preact/hooks';
-import { DiscordSDK } from '@discord/embedded-app-sdk';
+
+import type { GameStatus, Participant } from '@yasq/shared';
+import { DEFAULT_VOLUME_SLIDER_VAL, GamePhase, GameSettings, MAX_VOLUME } from '@yasq/shared';
 import { mockDiscordSdk } from '@mock/mockDiscordSdk';
-import { DEFAULT_VOLUME_SLIDER_VAL, GamePhase, GameSettings, GameStatus, MAX_VOLUME, Participant } from '@yasq/shared';
+
 import type { AuthenticationResult, BackendApiFacade } from './backend/apiFacade';
 
 export type AbstractDiscordSdk = DiscordSDK | typeof mockDiscordSdk;
@@ -44,7 +47,13 @@ export const discordSdk: AbstractDiscordSdk = getDiscordSdk();
 export const backend = signal<BackendApiFacade | null>(null);
 export const participants = signal<Participant[]>([]);
 
-export const BackendContext = createContext<BackendApiFacade>(null!);
+const uninitializedBackend = new Proxy({} as BackendApiFacade, {
+  get() {
+    throw new Error('useBackend was called before <BackendContext.Provider> was set');
+  },
+});
+
+export const BackendContext = createContext<BackendApiFacade>(uninitializedBackend);
 export const useBackend = (): BackendApiFacade => useContext(BackendContext);
 
 export const gameStatus = signal<GameStatus>({

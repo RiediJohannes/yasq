@@ -1,7 +1,7 @@
+import path from 'node:path';
 import dotenv from 'dotenv';
-import path from 'path';
 
-import { STATIC_FILES_DIR, TRACK_AUDIO_DIR, GAME_COVERS_DIR, APP_SOUNDS_DIR } from '@yasq/shared';
+import { APP_SOUNDS_DIR, GAME_COVERS_DIR, STATIC_FILES_DIR, TRACK_AUDIO_DIR } from '@yasq/shared';
 
 dotenv.config({ path: '../.env' });
 

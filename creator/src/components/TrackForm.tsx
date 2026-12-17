@@ -1,5 +1,7 @@
-import type { Tag, Track } from '@yasq/shared';
+import type { JSX } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
+
+import type { Tag, Track } from '@yasq/shared';
 
 interface TrackFormProps {
   isEditing: boolean;
@@ -17,7 +19,7 @@ export function TrackForm({
   availableTagsByCategory,
   onSuccess,
   onCancel,
-}: TrackFormProps) {
+}: TrackFormProps): JSX.Element {
   // Track Form State
   const [title, setTitle] = useState('');
   const [game, setGame] = useState('');
@@ -50,14 +52,14 @@ export function TrackForm({
     }
   }, [isEditing, indexedTrack]);
 
-  const addTagField = () => setTags([...tags, { type: '', value: '' }]);
-  const removeTag = (index: number) => setTags(tags.filter((_, i) => i !== index));
-  const updateTag = (index: number, field: 'type' | 'value', val: string) => {
+  const addTagField = (): void => setTags([...tags, { type: '', value: '' }]);
+  const removeTag = (index: number): void => setTags(tags.filter((_, i) => i !== index));
+  const updateTag = (index: number, field: 'type' | 'value', val: string): void => {
     setTags(tags.map((t, i) => (i === index ? { ...t, [field]: val } : t)));
   };
 
   // Track Handlers
-  const submitTrack = async (e: Event) => {
+  const submitTrack = async (e: Event): Promise<void> => {
     e.preventDefault();
     let filename = audioFilename;
     let coverName = coverFilename;
@@ -111,6 +113,7 @@ export function TrackForm({
     <>
       <div className="tab-actions">
         <button
+          type="button"
           onClick={onCancel}
           className="secondary-btn"
         >
@@ -164,7 +167,7 @@ export function TrackForm({
             required={!isEditing && !audioFilename}
             onChange={e => {
               const files = (e.target as HTMLInputElement).files;
-              if (files && files[0]) {
+              if (files?.[0]) {
                 setAudioFile(files[0]);
                 setAudioFilename(files[0].name);
               }
@@ -181,7 +184,7 @@ export function TrackForm({
             accept="image/*"
             onChange={e => {
               const files = (e.target as HTMLInputElement).files;
-              if (files && files[0]) {
+              if (files?.[0]) {
                 setCoverFile(files[0]);
                 setCoverFilename(files[0].name);
               }
@@ -190,8 +193,8 @@ export function TrackForm({
           {coverFilename && <small>Current cover file: {coverFilename}</small>}
         </div>
 
-        <div className="field">
-          <label>Tags</label>
+        <fieldset className="field">
+          <legend>Tags</legend>
           {tags.map((tag, index) => {
             const matchingValues = availableTagsByCategory[tag.type] || [];
             const valueListId = `tag-values-${index}`;
@@ -250,7 +253,7 @@ export function TrackForm({
           >
             + Add Tag
           </button>
-        </div>
+        </fieldset>
 
         <div className="form-actions">
           <button

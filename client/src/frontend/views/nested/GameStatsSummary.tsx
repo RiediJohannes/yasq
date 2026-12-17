@@ -1,4 +1,7 @@
-import { AchievementStateDto, GameStatsDto, getAvatarUrl, getDisplayName, Participant, TrackInfo } from '@yasq/shared';
+import type { JSX } from 'preact';
+
+import type { AchievementStateDto, GameStatsDto, Participant, TrackInfo } from '@yasq/shared';
+import { getAvatarUrl, getDisplayName } from '@yasq/shared';
 
 import { DiscordAvatar } from '@components/data/DiscordAvatar';
 import { NonDraggableImg } from '@components/data/NonDraggableImg';
@@ -14,7 +17,7 @@ export const GameStatsSummary = ({
   stats: GameStatsDto;
   achievements: Record<string, AchievementStateDto>;
   participants: Participant[];
-}) => {
+}): JSX.Element => {
   const highestTimeBonus = stats.bestScoringRound?.timeBonusSum ?? 0;
   const leastTimeBonus = stats.leastScoringRound?.timeBonusSum ?? 0;
 
@@ -67,7 +70,7 @@ export const GameStatsSummary = ({
       <h2>📊 Game Highlights</h2>
       <div className="game-stats-grid">
         {statItems.map((item, index) => {
-          const users = item.users || [];
+          const users = item.users;
           const values = Array.isArray(item.value) ? item.value : [item.value];
 
           const content = (

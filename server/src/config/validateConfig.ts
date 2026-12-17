@@ -1,5 +1,6 @@
-import fs from 'fs';
-import path from 'path';
+import fs from 'node:fs';
+import path from 'node:path';
+
 import { getFilePath, isMockMode, stringify } from '../utils/helper.js';
 
 export interface PropertyValidationIssue {

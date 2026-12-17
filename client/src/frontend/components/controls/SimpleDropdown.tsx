@@ -1,4 +1,5 @@
 import { useSignal } from '@preact/signals';
+import type { JSX } from 'preact';
 import { useEffect } from 'preact/hooks';
 
 export const SimpleDropdown = ({
@@ -9,7 +10,7 @@ export const SimpleDropdown = ({
   options: string[];
   value: string;
   onChange: (val: string) => void;
-}) => {
+}): JSX.Element => {
   const isOpen = useSignal(false);
   const isFiltering = value !== options[0];
   const longestOption = options.reduce((a, b) => (a.length > b.length ? a : b), '');
@@ -21,7 +22,7 @@ export const SimpleDropdown = ({
     const firstItem = document.querySelector('.dropdown-menu .dropdown-item') as HTMLElement;
     firstItem?.focus();
 
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const handleKeyDown = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') {
         isOpen.value = false;
       }
@@ -31,7 +32,7 @@ export const SimpleDropdown = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen.value]);
 
-  const closeMenuAndFocusTrigger = (currentTarget: HTMLElement) => {
+  const closeMenuAndFocusTrigger = (currentTarget: HTMLElement): void => {
     isOpen.value = false;
     // Walk up the DOM tree to find the local dropdown container's trigger button
     const container = currentTarget.closest('.filter-dropdown');
@@ -44,6 +45,7 @@ export const SimpleDropdown = ({
       style={{ '--longest-text': `"${longestOption}"` }}
     >
       <button
+        type="button"
         className={`dropdown-trigger ${isFiltering ? 'active' : ''}`}
         onClick={() => (isOpen.value = !isOpen.value)}
         onKeyDown={e => {
@@ -80,7 +82,7 @@ export const SimpleDropdown = ({
           >
             <div className="scrollbar-container">
               {options.map(opt => {
-                const selectOption = (currentTarget: HTMLElement) => {
+                const selectOption = (currentTarget: HTMLElement): void => {
                   onChange(opt);
                   closeMenuAndFocusTrigger(currentTarget);
                 };

@@ -1,5 +1,5 @@
 import { effect, signal } from '@preact/signals';
-import { ComponentChildren } from 'preact';
+import type { ComponentChildren } from 'preact';
 
 import { isMobileSize } from './helper';
 
@@ -9,7 +9,7 @@ export const activeTooltipId = signal<string | null>(null);
 /** Holds the rich JSX content or plain string of the active tooltip */
 export const activeTooltipContent = signal<ComponentChildren | null>(null);
 
-export const closeActiveTooltip = () => {
+export const closeActiveTooltip = (): void => {
   activeTooltipId.value = null;
   activeTooltipContent.value = null;
 };
@@ -133,7 +133,7 @@ export const fitTooltip = (
   requestedPlacement: Placement,
   boundary?: HTMLElement | null,
   maxWidthPx: number = Number.POSITIVE_INFINITY
-) => {
+): void => {
   const triggerRect = triggerElement.getBoundingClientRect();
   const safeArea = getSafeArea(boundary);
   const maxSafeWidth = Math.max(0, safeArea.right - safeArea.left);

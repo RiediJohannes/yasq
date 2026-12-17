@@ -1,4 +1,5 @@
 import { LogLevel } from '@yasq/shared';
+
 import { getCachedDisplayName } from './helper.js';
 
 const RED_COLOR = '\x1b[31m';
@@ -18,7 +19,7 @@ export enum LogCategory {
   SETUP = 'SETUP',
 }
 
-const getAppLogLevel = () =>
+const getAppLogLevel = (): LogLevel =>
   LogLevel[(process.env.LOG_LEVEL || 'INFO').toUpperCase() as keyof typeof LogLevel] ?? LogLevel.INFO;
 
 const logOutput: Record<LogLevel, (msg: string) => void> = {

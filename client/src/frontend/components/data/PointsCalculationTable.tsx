@@ -1,4 +1,7 @@
-import { BASE_POINTS, BonusType, PointsBonus } from '@yasq/shared';
+import type { JSX } from 'preact';
+
+import type { PointsBonus } from '@yasq/shared';
+import { BASE_POINTS, BonusType } from '@yasq/shared';
 
 const BONUS_LABELS: Record<BonusType, string> = {
   [BonusType.TIME_BONUS]: 'Time bonus',
@@ -19,7 +22,7 @@ interface BonusTableProps {
   awardedBonuses: PointsBonus[];
 }
 
-export const PointsCalculationTable = ({ baseMultiplier, awardedBonuses }: BonusTableProps) => {
+export const PointsCalculationTable = ({ baseMultiplier, awardedBonuses }: BonusTableProps): JSX.Element => {
   const awardedBasePoints = BASE_POINTS * baseMultiplier;
 
   // Show simple message instead of a table if no bonuses were awarded

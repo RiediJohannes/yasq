@@ -1,10 +1,11 @@
+import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 
 import { gameStatus, isMac, useBackend } from '@globals';
 
-import { useKeyboardShortcut } from '../../hooks/useKeyboardShortcut';
 import { getActionKeyLabel } from '../../../utils/helper';
 import { defaultReadyState } from '../../../utils/preferences';
+import { useKeyboardShortcut } from '../../hooks/useKeyboardShortcut';
 
 // Custom hook to inform the backend about the user's ready status
 export const useReadyButtonLogic = () => {
@@ -24,7 +25,7 @@ export const useReadyButtonLogic = () => {
     }
   }, [backend, currentDefaultSetting]);
 
-  const handleReady = async () => {
+  const handleReady = async (): Promise<void> => {
     setHasInteracted(true);
     await backend.updateReadyStatus(!currentReadyState);
   };
@@ -37,7 +38,7 @@ interface ReadyButtonProps {
   promptText?: string;
 }
 
-export const ReadyButton = ({ promptText }: ReadyButtonProps) => {
+export const ReadyButton = ({ promptText }: ReadyButtonProps): JSX.Element => {
   const { isReady, hasInteracted, handleReady } = useReadyButtonLogic();
 
   const isFinalRound = gameStatus.value.state.round >= gameStatus.value.settings.rounds;
@@ -49,6 +50,7 @@ export const ReadyButton = ({ promptText }: ReadyButtonProps) => {
   return (
     <div className="shortcut-badge-btn-wrapper">
       <button
+        type="button"
         id="btn-ready"
         className={`ready-btn ${isReady ? 'ready' : ''} ${hasInteracted ? 'interacted' : ''}`}
         onClick={handleReady}

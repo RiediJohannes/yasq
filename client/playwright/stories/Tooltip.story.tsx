@@ -1,5 +1,5 @@
+import type { ComponentChildren, TargetedKeyboardEvent } from 'preact';
 import { useRef, useState } from 'preact/hooks';
-import { ComponentChildren, TargetedKeyboardEvent } from 'preact';
 
 import { Placement, TooltipBoundaryContext, TooltipDiv, WithTooltip } from '@components/layout/Tooltip';
 
@@ -24,6 +24,7 @@ export const WrapInteractiveChild = () => {
         id="test-tooltip"
       >
         <button
+          type="button"
           id="tooltip-child"
           onClick={_ => setClicks((prev: number) => prev + 1)}
         >
@@ -89,6 +90,7 @@ export const DivAroundHierarchy = () => {
       >
         <div id="tooltip-child-1">
           <button
+            type="button"
             id="nested-button"
             onClick={_ => setClicks((prev: number) => prev + 1)}
           >
@@ -127,7 +129,12 @@ export const MultipleTooltips = () => {
           text="Third message"
           id="tooltip-3"
         >
-          <button onClick={_ => setClicks((prev: number) => prev + 1)}>Third Child</button>
+          <button
+            type="button"
+            onClick={_ => setClicks((prev: number) => prev + 1)}
+          >
+            Third Child
+          </button>
         </WithTooltip>
       </div>
       <output id="click-count">{clicks}</output>

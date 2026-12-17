@@ -1,3 +1,5 @@
+import type { JSX } from 'preact';
+
 import { NonDraggableImg } from '@components/data/NonDraggableImg';
 import { TooltipDiv } from '@components/layout/Tooltip';
 
@@ -25,7 +27,7 @@ export const DiscordAvatar = ({
   tiny = false,
   hasTooltip = false,
   className = '',
-}: DiscordAvatarProps) => {
+}: DiscordAvatarProps): JSX.Element => {
   return streak > 0 ? (
     <span className="badged-player">
       <DiscordAvatarInner
@@ -54,7 +56,7 @@ const DiscordAvatarInner = ({
   tiny = false,
   hasTooltip = false,
   className = '',
-}: DiscordAvatarInnerProps) => {
+}: DiscordAvatarInnerProps): JSX.Element => {
   const cssClass = `avatar ${tiny ? 'tiny' : 'small'} ${className}`;
   const discordAvatarImg = (
     <NonDraggableImg

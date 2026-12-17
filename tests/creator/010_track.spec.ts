@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 
 import { formatViolations, highlightAccessibilityViolations } from '../utils/accessibility.js';
-import { expect, test } from './test_setup.js';
+import { expect, test } from './testSetup';
 
 test.describe('Track Creation', () => {
   test('should create a track with a tag', async ({ trackPage }) => {
@@ -155,7 +155,7 @@ test.describe('Accessibility', () => {
       .disableRules(['color-contrast', 'page-has-heading-one'])
       .analyze();
 
-    highlightAccessibilityViolations(page, accessibilityScanResults.violations);
+    await highlightAccessibilityViolations(page, accessibilityScanResults.violations);
 
     await testInfo.attach('violations', {
       body: JSON.stringify(accessibilityScanResults.violations, null, 2),
@@ -165,7 +165,7 @@ test.describe('Accessibility', () => {
     expect(
       accessibilityScanResults.violations.length,
       `Accessibility violations found:${formatViolations(accessibilityScanResults.violations)}\n\nSee attached violations file for more details.`
-    ).toEqual(0);
+    ).toStrictEqual(0);
   });
 
   test('should not have any automatically detectable accessibility issues in track form', async ({
@@ -178,7 +178,7 @@ test.describe('Accessibility', () => {
       .disableRules(['color-contrast', 'page-has-heading-one'])
       .analyze();
 
-    highlightAccessibilityViolations(page, accessibilityScanResults.violations);
+    await highlightAccessibilityViolations(page, accessibilityScanResults.violations);
 
     await testInfo.attach('violations', {
       body: JSON.stringify(accessibilityScanResults.violations, null, 2),
@@ -188,7 +188,7 @@ test.describe('Accessibility', () => {
     expect(
       accessibilityScanResults.violations.length,
       `Accessibility violations found:${formatViolations(accessibilityScanResults.violations)}\n\nSee attached violations file for more details.`
-    ).toEqual(0);
+    ).toStrictEqual(0);
   });
 });
 

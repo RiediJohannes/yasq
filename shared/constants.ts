@@ -1,4 +1,4 @@
-export const enum GamePhase {
+export enum GamePhase {
   SETUP = 'SETUP',
   LOBBY = 'LOBBY',
   TRACK_SELECTION = 'TRACK_SELECTION',

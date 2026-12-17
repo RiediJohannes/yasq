@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { capitalize, getAvatarUrl } from './helper';
-import { Participant } from './types';
+import type { Participant } from './types';
 
 describe('getAvatarUrl', () => {
   it('should return the correct avatar url when participant has an avatar', () => {

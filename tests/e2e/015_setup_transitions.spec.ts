@@ -1,7 +1,5 @@
-import { expect, test } from './test_setup.js';
-import { EXPECTED_TIME_BONUS_LABELS, toBonusPercent } from '../utils/helper.js';
+import type { AchievementBonusMode } from '@yasq/shared';
 import {
-  AchievementBonusMode,
   DEFAULT_ENABLED_JOKERS,
   DEFAULT_FIRST_BONUS_MULTIPLIER,
   DEFAULT_MAX_GUESS_TIME,
@@ -14,6 +12,9 @@ import {
   StreakBonusMultiplier,
   TimeBonus,
 } from '@yasq/shared';
+
+import { EXPECTED_TIME_BONUS_LABELS, toBonusPercent } from '../utils/helper.js';
+import { expect, test } from './testSetup';
 
 test.use({
   sessionConfig: {
@@ -43,25 +44,25 @@ test.describe('Host UI', () => {
     await expect(setupPage.maxGuessTimeInput).not.toHaveValue(MAX_GUESS_TIME.toString());
     await setupPage.maxGuessTimeInput.fill(MAX_GUESS_TIME.toString());
 
-    expect(await setupPage.getEnabledJokerTypes()).toEqual(DEFAULT_ENABLED_JOKERS);
-    expect(new Set(await setupPage.getEnabledJokerTypes())).not.toEqual(ENABLED_JOKERS);
+    expect(await setupPage.getEnabledJokerTypes()).toStrictEqual(DEFAULT_ENABLED_JOKERS);
+    expect(new Set(await setupPage.getEnabledJokerTypes())).not.toStrictEqual(ENABLED_JOKERS);
     await setupPage.setEnabledJokers(ENABLED_JOKERS);
-    expect(new Set(await setupPage.getEnabledJokerTypes())).toEqual(ENABLED_JOKERS);
+    expect(new Set(await setupPage.getEnabledJokerTypes())).toStrictEqual(ENABLED_JOKERS);
 
     // Advanced Settings
     await setupPage.advancedSettingsToggle.click();
     await expect(setupPage.advancedSettings).toBeVisible();
 
-    expect(await setupPage.getActiveTimeBonus()).not.toEqual(TIME_BONUS.toString());
+    expect(await setupPage.getActiveTimeBonus()).not.toStrictEqual(TIME_BONUS.toString());
     await setupPage.setTimeBonus(TIME_BONUS);
 
-    expect(await setupPage.getActiveFirstBonus()).not.toEqual(FIRST_BONUS.toString());
+    expect(await setupPage.getActiveFirstBonus()).not.toStrictEqual(FIRST_BONUS.toString());
     await setupPage.setFirstBonus(FIRST_BONUS);
 
-    expect(await setupPage.getActiveStreakBonus()).not.toEqual(STREAK_BONUS.toString());
+    expect(await setupPage.getActiveStreakBonus()).not.toStrictEqual(STREAK_BONUS.toString());
     await setupPage.setStreakBonus(STREAK_BONUS);
 
-    expect(await setupPage.getActiveAchievementMode()).not.toEqual(ACHIEVEMENT_BONUS_MODE);
+    expect(await setupPage.getActiveAchievementMode()).not.toStrictEqual(ACHIEVEMENT_BONUS_MODE);
     await setupPage.setAchievementMode(ACHIEVEMENT_BONUS_MODE);
     await setupPage.achievementRandomInput.fill('1');
 
@@ -77,7 +78,7 @@ test.describe('Host UI', () => {
 
     // Compare enabled jokers as sorted arrays to also catch potential duplicates in the displayed list
     const displayedJokers = await lobbyPage.getEnabledJokerTypes();
-    expect(displayedJokers.sort()).toEqual(Array.from(ENABLED_JOKERS).sort());
+    expect(displayedJokers.sort()).toStrictEqual(Array.from(ENABLED_JOKERS).sort());
     await expect(lobbyPage.timeBonusDisplay).toContainText(EXPECTED_TIME_BONUS_LABELS[TIME_BONUS]);
     await expect(lobbyPage.firstBonusDisplay).toHaveText(toBonusPercent(FIRST_BONUS));
     await expect(lobbyPage.streakBonusDisplay).toHaveText(toBonusPercent(STREAK_BONUS));
@@ -98,7 +99,7 @@ test.describe('Host UI', () => {
     await expect(lobbyPage.guessTimeDisplay).toHaveText(`${DEFAULT_MAX_GUESS_TIME / 1000}s`);
 
     const displayedJokers = await lobbyPage.getEnabledJokerTypes();
-    expect(displayedJokers.sort()).toEqual([...DEFAULT_ENABLED_JOKERS].sort());
+    expect(displayedJokers.sort()).toStrictEqual([...DEFAULT_ENABLED_JOKERS].sort());
     await expect(lobbyPage.timeBonusDisplay).toContainText(EXPECTED_TIME_BONUS_LABELS[DEFAULT_TIME_BONUS]);
     await expect(lobbyPage.firstBonusDisplay).toHaveText(toBonusPercent(DEFAULT_FIRST_BONUS_MULTIPLIER));
     await expect(lobbyPage.streakBonusDisplay).toHaveText(toBonusPercent(DEFAULT_STREAK_BONUS_MULTIPLIER));
@@ -126,7 +127,7 @@ test.describe('Host UI', () => {
 
     // Assert that all optional settings are disabled in the lobby
     const displayedJokers = await lobbyPage.getEnabledJokerTypes();
-    expect(displayedJokers).toEqual([]);
+    expect(displayedJokers).toStrictEqual([]);
     await expect(lobbyPage.jokersContainer).toContainText('None');
     await expect(lobbyPage.timeBonusDisplay).toContainText('None');
     await expect(lobbyPage.firstBonusDisplay).toContainText('None');
@@ -144,10 +145,10 @@ test.describe('Host UI', () => {
     await expect(setupPage.advancedSettings).toBeVisible();
 
     // Verify that no optional is enabled
-    expect(await setupPage.getEnabledJokerTypes()).toEqual([]);
-    expect(await setupPage.getActiveTimeBonus()).toEqual('NONE');
-    expect(Number(await setupPage.getActiveFirstBonus())).toEqual(FirstBonusMultiplier.OFF);
-    expect(Number(await setupPage.getActiveStreakBonus())).toEqual(StreakBonusMultiplier.OFF);
-    expect(await setupPage.getActiveAchievementMode()).toEqual('off');
+    expect(await setupPage.getEnabledJokerTypes()).toStrictEqual([]);
+    expect(await setupPage.getActiveTimeBonus()).toStrictEqual('NONE');
+    expect(Number(await setupPage.getActiveFirstBonus())).toStrictEqual(FirstBonusMultiplier.OFF);
+    expect(Number(await setupPage.getActiveStreakBonus())).toStrictEqual(StreakBonusMultiplier.OFF);
+    expect(await setupPage.getActiveAchievementMode()).toStrictEqual('off');
   });
 });

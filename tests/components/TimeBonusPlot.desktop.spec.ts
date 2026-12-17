@@ -3,13 +3,12 @@ import { test } from '@playwright/test';
 import { MAX_TIME_MULTIPLIER, MIN_TIME_MULTIPLIER, TimeBonus } from '@yasq/shared';
 
 import { expect } from './TimeBonusPlot.assertions';
+import type { ExpectedGuess, TimeRange } from './TimeBonusPlot.object';
 import {
-  ExpectedGuess,
   findIsolatedMarker,
   PLAYER_SNAP_THRESHOLD,
   readHookSamples,
   TimeBonusPlotComponent,
-  TimeRange,
   unzoomedRange,
 } from './TimeBonusPlot.object';
 
@@ -30,17 +29,6 @@ const nearestCandidateGuess = (target: ExpectedGuess, candidates: ExpectedGuess[
   candidates.reduce((best, guess) =>
     Math.abs(guess.time - target.time) < Math.abs(best.time - target.time) ? guess : best
   );
-
-const expectEveryGuessToBeHoverable = async (plot: TimeBonusPlotComponent, guesses: ExpectedGuess[]) => {
-  for (const guess of guesses) {
-    await test.step(`hover ${guess.name} (${guess.multiplierText} at ${guess.timeText}s)`, async () => {
-      await plot.hoverGuess(guess);
-      await expect(plot).toHavePlayerTooltip(guess);
-      await expect(plot).toHaveHighlightedMarkerFor(guess);
-      await expect(plot).toHaveTooltipAnchoredTo(guess);
-    });
-  }
-};
 
 test.describe('TimeBonusPlot - Hover Interaction', () => {
   test('should not show any tooltip or highlight any marker/point before the plot is hovered', async ({ mount }) => {
@@ -144,7 +132,7 @@ test.describe('TimeBonusPlot - Hover Interaction', () => {
   test('should show the sampled data of every player when hovering their markers', async ({ mount }) => {
     const { plot, guesses } = await TimeBonusPlotComponent.create(mount);
 
-    await expectEveryGuessToBeHoverable(plot, guesses);
+    await expect(plot).toHaveEveryGuessBeHoverable(guesses);
   });
 });
 
@@ -452,7 +440,7 @@ test.describe('TimeBonusPlot - Player Markers', () => {
             await expect(plot.tooltipTitle).toHaveText(isCurrent ? 'You' : guess.name);
             await expect
               .poll(() => plot.getHighlightedMarkerAppearance())
-              .toEqual({ ...expectedKind, isCurrent, hasChevron: isCurrent });
+              .toStrictEqual({ ...expectedKind, isCurrent, hasChevron: isCurrent });
             await expect.poll(() => plot.getTooltipAccentColor()).toBe(expectedKind.color);
           });
         }
@@ -468,7 +456,7 @@ test.describe('TimeBonusPlot - Player Markers', () => {
     const markerXsInRenderOrder = await plot.getSvgMarkerPlotXs();
     const markerXsInInverseCoordinateOrder = [...markerXsInRenderOrder].sort((x1, x2) => x2 - x1);
 
-    expect(markerXsInRenderOrder).toEqual(markerXsInInverseCoordinateOrder);
+    expect(markerXsInRenderOrder).toStrictEqual(markerXsInInverseCoordinateOrder);
   });
 
   test('should draw the current player on top of all other markers, except the currently hovered one', async ({
@@ -520,7 +508,7 @@ test.describe('TimeBonusPlot - Zoom', () => {
     await expect(plot).toShowTimeRange(guesses, ZOOMABLE_RANGE);
     const cutOff = guesses.filter(guess => !guessesWithinRange(guesses, ZOOMABLE_RANGE).includes(guess));
     expect(cutOff.every(guess => guess.multiplier === null)).toBe(true);
-    expect(cutOff.map(guess => guess.time)).toEqual([4_000, 23_000, 31_000, 45_000]);
+    expect(cutOff.map(guess => guess.time)).toStrictEqual([4_000, 23_000, 31_000, 45_000]);
 
     await plot.zoomOut();
 
@@ -537,14 +525,15 @@ test.describe('TimeBonusPlot - Zoom', () => {
 
     await expect(plot).toShowTimeRange(guesses, NEAR_END_RANGE);
     const cutOffGuesses = guesses.filter(guess => !guessesWithinRange(guesses, NEAR_END_RANGE).includes(guess));
-    expect(cutOffGuesses.map(guess => guess.time)).toEqual([20_000, 55_100]);
+    expect(cutOffGuesses.map(guess => guess.time)).toStrictEqual([20_000, 55_100]);
   });
 
   test('should map the pointer to the zoomed time range when hovering players', async ({ mount }) => {
     const { plot, guesses } = await TimeBonusPlotComponent.create(mount, 'TimeBonusPlot/Zoomable');
     await plot.zoomIn();
 
-    await expectEveryGuessToBeHoverable(plot, guessesWithinRange(guesses, ZOOMABLE_RANGE));
+    const visibleGuesses = guessesWithinRange(guesses, ZOOMABLE_RANGE);
+    await expect(plot).toHaveEveryGuessBeHoverable(visibleGuesses);
   });
 
   test('should show curve tooltips of the zoomed time range', async ({ mount }) => {
@@ -655,14 +644,14 @@ test.describe('useTimeBonusSamples', () => {
     const { plot, guesses } = await TimeBonusPlotComponent.create(mount, 'TimeBonusPlot/HookLinear');
 
     expect(guesses.map(guess => guess.name)).not.toContain('Unknown Player');
-    await expectEveryGuessToBeHoverable(plot, guesses);
+    await expect(plot).toHaveEveryGuessBeHoverable(guesses);
   });
 
   test('should provide a consistent sample for every time bonus type', async ({ mount }) => {
     const { isLoading, samples } = await readHookSamples(await mount('TimeBonusPlot/HookAllSamples'));
 
     expect(isLoading).toBe(false);
-    expect(Object.keys(samples).sort()).toEqual(Object.values(TimeBonus).sort());
+    expect(Object.keys(samples).sort()).toStrictEqual(Object.values(TimeBonus).sort());
 
     for (const [bonusType, { participants, timeBonusSummary }] of Object.entries(samples)) {
       await test.step(bonusType, async () => {
@@ -672,7 +661,7 @@ test.describe('useTimeBonusSamples', () => {
         expect(totalTime).toBeGreaterThan(0);
         expect(curvePoints.length).toBeGreaterThan(1);
         const curveTimes = curvePoints.map(point => point.time);
-        expect(curveTimes).toEqual([...curveTimes].sort((a, b) => a - b)); // the plot binary-searches the curve
+        expect(curveTimes).toStrictEqual([...curveTimes].sort((a, b) => a - b)); // the plot binary-searches the curve
 
         const multipliers = [
           ...curvePoints.map(point => point.multiplier),

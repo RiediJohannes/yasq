@@ -1,13 +1,10 @@
-import {
-  AchievementStateDto,
-  getAvatarUrl,
-  getDisplayName,
-  type LeaderboardEntryDto,
-  type Participant,
-} from '@yasq/shared';
+import type { JSX } from 'preact';
 
-import { RoundBubblesGroup } from '@components/data/RoundBubble';
+import type { AchievementStateDto, LeaderboardEntryDto, Participant } from '@yasq/shared';
+import { getAvatarUrl, getDisplayName } from '@yasq/shared';
+
 import { DiscordAvatar } from '@components/data/DiscordAvatar';
+import { RoundBubblesGroup } from '@components/data/RoundBubble';
 import { TooltipDiv } from '@components/layout/Tooltip';
 
 import { findUser } from '../../../utils/helper';
@@ -18,7 +15,7 @@ interface LeaderboardProps {
   participants: Participant[];
 }
 
-export const Leaderboard = ({ leaderboard, achievements, participants }: LeaderboardProps) => {
+export const Leaderboard = ({ leaderboard, achievements, participants }: LeaderboardProps): JSX.Element => {
   const totalPlayers = leaderboard.length;
 
   return (
@@ -34,10 +31,7 @@ export const Leaderboard = ({ leaderboard, achievements, participants }: Leaderb
 
         const playerAchievements = Object.entries(achievements || {}).filter(
           ([_, state]: [string, AchievementStateDto]) =>
-            state?.userIds &&
-            state.userIds.includes(player.userId) &&
-            player.achievementBonuses &&
-            player.achievementBonuses.has(state.rule.name)
+            state.userIds.includes(player.userId) && player.achievementBonuses.has(state.rule.name)
         );
 
         return (
@@ -68,9 +62,9 @@ export const Leaderboard = ({ leaderboard, achievements, participants }: Leaderb
                 {playerAchievements.length > 0 && (
                   <div className="player-achievements">
                     {playerAchievements.map(([ruleId, state]: [string, AchievementStateDto], aIndex: number) => {
-                      const points = state.rule?.reward || 0;
+                      const points = state.rule.reward || 0;
                       const icon =
-                        state.rule?.metric === 'streak' ? '🔥' : state.rule?.metric === 'guessTime' ? '⌚' : '🏆';
+                        state.rule.metric === 'streak' ? '🔥' : state.rule.metric === 'guessTime' ? '⌚' : '🏆';
 
                       const tooltipId = `${player.userId}-${aIndex}`;
 

@@ -1,7 +1,9 @@
+import type http from 'node:http';
 import { Client, Events, GatewayIntentBits } from 'discord.js';
-import { Connect } from 'vite';
-import http from 'http';
-import { getAvatarUrl, Participant } from '@yasq/shared';
+import type { Connect } from 'vite';
+
+import type { Participant } from '@yasq/shared';
+import { getAvatarUrl } from '@yasq/shared';
 
 interface DiscordGuildSummary {
   id: string;
@@ -70,14 +72,18 @@ async function fetchGuildMembers(guildId: string, botToken: string): Promise<Dis
     );
 
     if (members.length < 1000) break;
-    after = members[members.length - 1]!.user.id;
+
+    const lastMember = members.at(-1);
+    if (lastMember) {
+      after = lastMember.user.id;
+    }
   }
 
   users.sort((first, second) => first.displayName.localeCompare(second.displayName));
   return users;
 }
 
-export function registerDiscordMiddleware(server: { middlewares: Connect.Server }) {
+export function registerDiscordMiddleware(server: { middlewares: Connect.Server }): void {
   let clientPromise: Promise<Client> | undefined;
 
   const getClient = (): Promise<Client> => {

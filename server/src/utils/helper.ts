@@ -1,21 +1,22 @@
-import type { Server } from 'socket.io';
-import fs from 'fs';
-import path from 'path';
-import { type APIChannel, type APITextChannel, ChannelType } from 'discord-api-types/v10';
-import { execSync } from 'child_process';
+import { execSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import type { APIChannel, APITextChannel } from 'discord-api-types/v10';
+import { ChannelType } from 'discord-api-types/v10';
 import type { Request } from 'express';
+import type { Server } from 'socket.io';
 
-import type { GameInstance } from '../models/game_instance.js';
+import type { GameStatus, Participant } from '@yasq/shared';
 import {
   GameEvent,
-  type GameStatus,
   getDisplayName,
-  type Participant,
   SAMPLE_DATA_DIR,
   STATIC_FILES_DIR,
   TEMP_FILES_DIR,
   UI_UPDATES_DELAY_IN_E2E,
 } from '@yasq/shared';
+
+import type { GameInstance } from '../models/gameInstance.js';
 import { getDiscordUser } from './discord.js';
 import { LogCategory, logger } from './logger.js';
 
@@ -26,11 +27,11 @@ export const userDataCache = new Map<string, Participant>();
 
 let serverRootDir: string | null = null;
 
-export function setServerRootDir(directoryPath: string) {
+export function setServerRootDir(directoryPath: string): void {
   serverRootDir = directoryPath;
 }
 
-export async function validateToken(token: string) {
+export async function validateToken(token: string): Promise<string | null> {
   const now = Date.now();
 
   // 1. Check Cache First
@@ -42,7 +43,7 @@ export async function validateToken(token: string) {
   // 2. Actual Discord Call
   try {
     const discordUser = (await getDiscordUser(token)) as Participant;
-    if (!discordUser || !discordUser.id) return null;
+    if (!discordUser.id) return null;
 
     const userId = discordUser.id;
     const profile: Participant = {
@@ -63,11 +64,11 @@ export async function validateToken(token: string) {
   }
 }
 
-export function invalidateToken(token: string) {
+export function invalidateToken(token: string): boolean {
   return tokenCache.delete(token);
 }
 
-export function getCachedDisplayName(userId: string) {
+export function getCachedDisplayName(userId: string): string {
   const participant = userDataCache.get(userId);
   return participant ? getDisplayName(participant) : 'Unknown';
 }
@@ -83,7 +84,7 @@ export function hash(str: string): number {
 
 export const stringify = (value: unknown, indentation: number = 0): string => {
   try {
-    return JSON.stringify(value, null, indentation) ?? 'undefined';
+    return (JSON.stringify(value, null, indentation) as string | undefined) ?? 'undefined';
   } catch {
     return String(value);
   }
@@ -101,13 +102,13 @@ export function getGameStatus(game: GameInstance) {
     achievementBonusRules: [...game.achievementBonusManager.achievements.values()].map(({ rule }) => rule),
     settings: {
       ...game.settings,
-      enabledJokers: game.settings.enabledJokers ? [...game.settings.enabledJokers] : [],
+      enabledJokers: [...game.settings.enabledJokers],
     },
   } satisfies GameStatus;
 }
 
-export function broadcastGameStatus(server: Server, game: GameInstance) {
-  const emitUpdate = () => {
+export function broadcastGameStatus(server: Server, game: GameInstance): void {
+  const emitUpdate = (): void => {
     server.to(game.instanceId).emit(GameEvent.GAME_STATE_UPDATED, getGameStatus(game));
   };
 
@@ -158,7 +159,7 @@ export function filterDiscordTextChannels(channels: APIChannel[]) {
     });
 }
 
-export function isMockMode() {
+export function isMockMode(): boolean {
   return process.env.VITE_MOCK_MODE === 'true';
 }
 
@@ -166,8 +167,8 @@ export function getDataSourceDir(): string {
   return (process.env.DATA_SOURCE || SAMPLE_DATA_DIR).trim();
 }
 
-export function getFilePath(fileName: string) {
-  if (!serverRootDir) throw Error('FATAL: Server root directory has not been set!');
+export function getFilePath(fileName: string): string {
+  if (!serverRootDir) throw new Error('FATAL: Server root directory has not been set!');
 
   return isMockMode()
     ? path.join(serverRootDir, '..', 'mock_data', fileName)
@@ -182,7 +183,7 @@ export function getAudioDuration(filePath: string): string {
       { encoding: 'utf8' }
     );
     const totalSeconds = parseFloat(output.trim());
-    if (isNaN(totalSeconds)) return 'Unknown';
+    if (Number.isNaN(totalSeconds)) return 'Unknown';
 
     const minutes = Math.floor(totalSeconds / 60);
     const seconds = Math.floor(totalSeconds % 60);
@@ -192,26 +193,5 @@ export function getAudioDuration(filePath: string): string {
   }
 }
 
-export const hasQueryParams = (request: Request) => Object.keys(request.query).length > 0;
-export const hasPathParams = (request: Request) => Object.keys(request.params).length > 0;
-
-/** Coerce string URL params to numbers/booleans if applicable */
-export function coerceParam(value: unknown): unknown {
-  if (typeof value !== 'string') return value;
-
-  const trimmed = value.trim();
-
-  if (trimmed === 'undefined') return undefined;
-  if (trimmed === 'null') return null;
-
-  // Coerce boolean strings to boolean literals
-  if (trimmed === 'true') return true;
-  if (trimmed === 'false') return false;
-
-  // Coerce numeric strings to numbers
-  if (trimmed !== '' && !isNaN(Number(trimmed))) {
-    return Number(trimmed);
-  }
-
-  return value; // just a string
-}
+export const hasQueryParams = (request: Request): boolean => Object.keys(request.query).length > 0;
+export const hasPathParams = (request: Request): boolean => Object.keys(request.params).length > 0;

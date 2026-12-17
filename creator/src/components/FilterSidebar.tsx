@@ -1,6 +1,8 @@
+import type { JSX } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
 
 import type { Track } from '@yasq/shared';
+
 import type { PermissionRule } from '../types';
 
 interface FilterSidebarProps {
@@ -33,18 +35,18 @@ export function FilterSidebar({
   isPermissionsActive,
   selectedPermissionTypes,
   setSelectedPermissionTypes,
-}: FilterSidebarProps) {
+}: FilterSidebarProps): JSX.Element {
   // Track expanded tag categories
   const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>({});
 
-  const toggleCategoryCollapse = (category: string) => {
+  const toggleCategoryCollapse = (category: string): void => {
     setExpandedCategories(prev => ({
       ...prev,
       [category]: !prev[category],
     }));
   };
 
-  const toggleTagSelection = (type: string, value: string) => {
+  const toggleTagSelection = (type: string, value: string): void => {
     setSelectedTags(prev => {
       const currentVals = prev[type] || [];
       const updatedVals = currentVals.includes(value) ? currentVals.filter(v => v !== value) : [...currentVals, value];
@@ -55,15 +57,15 @@ export function FilterSidebar({
     });
   };
 
-  const clearAllTags = () => setSelectedTags({});
+  const clearAllTags = (): void => setSelectedTags({});
 
-  const togglePermissionType = (type: PermissionRule['type']) => {
+  const togglePermissionType = (type: PermissionRule['type']): void => {
     setSelectedPermissionTypes(prev =>
       prev.includes(type) ? prev.filter(selected => selected !== type) : [...prev, type]
     );
   };
 
-  const clearPermissionTypes = () => setSelectedPermissionTypes([]);
+  const clearPermissionTypes = (): void => setSelectedPermissionTypes([]);
 
   const reachableTagsMap = useMemo(() => {
     const validTags = new Map<string, number>();
@@ -124,11 +126,12 @@ export function FilterSidebar({
       </div>
 
       {isTracksActive && Object.keys(availableTagsByCategory).length > 0 && (
-        <div className="tag-filter-section">
+        <fieldset className="field tag-filter-section">
           <div className="tag-filter-header">
-            <label>Filter by Tag</label>
+            <legend>Filter by Tag</legend>
             {activeTagCategories.length > 0 && (
               <button
+                type="button"
                 onClick={clearAllTags}
                 className="secondary-btn"
               >
@@ -188,13 +191,13 @@ export function FilterSidebar({
               </div>
             );
           })}
-        </div>
+        </fieldset>
       )}
 
       {isPermissionsActive && (
-        <div className="tag-filter-section">
+        <fieldset className="field tag-filter-section">
           <div className="tag-filter-header">
-            <label>Filter by Permission Type</label>
+            <legend>Filter by Permission Type</legend>
             {selectedPermissionTypes.length > 0 && (
               <button
                 type="button"
@@ -222,7 +225,7 @@ export function FilterSidebar({
               </label>
             ))}
           </div>
-        </div>
+        </fieldset>
       )}
     </>
   );

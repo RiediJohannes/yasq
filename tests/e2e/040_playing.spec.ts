@@ -1,15 +1,17 @@
-import { expect, test } from './test_setup.js';
 import AxeBuilder from '@axe-core/playwright';
-import sessionData from '../../mock_data/fixtures/playing.json';
+
 import { RoundTimings } from '@yasq/shared';
+
+import sessionData from '../../mock_data/fixtures/playing.json';
 import { formatViolations, highlightAccessibilityViolations } from '../utils/accessibility.js';
+import { expect, test } from './testSetup';
 
 test.describe('Host UI', () => {
   test.use({
     sessionConfig: {
       playerCount: 3,
       userIndex: 0,
-      sessionData: sessionData,
+      sessionData,
     },
   });
 
@@ -47,7 +49,7 @@ test.describe('Host UI', () => {
       .disableRules(['color-contrast', 'page-has-heading-one'])
       .analyze();
 
-    highlightAccessibilityViolations(page, accessibilityScanResults.violations);
+    await highlightAccessibilityViolations(page, accessibilityScanResults.violations);
 
     await testInfo.attach('violations', {
       body: JSON.stringify(accessibilityScanResults.violations, null, 2),
@@ -57,7 +59,7 @@ test.describe('Host UI', () => {
     expect(
       accessibilityScanResults.violations.length,
       `Accessibility violations found:${formatViolations(accessibilityScanResults.violations)}\n\nSee attached violations file for more details.`
-    ).toEqual(0);
+    ).toStrictEqual(0);
   });
 });
 
@@ -66,7 +68,7 @@ test.describe('Player UI', () => {
     sessionConfig: {
       playerCount: 5,
       userIndex: 1,
-      sessionData: sessionData,
+      sessionData,
     },
   });
 
@@ -91,7 +93,7 @@ test.describe('Player UI', () => {
       await expect(playingPage.countdownText).toBeVisible();
       await expect(playingPage.countdownText).not.toBeVisible({ timeout: 20_000 });
 
-      await expect.poll(() => playingPage.getRecordedCountdown(), { timeout: 20_000 }).toEqual(['3', '2', '1']);
+      await expect.poll(() => playingPage.getRecordedCountdown(), { timeout: 20_000 }).toStrictEqual(['3', '2', '1']);
 
       await expect(playingPage.countdownOverlay).toBeHidden();
       await expect(playingPage.guessInput).toBeVisible();
@@ -155,8 +157,8 @@ test.describe('Player UI', () => {
       await expect(playingPage.jokerObfuscationBtn).toBeDisabled();
       await expect(playingPage.hintContainer).toBeVisible();
       const validChars = /^[a-zA-Z0-9_\s\-!:'?]+$/;
-      const text = await playingPage.hintContainer.innerText();
-      await expect(text).toMatch(validChars);
+      const text = await playingPage.hintContainer.textContent();
+      expect(text).toMatch(validChars);
     });
 
     test('should display trivia hint when using trivia joker', async ({ playingPage }) => {
@@ -267,7 +269,7 @@ test.describe('Player UI', () => {
         .disableRules(['color-contrast', 'page-has-heading-one'])
         .analyze();
 
-      highlightAccessibilityViolations(page, accessibilityScanResults.violations);
+      await highlightAccessibilityViolations(page, accessibilityScanResults.violations);
 
       await testInfo.attach('violations', {
         body: JSON.stringify(accessibilityScanResults.violations, null, 2),
@@ -277,7 +279,7 @@ test.describe('Player UI', () => {
       expect(
         accessibilityScanResults.violations.length,
         `Accessibility violations found:${formatViolations(accessibilityScanResults.violations)}\n\nSee attached violations file for more details.`
-      ).toEqual(0);
+      ).toStrictEqual(0);
     });
   });
 });

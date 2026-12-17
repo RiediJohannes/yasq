@@ -1,15 +1,9 @@
-import { expect as baseExpect } from '@playwright/test';
+import { expect as baseExpect, test } from '@playwright/test';
 
-import {
-  CURVE_ACCENT_COLOR,
-  type ExpectedCurveData,
-  type ExpectedGuess,
-  PLOT_WIDTH,
-  type TimeBonusPlotComponent,
-  type TimeRange,
-} from './TimeBonusPlot.object';
+import type { ExpectedCurveData, ExpectedGuess, TimeBonusPlotComponent, TimeRange } from './TimeBonusPlot.object';
+import { CURVE_ACCENT_COLOR, PLOT_WIDTH } from './TimeBonusPlot.object';
 
-export const expect = baseExpect.extend({
+export const internalExpect = baseExpect.extend({
   toHavePlayerTooltip,
   toHaveCurveTooltip,
   toHaveNoTooltip,
@@ -19,6 +13,8 @@ export const expect = baseExpect.extend({
   toShowTimeRange,
   toBeFullyInViewport,
 });
+
+export const expect = internalExpect.extend({ toHaveEveryGuessBeHoverable });
 
 /** Asserts that the plot tooltip is currently visible and shows the correct guess data. */
 async function assertPlotTooltip(plot: TimeBonusPlotComponent, guess: ExpectedGuess, options?: { timeout?: number }) {
@@ -159,6 +155,26 @@ async function toHaveHighlightedMarkerFor(
     innerOptions => assertHighlightedMarker(plot, guess, innerOptions),
     options
   );
+}
+
+/** Hovers each guess passed to this function and asserts its correct tooltip, highlight, and tooltip position. */
+async function toHaveEveryGuessBeHoverable(
+  this: { isNot: boolean },
+  plot: TimeBonusPlotComponent,
+  guesses: ExpectedGuess[]
+) {
+  if (this.isNot) throw new Error('toHaveEveryGuessBeHoverable does not support .not');
+
+  for (const guess of guesses) {
+    await test.step(`hover ${guess.name} (${guess.multiplierText} at ${guess.timeText}s)`, async () => {
+      await plot.hoverGuess(guess);
+      await internalExpect(plot).toHavePlayerTooltip(guess);
+      await internalExpect(plot).toHaveHighlightedMarkerFor(guess);
+      await internalExpect(plot).toHaveTooltipAnchoredTo(guess);
+    });
+  }
+
+  return { pass: true, name: 'toHaveEveryGuessBeHoverable', message: () => '' };
 }
 
 /**

@@ -41,3 +41,4 @@ mock_data/dev
 tests/**/playwright-report/*
 tests/**/test-results/*
 tests/creator/data/
+test-results

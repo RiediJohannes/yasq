@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+
 import { ModalComponent } from './Modal.object';
 
 test.describe('Modal - Mobile', () => {

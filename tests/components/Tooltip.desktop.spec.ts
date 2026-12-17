@@ -1,11 +1,11 @@
 import { test } from '@playwright/test';
 
+import type { TooltipPlacement } from './Tooltip.assertions';
 import {
   DEFAULT_MAX_WIDTH,
   expect,
   hoverAndAwaitTooltip,
   SAFE_AREA_PADDING,
-  type TooltipPlacement,
   tooltipWidthOf,
 } from './Tooltip.assertions';
 

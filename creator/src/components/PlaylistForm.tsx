@@ -1,5 +1,7 @@
-import type { Playlist, Track } from '@yasq/shared';
+import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
+
+import type { Playlist, Track } from '@yasq/shared';
 
 import { matchesSearch } from '../utils/search';
 
@@ -11,7 +13,13 @@ interface PlaylistFormProps {
   onCancel: () => void;
 }
 
-export function PlaylistForm({ isEditing, indexedPlaylist, tracks, onSuccess, onCancel }: PlaylistFormProps) {
+export function PlaylistForm({
+  isEditing,
+  indexedPlaylist,
+  tracks,
+  onSuccess,
+  onCancel,
+}: PlaylistFormProps): JSX.Element {
   // Playlist Form State
   const [playlistName, setPlaylistName] = useState('');
   const [selectedTracks, setSelectedTracks] = useState<string[]>([]);
@@ -31,7 +39,7 @@ export function PlaylistForm({ isEditing, indexedPlaylist, tracks, onSuccess, on
     setTrackSearch('');
   }, [isEditing, indexedPlaylist]);
 
-  const submitPlaylist = async (e: Event) => {
+  const submitPlaylist = async (e: Event): Promise<void> => {
     e.preventDefault();
     const playlistData: Playlist = { name: playlistName, tracks: selectedTracks };
     const url = isEditing ? `/api/playlists/${indexedPlaylist?.originalIndex}` : '/api/playlists';
@@ -48,7 +56,7 @@ export function PlaylistForm({ isEditing, indexedPlaylist, tracks, onSuccess, on
     }
   };
 
-  const toggleTrackInPlaylist = (audioFilename: string) => {
+  const toggleTrackInPlaylist = (audioFilename: string): void => {
     if (selectedTracks.includes(audioFilename)) {
       setSelectedTracks(selectedTracks.filter(f => f !== audioFilename));
     } else {
@@ -56,7 +64,7 @@ export function PlaylistForm({ isEditing, indexedPlaylist, tracks, onSuccess, on
     }
   };
 
-  const moveTrack = (index: number, offset: number) => {
+  const moveTrack = (index: number, offset: number): void => {
     const targetIndex = index + offset;
     if (targetIndex < 0 || targetIndex >= selectedTracks.length) return;
 
@@ -71,6 +79,7 @@ export function PlaylistForm({ isEditing, indexedPlaylist, tracks, onSuccess, on
     <>
       <div className="tab-actions">
         <button
+          type="button"
           onClick={onCancel}
           className="secondary-btn"
         >
@@ -95,8 +104,8 @@ export function PlaylistForm({ isEditing, indexedPlaylist, tracks, onSuccess, on
           />
         </div>
 
-        <div className="field">
-          <label htmlFor="playlist-track-search">Add Tracks ({selectedTracks.length} selected)</label>
+        <fieldset className="field">
+          <legend>Add Tracks ({selectedTracks.length} selected)</legend>
           <div className="search-input-wrapper">
             <input
               id="playlist-track-search"
@@ -137,10 +146,10 @@ export function PlaylistForm({ isEditing, indexedPlaylist, tracks, onSuccess, on
               ))
             )}
           </div>
-        </div>
+        </fieldset>
 
-        <div className="field">
-          <label>Playlist order</label>
+        <fieldset className="field">
+          <legend>Playlist order</legend>
           {selectedTracks.length === 0 ? (
             <p className="empty-text">Add tracks above to arrange the playlist.</p>
           ) : (
@@ -185,7 +194,7 @@ export function PlaylistForm({ isEditing, indexedPlaylist, tracks, onSuccess, on
               })}
             </ol>
           )}
-        </div>
+        </fieldset>
 
         <div className="form-actions">
           <button

@@ -1,11 +1,11 @@
 import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-
 import Database from 'better-sqlite3';
 import dotenv from 'dotenv';
 
-import type { Leaderboard } from './models/leaderboard.js';
 import { DATABASE_DIR } from '@yasq/shared';
+
+import type { Leaderboard } from './models/leaderboard.js';
 import { LogCategory, logger } from './utils/logger.js';
 
 dotenv.config({ path: '../.env' });
@@ -37,7 +37,7 @@ function getDb(): Database.Database | null {
   return openDatabase();
 }
 
-export async function initDatabase() {
+export async function initDatabase(): Promise<void> {
   const conn = getDb();
   if (!conn) {
     logger.warn(
@@ -84,10 +84,10 @@ export async function saveLeaderboard(leaderboard: Leaderboard): Promise<void> {
   const conn = getDb();
   if (!conn) return;
 
-  const insertGame = conn.prepare(`INSERT INTO games DEFAULT VALUES RETURNING game_id`);
-  const insertUser = conn.prepare(`INSERT INTO users (user_id) VALUES (?) ON CONFLICT (user_id) DO NOTHING`);
+  const insertGame = conn.prepare('INSERT INTO games DEFAULT VALUES RETURNING game_id');
+  const insertUser = conn.prepare('INSERT INTO users (user_id) VALUES (?) ON CONFLICT (user_id) DO NOTHING');
   const insertEntry = conn.prepare(
-    `INSERT INTO entries (game_id, user_id, total_score) VALUES (?, ?, ?) RETURNING entry_id`
+    'INSERT INTO entries (game_id, user_id, total_score) VALUES (?, ?, ?) RETURNING entry_id'
   );
   const insertRound = conn.prepare(
     `INSERT INTO rounds (entry_id, round_num, guess, points, score_value, is_first, time_taken)
@@ -114,7 +114,7 @@ export async function saveLeaderboard(leaderboard: Leaderboard): Promise<void> {
           entryId,
           r.round,
           r.guess ?? 'No guess submitted',
-          r.points ?? 0,
+          r.points,
           r.scoreValue,
           r.isFirst ? 1 : 0, // better-sqlite3 refuses to bind JS booleans
           r.time ?? '30.0'

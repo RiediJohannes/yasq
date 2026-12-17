@@ -1,12 +1,13 @@
 import { useSignal } from '@preact/signals';
+import type { JSX } from 'preact';
 
 import { capitalize } from '@yasq/shared';
 
 import { RadioGroup } from '@components/controls/RadioGroup';
-import { NonDraggableImg } from '@components/data/NonDraggableImg';
 import { ALL_JOKER_ICONS } from '@components/data/Icons';
+import { NonDraggableImg } from '@components/data/NonDraggableImg';
 
-export const HowToPlay = ({ isHost }: { isHost: boolean }) => {
+export const HowToPlay = ({ isHost }: { isHost: boolean }): JSX.Element => {
   const activeTab = useSignal<'player' | 'host'>(isHost ? 'host' : 'player');
 
   return (

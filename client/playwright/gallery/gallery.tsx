@@ -1,4 +1,5 @@
-import { ComponentClass, render } from 'preact';
+import type { ComponentClass } from 'preact';
+import { render } from 'preact';
 
 import '../../src/style.css';
 import './style.css';
@@ -47,7 +48,7 @@ window.mount = async ({ story, props }: MountParams) => {
   render(<TestComponent {...props} />, root);
 };
 
-window.unmount = async () => {
+window.unmount = async (): Promise<void> => {
   const root = document.getElementById('root');
   if (root) render(null, root);
 };

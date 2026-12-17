@@ -1,5 +1,5 @@
+import type { Page } from '@playwright/test';
 import type { Result } from 'axe-core';
-import { Page } from '@playwright/test';
 
 export async function highlightAccessibilityViolations(page: Page, violations: Result[]) {
   if (violations.length === 0) return;
