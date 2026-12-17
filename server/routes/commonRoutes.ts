@@ -1,58 +1,61 @@
-import express, { type Router } from 'express';
-import path from 'path';
-import fs from 'fs';
-import { fileURLToPath } from 'url';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { z } from 'zod';
 
-import type { GameInstance } from '../src/models/game_instance.js';
+import type { JokerHintDto, Participant, RoundResultDto, TimeBonusSummary, Track } from '@yasq/shared';
 import {
   APP_SOUNDS_DIR,
   deserializeError,
   GamePhase,
   INSTANCE_PATH,
   Joker,
-  type JokerHintDto,
   LogLevel,
   MAX_GUESS_LENGTH,
-  type Participant,
   STATIC_FILES_DIR,
   TEMP_FILES_DIR,
   TimeBonus,
-  type TimeBonusSummary,
-  type Track,
 } from '@yasq/shared';
-import { userDataCache } from '../src/utils/helper.js';
-import { generateResultsImage, isPlaywrightExecutableInstalled } from '../src/ssr/export_results.js';
-import { LogCategory, type LogContext, logger } from '../src/utils/logger.js';
-import { exchangeCodeForToken } from '../src/utils/discord.js';
-import { generateSampleTimeBonusSummary, SAMPLE_PARTICIPANTS } from '../src/utils/samples.js';
 
-import { authenticateUser, createFetchGameMiddleware, defineSchema, validateRequest } from './middleware.js';
-import { ApiError } from './errors.js';
-import { z } from 'zod';
 import { getAppSettings } from '../src/config/settings.js';
+import type { GameInstance } from '../src/models/gameInstance.js';
+import { generateResultsImage, isPlaywrightExecutableInstalled } from '../src/ssr/exportResults.js';
+import { exchangeCodeForToken } from '../src/utils/discord.js';
+import { userDataCache } from '../src/utils/helper.js';
+import type { LogContext } from '../src/utils/logger.js';
+import { LogCategory, logger } from '../src/utils/logger.js';
+import { generateSampleTimeBonusSummary, SAMPLE_PARTICIPANTS } from '../src/utils/samples.js';
+import { ApiError } from './errors.js';
+import { authenticateUser, createFetchGameMiddleware, defineSchema, validateRequest } from './middleware.js';
+import type { RouteBuilder } from './routeBuilder.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export const setupCommonRoutes = (instances: Record<string, GameInstance>, getTracks: () => Track[]): Router => {
+export const attachCommonRoutes = (
+  routeBuilder: RouteBuilder,
+  instances: Record<string, GameInstance>,
+  getTracks: () => Track[]
+): RouteBuilder => {
   const fetchGame = createFetchGameMiddleware(instances);
-  const router = express.Router();
 
-  // Automatically run this middleware for all paths starting with an instance resource identifier
-  router.use(`/${INSTANCE_PATH}`, fetchGame);
+  // Endpoints scoped to a specific instance, where the targeted {@link GameInstance} is auto-fetched and stored in {@link GameLocals}.
+  const instanceRoutes = routeBuilder.scope(`/${INSTANCE_PATH}`).extract(fetchGame);
+  // Endpoints to a specific instance that automatically authenticate the user and store the result in {@link AuthLocals}.
+  const postAuthInstanceRoutes = instanceRoutes.extract(authenticateUser);
 
   const requestAuthTokenBodySchema = defineSchema({
     code: z.string().trim().nonempty(),
   });
 
-  router.post('/auth/token', async (req, res) => {
+  routeBuilder.post('/auth/token', async (req, res) => {
     const { code } = validateRequest(req, requestAuthTokenBodySchema);
 
     try {
       const accessToken = await exchangeCodeForToken(code);
       res.send({ accessToken });
     } catch (err: unknown) {
-      logger.error(`OAuth2 token exchange failed`, LogCategory.AUTH, null, err as Error);
+      logger.error('OAuth2 token exchange failed', LogCategory.AUTH, null, err as Error);
       throw new ApiError(500, 'Authentication failed', req);
     }
   });
@@ -73,7 +76,7 @@ export const setupCommonRoutes = (instances: Record<string, GameInstance>, getTr
     error: z.union([z.string(), serializedErrorSchema]).optional(),
   });
 
-  router.post('/log', (req, res) => {
+  routeBuilder.post('/log', (req, res) => {
     const { level, message, instanceId, userId, error } = validateRequest(req, logSchema);
 
     const logContext: LogContext = {
@@ -91,11 +94,9 @@ export const setupCommonRoutes = (instances: Record<string, GameInstance>, getTr
     ready: z.boolean(),
   });
 
-  router.patch(`/${INSTANCE_PATH}/ready`, authenticateUser, async (req, res) => {
+  postAuthInstanceRoutes.patch('/ready', async (req, res) => {
     const { ready: isReady } = validateRequest(req, setReadyBodySchema);
-
-    const userId = req.userId!;
-    const game = req.game!;
+    const { userId, game } = res.locals;
 
     if (isReady) {
       game.readyPlayers.add(userId);
@@ -119,7 +120,7 @@ export const setupCommonRoutes = (instances: Record<string, GameInstance>, getTr
     setupDuration: z.number(),
   });
 
-  router.patch(`/${INSTANCE_PATH}/round/:roundNumber/ready`, authenticateUser, async (req, res) => {
+  postAuthInstanceRoutes.patch('/round/:roundNumber/ready', async (req, res) => {
     const {
       roundNumber,
       ready: isReady,
@@ -129,8 +130,7 @@ export const setupCommonRoutes = (instances: Record<string, GameInstance>, getTr
       body: setRoundReadyBodySchema,
     });
 
-    const userId = req.userId!;
-    const game = req.game!;
+    const { userId, game } = res.locals;
 
     // Check if current game state conflicts with the request
     if (roundNumber !== game.state.round) {
@@ -147,9 +147,8 @@ export const setupCommonRoutes = (instances: Record<string, GameInstance>, getTr
     res.sendStatus(status);
   });
 
-  router.get(`/${INSTANCE_PATH}/current-track`, authenticateUser, async (req, res) => {
-    const userId = req.userId!;
-    const game = req.game!;
+  postAuthInstanceRoutes.get('/current-track', async (_req, res) => {
+    const { userId, game } = res.locals;
 
     if (game?.state.phase === GamePhase.PLAYING) {
       const trackInfo = game.trackInfo;
@@ -172,9 +171,8 @@ export const setupCommonRoutes = (instances: Record<string, GameInstance>, getTr
     res.send({ url: null });
   });
 
-  router.get(`/${INSTANCE_PATH}/available-jokers`, authenticateUser, async (req, res) => {
-    const userId = req.userId!;
-    const game = req.game!;
+  postAuthInstanceRoutes.get('/available-jokers', async (_req, res) => {
+    const { userId, game } = res.locals;
 
     // Filter out the ones the user has already used
     const available = [...game.settings.enabledJokers].filter(joker => game.canUseJoker(userId, joker));
@@ -190,11 +188,9 @@ export const setupCommonRoutes = (instances: Record<string, GameInstance>, getTr
     targetId: z.string().trim().nonempty().optional(),
   });
 
-  router.patch(`/${INSTANCE_PATH}/jokers`, authenticateUser, async (req, res) => {
+  postAuthInstanceRoutes.patch('/jokers', async (req, res) => {
     const { type, targetId } = validateRequest(req, useJokerBodySchema);
-
-    const userId = req.userId!;
-    const game = req.game!;
+    const { userId, game } = res.locals;
 
     if (!game.settings.enabledJokers.has(type)) {
       throw new ApiError(403, 'Joker not enabled for this game', req);
@@ -276,11 +272,9 @@ export const setupCommonRoutes = (instances: Record<string, GameInstance>, getTr
     guess: z.string().max(MAX_GUESS_LENGTH, 'Guess must be between 1 and 100 characters'),
   });
 
-  router.post(`/${INSTANCE_PATH}/guesses`, authenticateUser, async (req, res) => {
+  postAuthInstanceRoutes.post('/guesses', async (req, res) => {
     const { guess } = validateRequest(req, sendGuessBodySchema);
-
-    const userId = req.userId!;
-    const game = req.game!;
+    const { userId, game } = res.locals;
 
     if (!game.registeredUsers.has(userId)) {
       throw new ApiError(403, `User ${userId} is not registered with this instance.`, req);
@@ -302,9 +296,9 @@ export const setupCommonRoutes = (instances: Record<string, GameInstance>, getTr
     res.send({ status: 'submitted' });
   });
 
-  router.get(`/${INSTANCE_PATH}/round-results`, async (req, res) => {
+  instanceRoutes.get('/round-results', async (req, res) => {
     const userId = (req.query.user_id || req.query.userId) as string;
-    const game = req.game!;
+    const { game } = res.locals;
 
     if (game?.state.phase !== GamePhase.ROUND_RESULTS) {
       throw new ApiError(409, 'Results not ready yet.', req);
@@ -330,19 +324,19 @@ export const setupCommonRoutes = (instances: Record<string, GameInstance>, getTr
 
     res.send({
       round: game.state.round,
-      result: roundResult,
+      result: roundResult satisfies RoundResultDto[],
       summary: roundSummary,
       correctAnswer: game.trackInfo?.track.game,
       trackTitle: game.trackInfo?.track.title,
       tags: game.trackInfo?.track.tags || [],
       gameCover: game.trackInfo?.gameCoverUrl,
-      correctPlayers: correctPlayers,
+      correctPlayers,
       lostStreaks: game.currentRoundLostStreaks,
     });
   });
 
-  router.get(`/${INSTANCE_PATH}/final-results`, async (req, res) => {
-    const game = req.game!;
+  instanceRoutes.get('/final-results', async (req, res) => {
+    const { game } = res.locals;
 
     if (game?.state.phase !== GamePhase.FINAL_RESULTS) {
       throw new ApiError(409, 'Game has not finished yet.', req);
@@ -364,7 +358,7 @@ export const setupCommonRoutes = (instances: Record<string, GameInstance>, getTr
         );
       }
 
-      return res.download(filePath, `yasq-results.png`, err => {
+      return res.download(filePath, 'yasq-results.png', err => {
         if (err) {
           logger.error('Error transferring file to client', LogCategory.GAME, game.instanceId, err);
           if (!res.headersSent) {
@@ -397,17 +391,17 @@ export const setupCommonRoutes = (instances: Record<string, GameInstance>, getTr
     timeBonusType: z.enum(TimeBonus),
   });
 
-  router.get(`/samples/time-bonus/:timeBonusType/summary`, async (req, res) => {
+  routeBuilder.get('/samples/time-bonus/:timeBonusType/summary', async (req, res) => {
     const { timeBonusType: bonusType } = validateRequest(req, { params: getTimeBonusSampleParamsSchema });
 
     const participants: Participant[] = SAMPLE_PARTICIPANTS;
     const timeBonusSummary: TimeBonusSummary = generateSampleTimeBonusSummary(bonusType);
 
     res.send({
-      participants: participants,
-      timeBonusSummary: timeBonusSummary,
+      participants,
+      timeBonusSummary,
     });
   });
 
-  return router;
+  return routeBuilder;
 };

@@ -1,24 +1,26 @@
 import { computed, signal, useSignal } from '@preact/signals';
+import type { JSX } from 'preact';
 import { useEffect } from 'preact/hooks';
 
-import { GAME_COVERS_DIR, GameEvent, Playlist } from '@yasq/shared';
 import { useBackend } from '@globals';
+import type { Playlist } from '@yasq/shared';
+import { GAME_COVERS_DIR, GameEvent, LogLevel } from '@yasq/shared';
 
+import { SimpleDropdown } from '@components/controls/SimpleDropdown';
+import { TagFilterDropdown } from '@components/controls/TagFilterDropdown';
 import { LoadingSpinner } from '@components/data/LoadingSpinner';
 import { NonDraggableImg } from '@components/data/NonDraggableImg';
-import { TagFilterDropdown } from '@components/controls/TagFilterDropdown';
-import { SimpleDropdown } from '@components/controls/SimpleDropdown';
 
-import { TrackViewModel } from '../../common/types';
+import { onGameEvent } from '../../backend/connections';
+import type { TrackViewModel } from '../../common/types';
+import type { SortOption } from '../../utils/trackFiltering';
 import {
   getAvailableTagsByType,
   getBaseFilteredTracks,
   getFilteredAndSortedTracks,
   getRandomEligibleTrack,
   getReachableTags,
-  SortOption,
 } from '../../utils/trackFiltering';
-import { onGameEvent } from '../../backend/connections';
 
 const selectedPlaylistName = signal<string>('All playlists');
 const selectedTags = signal<Record<string, string[]>>({});
@@ -26,19 +28,31 @@ const searchTerm = signal('');
 const hidePlayed = signal(false);
 const sortOrder = signal<SortOption>('Default Order');
 
-export const TrackSelectionView = ({ isHost }: { isHost: boolean }) => {
+export const TrackSelectionView = ({ isHost }: { isHost: boolean }): JSX.Element => {
   const backend = useBackend();
   const tracks = useSignal<TrackViewModel[] | null>(null);
   const playlists = useSignal<Playlist[]>([]);
 
-  const fetchTracksAndPlaylists = () => {
-    backend.getTrackList().then(data => {
-      tracks.value = data.tracks.map((t: TrackViewModel, i: number) => ({
-        ...t,
-        originalIndex: i,
-      }));
-      playlists.value = data.playlists;
-    });
+  const fetchTracksAndPlaylists = (): void => {
+    backend
+      .getTrackList()
+      .then(data => {
+        tracks.value = data.tracks.map((t: TrackViewModel, i: number) => ({
+          ...t,
+          originalIndex: i,
+        }));
+        playlists.value = data.playlists;
+      })
+      .catch(async reason => {
+        try {
+          await backend.logToServer(
+            LogLevel.ERROR,
+            `Failed to fetch tracks and playlists on TrackSelectionView! Reason: ${reason}`
+          );
+        } catch (logError) {
+          console.error('Could not log to server:', logError, reason);
+        }
+      });
   };
 
   useEffect(() => {
@@ -74,7 +88,7 @@ export const TrackSelectionView = ({ isHost }: { isHost: boolean }) => {
     )
   );
 
-  const selectRandom = async () => {
+  const selectRandom = async (): Promise<void> => {
     const randomTrack = getRandomEligibleTrack(filteredTracks.value);
     if (!randomTrack) return;
 
@@ -143,6 +157,7 @@ export const TrackSelectionView = ({ isHost }: { isHost: boolean }) => {
           />
           {searchTerm.value && (
             <button
+              type="button"
               onClick={() => (searchTerm.value = '')}
               title="Clear search"
             >
@@ -152,6 +167,7 @@ export const TrackSelectionView = ({ isHost }: { isHost: boolean }) => {
         </div>
 
         <button
+          type="button"
           disabled={filteredTracks.value.filter(t => !t.played).length === 0}
           onClick={selectRandom}
           title="Select a random track from the current list"
@@ -217,6 +233,7 @@ export const TrackSelectionView = ({ isHost }: { isHost: boolean }) => {
               </div>
 
               <button
+                type="button"
                 className="track-select-btn"
                 disabled={track.played}
                 onClick={async e => {
@@ -240,7 +257,7 @@ export const TrackSelectionView = ({ isHost }: { isHost: boolean }) => {
   );
 };
 
-const HighlightText = ({ text, highlight }: { text: string; highlight: string }) => {
+const HighlightText = ({ text, highlight }: { text: string; highlight: string }): JSX.Element => {
   if (!highlight.trim()) return <span>{text}</span>;
 
   // Split text by the highlight term, keeping the delimiter for case sensitivity

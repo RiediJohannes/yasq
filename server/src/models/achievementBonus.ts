@@ -1,14 +1,14 @@
-import type { UserRoundResult } from './leaderboard.js';
+import type { AchievementBonusRule, TrackInfo } from '@yasq/shared';
 import {
   AchievementBonusAggregate,
   AchievementBonusFilter,
   AchievementBonusGoal,
   AchievementBonusMetric,
   DEFAULT_ACHIEVEMENT_BONUS_RULES,
-  type AchievementBonusRule,
-  type TrackInfo,
 } from '@yasq/shared';
+
 import { getAppSettings } from '../config/settings.js';
+import type { UserRoundResult } from './leaderboard.js';
 
 export {
   AchievementBonusAggregate,
@@ -61,7 +61,7 @@ export class AchievementBonusManager {
     metric: AchievementBonusMetric,
     value: number,
     condition?: (current: number, incoming: number) => boolean
-  ) {
+  ): void {
     for (const state of this.achievements.values()) {
       if (state.rule.metric === metric && !state.rule.aggregate && !state.rule.filter) {
         if (condition) {
@@ -79,7 +79,7 @@ export class AchievementBonusManager {
   }
 
   // Processes round results using the single unified map
-  public processRound(roundResults: UserRoundResult[], trackInfo: TrackInfo) {
+  public processRound(roundResults: UserRoundResult[], trackInfo: TrackInfo): void {
     for (const state of this.achievements.values()) {
       if (!state.rule.aggregate && !state.rule.filter) continue;
 
@@ -124,12 +124,12 @@ export class AchievementBonusManager {
   }
 
   private extractValue(result: UserRoundResult, metric: AchievementBonusMetric): number | null {
-    if (metric === AchievementBonusMetric.GUESS_TIME) return result.time ?? null;
-    if (metric === AchievementBonusMetric.SCORE) return result.scoreValue ?? null;
+    if (metric === AchievementBonusMetric.GUESS_TIME) return result.time;
+    if (metric === AchievementBonusMetric.SCORE) return result.scoreValue;
     return null;
   }
 
-  private recalculateLeaders(state: AchievementState, roundResults?: UserRoundResult[], trackInfo?: TrackInfo) {
+  private recalculateLeaders(state: AchievementState, roundResults?: UserRoundResult[], trackInfo?: TrackInfo): void {
     let bestValue: number | null = null;
     let bestUserIds: string[] = [];
 
@@ -196,7 +196,7 @@ export class AchievementBonusManager {
 
       if (!isCumulative && (trackInfo || roundResults) && isBetter) {
         state.extraData = {
-          ...(trackInfo ? { trackInfo: trackInfo } : {}),
+          ...(trackInfo ? { trackInfo } : {}),
           ...(roundResults ? { round: roundResults[0]?.round } : {}),
         };
       }
@@ -213,13 +213,11 @@ export class AchievementBonusManager {
         if (!savedState) continue;
         const typedState = savedState as AchievementState;
 
-        const ruleId = typedState.rule?.name || key;
+        const ruleId = typedState.rule.name || key;
 
         const userValuesMap = new Map<string, number | UserAccumulator>();
-        if (typedState.userValues) {
-          for (const [userId, val] of Object.entries(typedState.userValues)) {
-            userValuesMap.set(String(userId), val as number | UserAccumulator);
-          }
+        for (const [userId, val] of Object.entries(typedState.userValues)) {
+          userValuesMap.set(String(userId), val as number | UserAccumulator);
         }
 
         achievementsMap.set(ruleId, {

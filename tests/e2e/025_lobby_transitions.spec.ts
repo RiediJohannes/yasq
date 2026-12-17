@@ -1,13 +1,14 @@
-import { expect, test } from './test_setup.js';
-import { EXPECTED_TIME_BONUS_LABELS, toBonusPercent } from '../utils/helper.js';
 import {
   FirstBonusMultiplier,
   GamePhase,
   Joker,
-  sortByEnumOrder,
   StreakBonusMultiplier,
+  sortByEnumOrder,
   TimeBonus,
 } from '@yasq/shared';
+
+import { EXPECTED_TIME_BONUS_LABELS, toBonusPercent } from '../utils/helper.js';
+import { expect, test } from './testSetup';
 
 const CUSTOM_SETTINGS = {
   rounds: 14,
@@ -40,7 +41,7 @@ test.describe('Host UI', () => {
     await expect(lobbyPage.guessTimeDisplay).toHaveText(`${CUSTOM_SETTINGS.maxGuessTime / 1000}s`);
 
     const displayedJokers = await lobbyPage.getEnabledJokerTypes();
-    expect(displayedJokers.sort()).toEqual([...CUSTOM_SETTINGS.enabledJokers].sort());
+    expect(displayedJokers.sort()).toStrictEqual([...CUSTOM_SETTINGS.enabledJokers].sort());
 
     await expect(lobbyPage.timeBonusDisplay).toContainText(EXPECTED_TIME_BONUS_LABELS[CUSTOM_SETTINGS.timeBonus]);
     await expect(lobbyPage.firstBonusDisplay).toHaveText(toBonusPercent(CUSTOM_SETTINGS.firstBonusMultiplier));
@@ -55,15 +56,15 @@ test.describe('Host UI', () => {
     await expect(setupPage.maxGuessTimeInput).toHaveValue((CUSTOM_SETTINGS.maxGuessTime / 1000).toString());
 
     const enabledJokers = new Set(await setupPage.getEnabledJokerTypes());
-    expect(enabledJokers).toEqual(new Set(CUSTOM_SETTINGS.enabledJokers));
+    expect(enabledJokers).toStrictEqual(new Set(CUSTOM_SETTINGS.enabledJokers));
 
     // Check Advanced Settings
     await setupPage.advancedSettingsToggle.click();
     await expect(setupPage.advancedSettings).toBeVisible();
 
-    expect(await setupPage.getActiveTimeBonus()).toEqual(CUSTOM_SETTINGS.timeBonus.toString());
-    expect(await setupPage.getActiveFirstBonus()).toEqual(CUSTOM_SETTINGS.firstBonusMultiplier.toString());
-    expect(await setupPage.getActiveStreakBonus()).toEqual(CUSTOM_SETTINGS.streakBonusMultiplier.toString());
+    expect(await setupPage.getActiveTimeBonus()).toStrictEqual(CUSTOM_SETTINGS.timeBonus.toString());
+    expect(await setupPage.getActiveFirstBonus()).toStrictEqual(CUSTOM_SETTINGS.firstBonusMultiplier.toString());
+    expect(await setupPage.getActiveStreakBonus()).toStrictEqual(CUSTOM_SETTINGS.streakBonusMultiplier.toString());
   });
 
   test('should keep the same order in the enabled jokers list when jokers are toggled', async ({
@@ -84,27 +85,27 @@ test.describe('Host UI', () => {
     }
 
     displayedJokers = (await lobbyPage.getEnabledJokerTypes()) as Joker[];
-    expect(displayedJokers).toEqual([...displayedJokers].sort(sortByEnumOrder(Joker)));
+    expect(displayedJokers).toStrictEqual([...displayedJokers].sort(sortByEnumOrder(Joker)));
 
     await editJokersAndSwitchBack([Joker.TRIVIA, Joker.GLIMPSE, Joker.MULTIPLE_CHOICE]);
     displayedJokers = (await lobbyPage.getEnabledJokerTypes()) as Joker[];
-    expect(displayedJokers).toEqual([...displayedJokers].sort(sortByEnumOrder(Joker)));
+    expect(displayedJokers).toStrictEqual([...displayedJokers].sort(sortByEnumOrder(Joker)));
 
     await editJokersAndSwitchBack([Joker.TRIVIA, Joker.MULTIPLE_CHOICE, Joker.GLIMPSE, Joker.OBFUSCATION]);
     displayedJokers = (await lobbyPage.getEnabledJokerTypes()) as Joker[];
-    expect(displayedJokers).toEqual([...displayedJokers].sort(sortByEnumOrder(Joker)));
+    expect(displayedJokers).toStrictEqual([...displayedJokers].sort(sortByEnumOrder(Joker)));
 
     await editJokersAndSwitchBack([Joker.SPY]);
     displayedJokers = (await lobbyPage.getEnabledJokerTypes()) as Joker[];
-    expect(displayedJokers).toEqual([...displayedJokers].sort(sortByEnumOrder(Joker)));
+    expect(displayedJokers).toStrictEqual([...displayedJokers].sort(sortByEnumOrder(Joker)));
 
     await editJokersAndSwitchBack([Joker.SPY, Joker.MULTIPLE_CHOICE, Joker.OBFUSCATION]);
     displayedJokers = (await lobbyPage.getEnabledJokerTypes()) as Joker[];
-    expect(displayedJokers).toEqual([...displayedJokers].sort(sortByEnumOrder(Joker)));
+    expect(displayedJokers).toStrictEqual([...displayedJokers].sort(sortByEnumOrder(Joker)));
 
     await editJokersAndSwitchBack([]);
     await editJokersAndSwitchBack(Object.values(Joker));
     displayedJokers = (await lobbyPage.getEnabledJokerTypes()) as Joker[];
-    expect(displayedJokers).toEqual([...displayedJokers].sort(sortByEnumOrder(Joker)));
+    expect(displayedJokers).toStrictEqual([...displayedJokers].sort(sortByEnumOrder(Joker)));
   });
 });

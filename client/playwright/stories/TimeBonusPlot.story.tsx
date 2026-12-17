@@ -1,19 +1,13 @@
 import { useState } from 'preact/hooks';
 
-import {
-  MAX_TIME_MULTIPLIER,
-  MIN_TIME_MULTIPLIER,
-  type Participant,
-  type PlayerTimeBonusPoint,
-  TimeBonus,
-  type TimeBonusPoint,
-  type TimeBonusSummary,
-} from '@yasq/shared';
 import { BackendContext } from '@globals';
+import type { Participant, PlayerTimeBonusPoint, TimeBonusPoint, TimeBonusSummary } from '@yasq/shared';
+import { MAX_TIME_MULTIPLIER, MIN_TIME_MULTIPLIER, TimeBonus } from '@yasq/shared';
 
 import { TimeBonusPlot } from '@components/data/TimeBonusPlot';
 
-import { AuthenticationResult, BackendApiFacade, TimeBonusPlotPayload } from '../../src/backend/apiFacade';
+import type { AuthenticationResult, TimeBonusPlotPayload } from '../../src/backend/apiFacade';
+import { BackendApiFacade } from '../../src/backend/apiFacade';
 import { useTimeBonusSamples } from '../../src/frontend/hooks/useTimeBonusSamples';
 
 export enum GuessCorrection {

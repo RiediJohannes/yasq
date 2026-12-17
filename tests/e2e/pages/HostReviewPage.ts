@@ -1,7 +1,9 @@
-import { Locator, Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
+
+import type { Joker } from '@yasq/shared';
+
+import type { Player } from '../../utils/helper';
 import { BasePage } from './BasePage';
-import { Joker } from '@yasq/shared';
-import { Player } from '../../utils/helper';
 
 type ResultType = 'correct' | 'partial' | 'wrong';
 

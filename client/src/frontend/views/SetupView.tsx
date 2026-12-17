@@ -1,33 +1,33 @@
 import { useSignal } from '@preact/signals';
-import { TargetedEvent } from 'preact';
+import type { JSX, TargetedEvent } from 'preact';
 
+import { audioPlayer, gameStatus, useBackend } from '@globals';
+import type { AchievementBonuses, GameSettings, TimeBonus } from '@yasq/shared';
 import {
-  AchievementBonuses,
   DEFAULT_ENABLED_JOKERS,
   DEFAULT_MAX_GUESS_TIME,
   DEFAULT_ROUNDS,
   FirstBonusMultiplier,
-  GameSettings,
   Joker,
-  sortByEnumOrder,
   StreakBonusMultiplier,
-  TimeBonus,
+  sortByEnumOrder,
 } from '@yasq/shared';
-import { audioPlayer, gameStatus, useBackend } from '@globals';
 
 import { AchievementBonusSettingsPanel } from '@views/nested/AchievementBonusSettings';
-import { ALL_JOKER_ICONS } from '@components/data/Icons';
+
 import { HostTransferDropdown } from '@components/controls/HostTransferDropdown';
+import { RadioGroup } from '@components/controls/RadioGroup';
+import { ALL_JOKER_ICONS } from '@components/data/Icons';
 import { TimeBonusPlot } from '@components/data/TimeBonusPlot';
 import { WithTooltip } from '@components/layout/Tooltip';
-import { RadioGroup } from '@components/controls/RadioGroup';
 
 import { HOST_TIME_BONUS_LABELS } from '../../common/constants';
-import { OptionalTimeBonus, TOptionalTimeBonus } from '../../common/types';
+import type { TOptionalTimeBonus } from '../../common/types';
+import { OptionalTimeBonus } from '../../common/types';
 import { formatBonusMultiplier } from '../../utils/helper';
 import { useTimeBonusSamples } from '../hooks/useTimeBonusSamples';
 
-export const SetupView = ({ isHost }: { isHost: boolean }) => {
+export const SetupView = ({ isHost }: { isHost: boolean }): JSX.Element => {
   const backend = useBackend();
   const roundCount = useSignal(gameStatus.value.settings.rounds || DEFAULT_ROUNDS);
   const maxGuessTime = useSignal(
@@ -57,7 +57,7 @@ export const SetupView = ({ isHost }: { isHost: boolean }) => {
       ? timeBonusSamples.value.get(selectedBonus.value as TimeBonus)
       : null;
 
-  const toggleJoker = (type: Joker) => {
+  const toggleJoker = (type: Joker): void => {
     const updatedJokerSet = new Set(activeJokers.value);
     if (updatedJokerSet.has(type)) {
       updatedJokerSet.delete(type);
@@ -67,11 +67,11 @@ export const SetupView = ({ isHost }: { isHost: boolean }) => {
     activeJokers.value = updatedJokerSet;
   };
 
-  const selectTimeBonus = (e: TargetedEvent<HTMLSelectElement, Event>) => {
+  const selectTimeBonus = (e: TargetedEvent<HTMLSelectElement, Event>): void => {
     selectedBonus.value = (e.target as HTMLSelectElement).value as TOptionalTimeBonus;
   };
 
-  const handleConfirmSettings = async () => {
+  const handleConfirmSettings = async (): Promise<void> => {
     isSubmitting.value = true;
 
     const currentSettings: GameSettings<Joker[]> = {
@@ -138,10 +138,10 @@ export const SetupView = ({ isHost }: { isHost: boolean }) => {
             />
           </label>
 
-          <div>
-            <label className="setting-item">
+          <fieldset className="inputs-group">
+            <legend className="setting-item">
               <span>Active Jokers</span>
-            </label>
+            </legend>
             <div className="joker-config-row">
               {ALL_JOKER_ICONS.map(Icon => {
                 const isActive = activeJokers.value.has(Icon.jokerType);
@@ -167,7 +167,7 @@ export const SetupView = ({ isHost }: { isHost: boolean }) => {
                 );
               })}
             </div>
-          </div>
+          </fieldset>
 
           <div className="advanced-settings-section">
             <button
@@ -260,6 +260,7 @@ export const SetupView = ({ isHost }: { isHost: boolean }) => {
           </div>
 
           <button
+            type="button"
             id="btn-start"
             disabled={isSubmitting.value}
             onClick={handleConfirmSettings}

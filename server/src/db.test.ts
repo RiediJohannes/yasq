@@ -1,13 +1,13 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import Database from 'better-sqlite3';
+import type Database from 'better-sqlite3';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import {
-  initDatabase,
-  saveLeaderboard,
+  closeDatabase,
   getPlayerRank,
   getTopLifetimePlayers,
+  initDatabase,
   openDatabase,
-  closeDatabase,
+  saveLeaderboard,
 } from './db.js';
 
 let db: Database.Database;

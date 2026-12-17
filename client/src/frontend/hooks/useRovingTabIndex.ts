@@ -6,7 +6,7 @@ export function useRovingTabIndex(itemCount: number) {
 
   const activeIndex = Math.min(focusedIndex, Math.max(itemCount - 1, 0));
 
-  const handleKeyDown = (e: KeyboardEvent, index: number, isHorizontal = true) => {
+  const handleKeyDown = (e: KeyboardEvent, index: number, isHorizontal = true): void => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
 
     const nextKey = isHorizontal ? 'ArrowRight' : 'ArrowDown';

@@ -1,16 +1,33 @@
-import express from 'express';
+import fs from 'node:fs';
+import { createServer } from 'node:http';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
-import path from 'path';
-import fs from 'fs';
-import { fileURLToPath } from 'url';
-import { createServer } from 'http';
+import express from 'express';
 import MockDate from 'mockdate';
 
-import { setupCommonRoutes } from './routes/commonRoutes.js';
-import { setupHostRoutes } from './routes/hostRoutes.js';
+import type { Playlist, Track } from '@yasq/shared';
+import {
+  API_ROOT,
+  APP_SOUNDS_DIR,
+  GAME_COVERS_DIR,
+  GameEvent,
+  SAMPLE_DATA_DIR,
+  STATIC_FILES_DIR,
+  TEMP_FILES_DIR,
+  TRACK_AUDIO_DIR,
+} from '@yasq/shared';
+
 import { handleErrors, handleNotFound } from './routes/errors.js';
-import { setMockState, setupMockRoutes } from './routes/mockRoutes.js';
-import { GameInstance } from './src/models/game_instance.js';
+import { setMockState } from './routes/mockRoutes.js';
+import { ApiBuilder } from './routes/routeBuilder.js';
+import { loadPermissions } from './src/config/permissions.js';
+import { loadPlaylists } from './src/config/playlists.js';
+import { loadSettingsConfig } from './src/config/settings.js';
+import { loadTracks } from './src/config/tracks.js';
+import type { ValidationError } from './src/config/validateConfig.js';
+import type { GameInstance } from './src/models/gameInstance.js';
+import { setupWebsocketServer } from './src/socketServer.js';
 import {
   broadcastGameStatus,
   getDataSourceDir,
@@ -19,27 +36,7 @@ import {
   setServerRootDir,
   setupTempDir,
 } from './src/utils/helper.js';
-import {
-  API_ROOT,
-  APP_SOUNDS_DIR,
-  GAME_COVERS_DIR,
-  GameEvent,
-  HOST_PREFIX,
-  type Playlist,
-  SAMPLE_DATA_DIR,
-  STATIC_FILES_DIR,
-  TEMP_FILES_DIR,
-  TEST_PREFIX,
-  type Track,
-  TRACK_AUDIO_DIR,
-} from '@yasq/shared';
-import { loadPermissions } from './src/config/permissions.js';
-import { loadSettingsConfig } from './src/config/settings.js';
-import { setupWebsocketServer } from './src/socket_server.js';
 import { LogCategory, logger } from './src/utils/logger.js';
-import { loadTracks } from './src/config/tracks.js';
-import type { ValidationError } from './src/config/validate_config.js';
-import { loadPlaylists } from './src/config/playlists.js';
 
 dotenv.config({ path: '../.env' });
 
@@ -87,8 +84,9 @@ export function validateDataSource(
   // Ensure source path actually exists
   if (!fs.existsSync(resolvedTarget)) {
     // Fallback: If there is only one subdirectory in dataRoot and the user did not explicitly set a DATA_SOURCE, take that one
-    if (!process.env.DATA_SOURCE && dataSubdirectories.length === 1) {
-      const assumedDataSource = dataSubdirectories[0]!.name;
+    const firstSubdir = dataSubdirectories[0];
+    if (!process.env.DATA_SOURCE && dataSubdirectories.length === 1 && firstSubdir) {
+      const assumedDataSource = firstSubdir.name;
       process.env.DATA_SOURCE = assumedDataSource;
       resolvedTarget = path.join(dataRoot, assumedDataSource);
     } else {
@@ -122,7 +120,7 @@ function setupFileWatcher(filePath: string, onFileChange: () => void): fs.FSWatc
   });
 }
 
-function loadMockState(instances: Record<string, GameInstance>) {
+function loadMockState(instances: Record<string, GameInstance>): void {
   const stateFile = process.env.MOCK_STATE;
   if (!stateFile) return;
 
@@ -187,7 +185,7 @@ export function setupServer() {
 
   try {
     loadPermissions(permissionsPath);
-    logger.info(`✓ Permissions loaded successfully`, LogCategory.SETUP);
+    logger.info('✓ Permissions loaded successfully', LogCategory.SETUP);
   } catch (error) {
     const err = error as ValidationError;
     logger.warn(`${err.message}\nSkipping permissions loading.`, LogCategory.SETUP, null);
@@ -202,7 +200,7 @@ export function setupServer() {
   // Watch for file changes and update cache
   const tracksWatcher = setupFileWatcher(tracksPath, () => {
     try {
-      const previousTracks = cachedTracks ?? [];
+      const previousTracks = cachedTracks;
       cachedTracks = loadTracks(tracksPath);
       socketServer.emit(GameEvent.TRACKS_UPDATED);
 
@@ -223,7 +221,7 @@ export function setupServer() {
 
   const playlistsWatcher = setupFileWatcher(playlistsPath, () => {
     try {
-      const previousPlaylists = cachedPlaylists ?? [];
+      const previousPlaylists = cachedPlaylists;
       cachedPlaylists = loadPlaylists(playlistsPath);
       socketServer.emit(GameEvent.PLAYLISTS_UPDATED);
 
@@ -248,7 +246,7 @@ export function setupServer() {
   const permissionsWatcher = setupFileWatcher(permissionsPath, () => {
     try {
       loadPermissions(permissionsPath);
-      logger.info(`✓ Permissions reloaded successfully`, LogCategory.SETUP);
+      logger.info('✓ Permissions reloaded successfully', LogCategory.SETUP);
     } catch (error) {
       const err = error as ValidationError;
       logger.warn(
@@ -280,32 +278,28 @@ export function setupServer() {
 
   // Register routes for REST communication between clients and server
   // Pass callbacks to retrieve cached data and trigger game update events
-  app.use(
-    `/${API_ROOT}`,
-    setupCommonRoutes(instances, () => cachedTracks)
+  const apiBuilder = new ApiBuilder();
+  apiBuilder.setupCommonRoutes(instances, () => cachedTracks);
+  apiBuilder.setupHostRoutes(
+    instances,
+    () => cachedTracks,
+    () => cachedPlaylists
   );
-  app.use(
-    `/${API_ROOT}/${HOST_PREFIX}`,
-    setupHostRoutes(
-      instances,
-      () => cachedTracks,
-      () => cachedPlaylists
-    )
-  );
+
+  // Only register mock routes when server is started in mock mode
+  if (isMockMode()) {
+    logger.info('[MODE] Server is running in mock mode', LogCategory.SETUP);
+    apiBuilder.setupMockRoutes(instances, (updatedGame: GameInstance) =>
+      broadcastGameStatus(socketServer, updatedGame)
+    );
+  }
+
+  app.use(`/${API_ROOT}`, apiBuilder.build());
 
   // Add a simple endpoint for health checks
   app.get('/health', (_, res) => {
     res.status(200).json({ ok: true });
   });
-
-  // Only register mock routes when server is started in mock mode
-  if (isMockMode()) {
-    logger.info('[MODE] Server is running in mock mode', LogCategory.SETUP);
-    app.use(
-      `/${API_ROOT}/${TEST_PREFIX}`,
-      setupMockRoutes(instances, (updatedGame: GameInstance) => broadcastGameStatus(socketServer, updatedGame))
-    );
-  }
 
   // These routes MUST be added last
   app.use(handleNotFound);

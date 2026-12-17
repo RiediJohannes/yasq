@@ -1,7 +1,7 @@
-import { Connect } from 'vite';
-import fs from 'fs';
-import http from 'http';
-import path from 'path';
+import fs from 'node:fs';
+import type http from 'node:http';
+import path from 'node:path';
+import type { Connect } from 'vite';
 
 import { paths } from './paths.js';
 
@@ -17,7 +17,7 @@ const audioContentTypes: Record<string, string> = {
   '.webm': 'audio/webm',
 };
 
-export function registerStaticMiddlewares(server: { middlewares: Connect.Server }) {
+export function registerStaticMiddlewares(server: { middlewares: Connect.Server }): void {
   server.middlewares.use(
     '/music',
     (req: http.IncomingMessage, res: http.ServerResponse, next: Connect.NextFunction) => {

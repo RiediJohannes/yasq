@@ -1,11 +1,17 @@
 import { Events } from '@discord/embedded-app-sdk';
-import { Signal, signal } from '@preact/signals';
-import { io, Socket } from 'socket.io-client';
+import type { Signal } from '@preact/signals';
+import { signal } from '@preact/signals';
+import type { Socket } from 'socket.io-client';
+import { io } from 'socket.io-client';
 
-import { GameEvent, Participant, TGameEvent } from '@yasq/shared';
-import { AbstractDiscordSdk, ApiCache, gameStatus, participants } from '@globals';
+import type { AbstractDiscordSdk, ApiCache } from '@globals';
+import { gameStatus, participants } from '@globals';
+import type { Participant, TGameEvent } from '@yasq/shared';
+import { GameEvent } from '@yasq/shared';
+
 import { withTimeout } from '../utils/helper';
-import { AuthenticationResult, BackendApiFacade } from './apiFacade';
+import type { AuthenticationResult } from './apiFacade';
+import { BackendApiFacade } from './apiFacade';
 import { syncClockWithServer } from './timing';
 
 const CONNECTION_TIMEOUT_MILLIS_LONG: number = 10_000;
@@ -53,7 +59,7 @@ export async function authenticateWithDiscord(discordSdk: AbstractDiscordSdk): P
   return new BackendApiFacade(discordSdk.instanceId, authResult);
 }
 
-export function establishServerConnection(instanceId: string, authToken: string) {
+export function establishServerConnection(instanceId: string, authToken: string): void {
   console.log('[INIT] Establishing WebSocket...');
   if (socketSignal.value) {
     socketSignal.value.disconnect();
@@ -104,7 +110,7 @@ export function establishServerConnection(instanceId: string, authToken: string)
   });
 }
 
-const trackConnectionStatus = (socket: Socket) => {
+const trackConnectionStatus = (socket: Socket): void => {
   socketConnected.value = socket.connected;
 
   socket.on('connect', () => (socketConnected.value = true));
@@ -170,6 +176,6 @@ export function onNextGameEvent<T = any>(event: TGameEvent, callback: (data: T) 
 /**
  * Emits a {@link GameEvent} to the YASQ backend server.
  */
-export function emitGameEvent(event: TGameEvent, ...data: unknown[]) {
+export function emitGameEvent(event: TGameEvent, ...data: unknown[]): void {
   socketSignal.value?.emit(event, data);
 }

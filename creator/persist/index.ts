@@ -1,17 +1,17 @@
 import type { Plugin } from 'vite';
 
-import { registerStaticMiddlewares } from './static.middleware';
-import { registerUploadMiddleware } from './upload.middleware';
-import { registerTracksMiddleware } from './tracks.middleware';
+import { registerDiscordMiddleware } from './discord.middleware';
+import { registerPermissionsMiddleware } from './permissions.middleware';
 import { registerPlaylistsMiddleware } from './playlists.middleware';
 import { registerSettingsMiddleware } from './settings.middleware';
-import { registerPermissionsMiddleware } from './permissions.middleware';
-import { registerDiscordMiddleware } from './discord.middleware';
+import { registerStaticMiddlewares } from './static.middleware';
+import { registerTracksMiddleware } from './tracks.middleware';
+import { registerUploadMiddleware } from './upload.middleware';
 
 export function persistPlugin(): Plugin {
   return {
     name: 'persist',
-    configureServer(server) {
+    configureServer(server): void {
       registerStaticMiddlewares(server);
       registerUploadMiddleware(server);
       registerTracksMiddleware(server);

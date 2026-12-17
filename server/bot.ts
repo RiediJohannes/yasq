@@ -1,27 +1,30 @@
-import dotenv from 'dotenv';
+import fs from 'node:fs';
+import path from 'node:path';
+import type { AudioPlayer } from '@discordjs/voice';
+import type {
+  ChatInputCommandInteraction,
+  Collection,
+  GuildMember,
+  MessageComponentInteraction,
+  StringSelectMenuInteraction,
+} from 'discord.js';
 import {
   ActionRowBuilder,
   AttachmentBuilder,
-  ChatInputCommandInteraction,
   Client,
-  Collection,
   EmbedBuilder,
   GatewayIntentBits,
-  GuildMember,
-  MessageComponentInteraction,
   MessageFlags,
   StringSelectMenuBuilder,
-  StringSelectMenuInteraction,
   TextChannel,
 } from 'discord.js';
-import type { AudioPlayer } from '@discordjs/voice';
-import path from 'path';
-import fs from 'fs';
+import dotenv from 'dotenv';
 
-import { capitalize, GAME_COVERS_DIR, getDisplayName, type Playlist, type Track, TRACK_AUDIO_DIR } from '@yasq/shared';
+import type { Playlist, Track } from '@yasq/shared';
+import { capitalize, GAME_COVERS_DIR, getDisplayName, TRACK_AUDIO_DIR } from '@yasq/shared';
 
-import { getPlayerRank, getTopLifetimePlayers, initDatabase } from './src/db.js';
 import { isAllowed } from './src/config/permissions.js';
+import { getPlayerRank, getTopLifetimePlayers, initDatabase } from './src/db.js';
 import { getAudioDuration, getFilePath } from './src/utils/helper.js';
 import { LogCategory, logger } from './src/utils/logger.js';
 
@@ -29,7 +32,7 @@ dotenv.config({ path: '../.env' });
 
 const activeAudioPlayers = new Map<string, { player: AudioPlayer; voiceChannelId: string; skipFn: () => void }>();
 
-export async function startDiscordBot() {
+export async function startDiscordBot(): Promise<void> {
   await initDatabase().catch(err => logger.error('Database init error:', LogCategory.BOT, null, err as Error));
 
   if (!process.env.DISCORD_BOT_TOKEN) {
@@ -78,7 +81,7 @@ export async function startDiscordBot() {
   await client.login(process.env.DISCORD_BOT_TOKEN);
 }
 
-async function handleTestCommand(interaction: ChatInputCommandInteraction) {
+async function handleTestCommand(interaction: ChatInputCommandInteraction): Promise<void> {
   try {
     const username = interaction.user.username;
     await interaction.reply(`hallo, ${username}!`);
@@ -87,7 +90,7 @@ async function handleTestCommand(interaction: ChatInputCommandInteraction) {
   }
 }
 
-async function handleTopCommand(interaction: ChatInputCommandInteraction) {
+async function handleTopCommand(interaction: ChatInputCommandInteraction): Promise<void> {
   await interaction.deferReply();
 
   try {
@@ -128,7 +131,7 @@ async function handleTopCommand(interaction: ChatInputCommandInteraction) {
   }
 }
 
-async function handleRankCommand(interaction: ChatInputCommandInteraction) {
+async function handleRankCommand(interaction: ChatInputCommandInteraction): Promise<void> {
   await interaction.deferReply();
 
   const targetUser = interaction.options.getUser('player') || interaction.user;
@@ -162,7 +165,7 @@ async function handleRankCommand(interaction: ChatInputCommandInteraction) {
         name: getDisplayName({
           ...targetUser,
           avatar: targetUser.avatar ?? '',
-          global_name: targetUser.globalName!,
+          global_name: targetUser.globalName ?? undefined,
           ...(member?.nickname ? { nickname: member.nickname } : {}),
         }),
         iconURL: targetUser.displayAvatarURL(),
@@ -181,7 +184,7 @@ async function handleRankCommand(interaction: ChatInputCommandInteraction) {
   }
 }
 
-async function handlePlayCommand(interaction: ChatInputCommandInteraction) {
+async function handlePlayCommand(interaction: ChatInputCommandInteraction): Promise<void> {
   await interaction.deferReply();
 
   // Dynamically load voice library *only* when the command is run,
@@ -230,7 +233,7 @@ async function handlePlayCommand(interaction: ChatInputCommandInteraction) {
   const handlePlayback = async (
     targetInteraction: ChatInputCommandInteraction | StringSelectMenuInteraction,
     chosenTrack: Track
-  ) => {
+  ): Promise<void> => {
     if (!isAllowed(interaction.user.id, chosenTrack.audio)) {
       await targetInteraction.editReply('❌ You do not have permission to play this track.');
       return;
@@ -244,8 +247,8 @@ async function handlePlayCommand(interaction: ChatInputCommandInteraction) {
     }
 
     // Clean up audio player from playlist command if it exists
-    if (activeAudioPlayers.has(interaction.guildId!)) {
-      activeAudioPlayers.delete(interaction.guildId!);
+    if (interaction.guildId && activeAudioPlayers.has(interaction.guildId)) {
+      activeAudioPlayers.delete(interaction.guildId);
     }
 
     try {
@@ -286,8 +289,8 @@ async function handlePlayCommand(interaction: ChatInputCommandInteraction) {
     .setPlaceholder('Select a track to play...')
     .addOptions(
       matches.map((track, index) => ({
-        label: track.title.substring(0, 100),
-        description: track.game.substring(0, 100),
+        label: track.title.slice(0, 100),
+        description: track.game.slice(0, 100),
         value: String(index),
       }))
     );
@@ -324,9 +327,7 @@ async function handlePlayCommand(interaction: ChatInputCommandInteraction) {
 
     await handlePlayback(selectInteraction, chosenTrack);
 
-    if (followUpResponse) {
-      await interaction.deleteReply(followUpResponse.id).catch(() => {});
-    }
+    await interaction.deleteReply(followUpResponse.id).catch(() => {});
   });
 
   collector.on('end', async (collected: Collection<string, StringSelectMenuInteraction>) => {
@@ -337,7 +338,7 @@ async function handlePlayCommand(interaction: ChatInputCommandInteraction) {
   });
 }
 
-async function handlePlaylistCommand(interaction: ChatInputCommandInteraction) {
+async function handlePlaylistCommand(interaction: ChatInputCommandInteraction): Promise<void> {
   await interaction.deferReply();
 
   const voice = await import('@discordjs/voice');
@@ -369,7 +370,7 @@ async function handlePlaylistCommand(interaction: ChatInputCommandInteraction) {
     targetInteraction: ChatInputCommandInteraction | StringSelectMenuInteraction,
     selectedPlaylistName: string,
     followUpMessage?: any
-  ) => {
+  ): Promise<void> => {
     const playlist = playlists.find(p => p.name.toLowerCase() === selectedPlaylistName.toLowerCase());
     if (!playlist) {
       await targetInteraction.editReply('❌ Selected playlist not found.');
@@ -396,14 +397,16 @@ async function handlePlaylistCommand(interaction: ChatInputCommandInteraction) {
 
       let currentIndex = 0;
 
-      const playNextTrack = () => {
+      const playNextTrack = (): void => {
         if (currentIndex >= playlistTracks.length) {
           if (interaction.channel instanceof TextChannel || interaction.channel?.isTextBased()) {
             (interaction.channel as TextChannel)
               .send(`✅ Finished playing playlist **${playlist.name}**.`)
               .catch(() => {});
           }
-          activeAudioPlayers.delete(interaction.guildId!);
+          if (interaction.guildId) {
+            activeAudioPlayers.delete(interaction.guildId);
+          }
           return;
         }
 
@@ -443,14 +446,16 @@ async function handlePlaylistCommand(interaction: ChatInputCommandInteraction) {
         }
       };
 
-      activeAudioPlayers.set(interaction.guildId!, {
-        player: voiceSession.player,
-        voiceChannelId: voiceSession.targetVoiceChannel.id,
-        skipFn: () => {
-          // Stopping the player triggers the Idle event, which loads the next track
-          voiceSession.player.stop();
-        },
-      });
+      if (interaction.guildId) {
+        activeAudioPlayers.set(interaction.guildId, {
+          player: voiceSession.player,
+          voiceChannelId: voiceSession.targetVoiceChannel.id,
+          skipFn: () => {
+            // Stopping the player triggers the Idle event, which loads the next track
+            voiceSession.player.stop();
+          },
+        });
+      }
 
       voiceSession.player.on(voice.AudioPlayerStatus.Idle, () => {
         playNextTrack();
@@ -498,8 +503,8 @@ async function handlePlaylistCommand(interaction: ChatInputCommandInteraction) {
     .setPlaceholder('Select a playlist to play...')
     .addOptions(
       targetPlaylists.slice(0, 25).map(playlist => ({
-        label: playlist.name.substring(0, 100),
-        description: `Tracks: ${playlist.tracks.length}`.substring(0, 100),
+        label: playlist.name.slice(0, 100),
+        description: `Tracks: ${playlist.tracks.length}`.slice(0, 100),
         value: playlist.name,
       }))
     );
@@ -507,7 +512,7 @@ async function handlePlaylistCommand(interaction: ChatInputCommandInteraction) {
   const row = new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(selectMenu);
 
   const followUpResponse = await interaction.followUp({
-    content: `Please select a playlist:`,
+    content: 'Please select a playlist:',
     components: [row],
     flags: MessageFlags.Ephemeral,
   });
@@ -534,8 +539,8 @@ async function handlePlaylistCommand(interaction: ChatInputCommandInteraction) {
   });
 }
 
-async function handleSkipCommand(interaction: ChatInputCommandInteraction) {
-  const activeSession = activeAudioPlayers.get(interaction.guildId!);
+async function handleSkipCommand(interaction: ChatInputCommandInteraction): Promise<void> {
+  const activeSession = interaction.guildId ? activeAudioPlayers.get(interaction.guildId) : undefined;
   if (!activeSession) {
     await interaction.reply({
       content: '❌ There is no active playlist playing right now.',
@@ -572,9 +577,9 @@ async function handleSkipCommand(interaction: ChatInputCommandInteraction) {
   });
 }
 
-async function handleLeaveCommand(interaction: ChatInputCommandInteraction) {
+async function handleLeaveCommand(interaction: ChatInputCommandInteraction): Promise<void> {
   const voice = await import('@discordjs/voice');
-  const connection = voice.getVoiceConnection(interaction.guildId!);
+  const connection = interaction.guildId ? voice.getVoiceConnection(interaction.guildId) : undefined;
 
   if (!connection) {
     await interaction.reply({
@@ -607,8 +612,8 @@ async function handleLeaveCommand(interaction: ChatInputCommandInteraction) {
 
   connection.destroy();
 
-  if (activeAudioPlayers.has(interaction.guildId!)) {
-    activeAudioPlayers.delete(interaction.guildId!);
+  if (interaction.guildId && activeAudioPlayers.has(interaction.guildId)) {
+    activeAudioPlayers.delete(interaction.guildId);
   }
 
   await interaction.reply('👋 Bye!');

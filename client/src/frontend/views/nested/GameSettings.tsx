@@ -1,20 +1,23 @@
 import { useSignal } from '@preact/signals';
+import type { JSX } from 'preact';
 
-import { AchievementBonusMode, capitalize, Joker } from '@yasq/shared';
 import { gameStatus } from '@globals';
+import type { Joker } from '@yasq/shared';
+import { AchievementBonusMode, capitalize } from '@yasq/shared';
 
 import { ALL_JOKER_ICONS, InfoIcon } from '@components/data/Icons';
-import { Modal } from '@components/layout/Modal';
 import { TimeBonusPlot } from '@components/data/TimeBonusPlot';
+import { Modal } from '@components/layout/Modal';
 import { TooltipDiv, WithTooltip } from '@components/layout/Tooltip';
 
 import { PLAYER_TIME_BONUS_LABELS } from '../../../common/constants';
-import { OptionalTimeBonus, TOptionalTimeBonus } from '../../../common/types';
+import type { TOptionalTimeBonus } from '../../../common/types';
+import { OptionalTimeBonus } from '../../../common/types';
 import { formatBonusMultiplier } from '../../../utils/helper';
 import { useRovingTabIndex } from '../../hooks/useRovingTabIndex';
 import { useTimeBonusSamples } from '../../hooks/useTimeBonusSamples';
 
-export const GameSettings = ({ onSettingsEdit }: { onSettingsEdit?: () => Promise<void> }) => {
+export const GameSettings = ({ onSettingsEdit }: { onSettingsEdit?: () => Promise<void> }): JSX.Element => {
   const jokers = gameStatus.value.settings.enabledJokers;
   const achievementBonuses = gameStatus.value.settings.achievementBonuses;
 
@@ -31,7 +34,7 @@ export const GameSettings = ({ onSettingsEdit }: { onSettingsEdit?: () => Promis
       : null;
 
   const showTimeBonusDialog = useSignal<boolean>(false);
-  const openTimeBonusDialog = () => {
+  const openTimeBonusDialog = (): void => {
     showTimeBonusDialog.value = true;
   };
 
@@ -61,7 +64,7 @@ export const GameSettings = ({ onSettingsEdit }: { onSettingsEdit?: () => Promis
                       <TooltipDiv
                         {...getTabProps(index)}
                         text={JokerIcon?.description || 'Description not available'}
-                        className={`joker-indicator`}
+                        className={'joker-indicator'}
                         role="img"
                         onKeyDown={e => handleKeyDown(e, index, false)}
                       >
@@ -85,6 +88,7 @@ export const GameSettings = ({ onSettingsEdit }: { onSettingsEdit?: () => Promis
             {activeTimeBonusSample && (
               <WithTooltip text="Click for more info">
                 <button
+                  type="button"
                   className="time-bonus-info-btn"
                   onClick={openTimeBonusDialog}
                 >
@@ -160,6 +164,7 @@ export const GameSettings = ({ onSettingsEdit }: { onSettingsEdit?: () => Promis
 
       {onSettingsEdit !== undefined && (
         <button
+          type="button"
           id="settings-edit-btn"
           onClick={onSettingsEdit}
           title="Edit Game Settings"

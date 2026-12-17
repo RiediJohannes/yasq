@@ -1,9 +1,11 @@
+import fs from 'node:fs';
+import type { Server as HttpServer } from 'node:http';
+import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Server as HttpServer } from 'http';
-import { setupServer, validateDataSource } from './server.js';
-import fs from 'fs';
-import path from 'path';
+
 import { STATIC_FILES_DIR, TRACK_AUDIO_DIR } from '@yasq/shared';
+
+import { setupServer, validateDataSource } from './server.js';
 import { logger } from './src/utils/logger.js';
 
 async function queryServer(server: HttpServer, query: string): Promise<Response> {

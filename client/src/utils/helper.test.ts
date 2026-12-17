@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { Participant } from '@yasq/shared';
+import type { Participant } from '@yasq/shared';
 
 import {
   binarySearchClosestItem,
@@ -19,7 +19,7 @@ const mockParticipants: Participant[] = [
 describe('findUser', () => {
   it('should return the participant when found in the list and updates cache', () => {
     const user = findUser(mockParticipants, '1');
-    expect(user).toEqual({ id: '1', username: 'MockPlayer1' });
+    expect(user).toStrictEqual({ id: '1', username: 'MockPlayer1' });
   });
 
   it('should fall back to the userCache if participant is not in the current list', () => {
@@ -28,12 +28,12 @@ describe('findUser', () => {
 
     // Now pass a participants list that doesn't contain "1"
     const user = findUser([{ id: '2', username: 'MockPlayer1' }], '1');
-    expect(user).toEqual({ id: '1', username: 'MockPlayer1' });
+    expect(user).toStrictEqual({ id: '1', username: 'MockPlayer1' });
   });
 
   it('should return default unknown user if not in participants list or cache', () => {
     const user = findUser(mockParticipants, '999');
-    expect(user).toEqual({ id: '0', username: 'Unknown' });
+    expect(user).toStrictEqual({ id: '0', username: 'Unknown' });
   });
 });
 
@@ -104,7 +104,7 @@ describe('getStreakTier', () => {
 describe('binarySearchClosestItem', () => {
   describe('Edge Cases', () => {
     it('should return a null item, -1 index, and infinite distance given an empty list', () => {
-      expect(binarySearchClosestItem([], 42)).toEqual({
+      expect(binarySearchClosestItem([], 42)).toStrictEqual({
         item: null,
         index: -1,
         distance: Infinity,
@@ -112,9 +112,9 @@ describe('binarySearchClosestItem', () => {
     });
 
     it('should always return the single list item if it is the only option', () => {
-      expect(binarySearchClosestItem([7], 100)).toEqual({ item: 7, index: 0, distance: 93 });
-      expect(binarySearchClosestItem([7], -5)).toEqual({ item: 7, index: 0, distance: 12 });
-      expect(binarySearchClosestItem([7], 7)).toEqual({ item: 7, index: 0, distance: 0 });
+      expect(binarySearchClosestItem([7], 100)).toStrictEqual({ item: 7, index: 0, distance: 93 });
+      expect(binarySearchClosestItem([7], -5)).toStrictEqual({ item: 7, index: 0, distance: 12 });
+      expect(binarySearchClosestItem([7], 7)).toStrictEqual({ item: 7, index: 0, distance: 0 });
     });
 
     it('should prefer the lower index on an exact midpoint tie', () => {
@@ -162,7 +162,7 @@ describe('binarySearchClosestItem', () => {
 
     it('should find the closest point by mapped value', () => {
       const { item, index, distance } = binarySearchClosestItem(points, 3500, getTime);
-      expect(item).toEqual({ time: 4000, label: 'B' });
+      expect(item).toStrictEqual({ time: 4000, label: 'B' });
       expect(index).toBe(1);
       expect(distance).toBe(500);
     });

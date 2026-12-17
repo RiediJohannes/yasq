@@ -1,6 +1,7 @@
-import { expect, test as base } from '@playwright/test';
 import { cp, mkdir, rm, stat } from 'node:fs/promises';
 import { isAbsolute, relative, resolve } from 'node:path';
+import { test as base, expect } from '@playwright/test';
+
 import { PermissionsPage } from './pages/PermissionsPage';
 import { PlaylistPage } from './pages/PlaylistPage';
 import { SettingsPage } from './pages/SettingsPage';

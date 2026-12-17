@@ -1,8 +1,9 @@
-import { Connect } from 'vite';
-import fs from 'fs';
-import http from 'http';
+import fs from 'node:fs';
+import type http from 'node:http';
+import type { Connect } from 'vite';
 
-import { type AppSettings, DEFAULT_SETTINGS, GameSettings, Joker } from '@yasq/shared';
+import type { AppSettings, GameSettings, Joker } from '@yasq/shared';
+import { DEFAULT_SETTINGS } from '@yasq/shared';
 
 import { paths } from './paths.js';
 
@@ -22,12 +23,12 @@ const readSettings = (): Settings => {
   }
 };
 
-const writeSettings = (settings: Settings) => {
+const writeSettings = (settings: Settings): void => {
   fs.mkdirSync(paths.baseDir, { recursive: true });
   fs.writeFileSync(paths.settingsFile, JSON.stringify(settings, null, 2));
 };
 
-export function registerSettingsMiddleware(server: { middlewares: Connect.Server }) {
+export function registerSettingsMiddleware(server: { middlewares: Connect.Server }): void {
   server.middlewares.use('/api/settings', (req: http.IncomingMessage, res: http.ServerResponse) => {
     res.setHeader('Content-Type', 'application/json');
 

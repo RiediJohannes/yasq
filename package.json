@@ -37,6 +37,7 @@
     "check": "biome check --assist-enabled=false --reporter=concise",
     "check:fix": "biome check --assist-enabled=false --reporter=concise --fix",
     "prepare": "husky",
+    "test": "npm run test:unit && npm run test:integration && npm run test:gui",
     "test:unit": "concurrently \"npm run test:unit:server\" \"npm run test:unit:client\" \"npm run test:unit:shared\"",
     "test:unit:server": "npm run test -w server",
     "test:unit:client": "npm run test -w client",
@@ -75,7 +76,7 @@
   },
   "lint-staged": {
     "*": [
-      "biome check --no-errors-on-unmatched --assist-enabled=false --write"
+      "biome check --no-errors-on-unmatched --write"
     ]
   },
   "allowScripts": {

@@ -1,6 +1,8 @@
+import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 
-import { type Playlist, type Track } from '@yasq/shared';
+import type { Playlist, Track } from '@yasq/shared';
+
 import defaultCover from '../../../client/src/assets/default.svg';
 
 interface PlaylistListProps {
@@ -37,7 +39,7 @@ export function PlaylistList({
   isPlaying,
   hasActiveFilters,
   getPageNumbers,
-}: PlaylistListProps) {
+}: PlaylistListProps): JSX.Element {
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
 
   const [sortBy, setSortBy] = useState<'name' | 'original'>('original');
@@ -54,7 +56,7 @@ export function PlaylistList({
 
   const paginatedPlaylists = sortedPlaylists.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
-  const toggleExpand = (absoluteIndex: number) => {
+  const toggleExpand = (absoluteIndex: number): void => {
     setExpandedIndex(expandedIndex === absoluteIndex ? null : absoluteIndex);
   };
 
@@ -62,6 +64,7 @@ export function PlaylistList({
     <>
       <div className="tab-actions">
         <button
+          type="button"
           onClick={() => onNavigate('/playlists/new', currentPage)}
           className="primary-btn"
         >
@@ -132,6 +135,7 @@ export function PlaylistList({
                   </div>
                   <div className="card-actions">
                     <button
+                      type="button"
                       onClick={() => onPlayPlaylist(playlist, originalIndex)}
                       className={activePlaylistIndex === originalIndex && isPlaying ? 'primary-btn' : 'secondary-btn'}
                       disabled={
@@ -141,6 +145,7 @@ export function PlaylistList({
                       {activePlaylistIndex === originalIndex && isPlaying ? '⏸ Pause Playlist' : '▶ Play Playlist'}
                     </button>
                     <button
+                      type="button"
                       onClick={() => toggleExpand(originalIndex)}
                       className="secondary-btn"
                     >
@@ -148,12 +153,14 @@ export function PlaylistList({
                       <span className={`arrow-indicator ${isExpanded ? 'open' : ''}`} />
                     </button>
                     <button
+                      type="button"
                       onClick={() => onNavigate(`/playlists/${originalIndex}/edit`, currentPage)}
                       className="secondary-btn"
                     >
                       Edit
                     </button>
                     <button
+                      type="button"
                       onClick={() => onDelete(originalIndex)}
                       className="danger-btn"
                     >
@@ -197,6 +204,7 @@ export function PlaylistList({
                                   </div>
                                   {matchedTrack && (
                                     <button
+                                      type="button"
                                       onClick={() => onPlayTrack(matchedTrack)}
                                       className={isThisPlaying ? 'primary-btn' : 'secondary-btn'}
                                     >
@@ -222,6 +230,7 @@ export function PlaylistList({
         {totalPages > 1 && (
           <div className="pagination">
             <button
+              type="button"
               className="secondary-btn"
               disabled={currentPage === 1}
               onClick={() => onNavigate(`/playlists?page=${currentPage - 1}`)}
@@ -234,6 +243,7 @@ export function PlaylistList({
                 typeof page === 'number' ? (
                   <button
                     key={index}
+                    type="button"
                     className={`secondary-btn page-btn ${currentPage === page ? 'active' : ''}`}
                     onClick={() => onNavigate(`/playlists?page=${page}`)}
                   >
@@ -251,6 +261,7 @@ export function PlaylistList({
             </div>
 
             <button
+              type="button"
               className="secondary-btn"
               disabled={currentPage === totalPages}
               onClick={() => onNavigate(`/playlists?page=${currentPage + 1}`)}

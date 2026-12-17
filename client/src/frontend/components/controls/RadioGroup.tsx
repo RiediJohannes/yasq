@@ -1,4 +1,5 @@
-import { CSSProperties, Fragment } from 'preact';
+import type { CSSProperties, JSX } from 'preact';
+import { Fragment } from 'preact';
 
 export interface RadioOption<T> {
   label: string;
@@ -21,7 +22,7 @@ export function RadioGroup<T extends string | number | boolean>({
   value,
   onChange,
   groupId,
-}: RadioGroupProps<T>) {
+}: RadioGroupProps<T>): JSX.Element {
   const activeIndex = options.findIndex(opt => opt.value === value);
   const activeOption = activeIndex >= 0 ? options[activeIndex] : undefined;
 
@@ -33,7 +34,7 @@ export function RadioGroup<T extends string | number | boolean>({
   return (
     <div
       id={groupId}
-      className={`radio-group`}
+      className={'radio-group'}
       style={style}
     >
       {activeIndex >= 0 && (

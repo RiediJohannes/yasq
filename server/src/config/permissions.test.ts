@@ -1,8 +1,8 @@
+import fs from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import fs from 'fs';
 
 import { isAllowed, loadPermissions } from './permissions.js';
-import { ValidationError } from './validate_config.js';
+import { ValidationError } from './validateConfig.js';
 
 const PLAYER_1 = 'player_123';
 const PLAYER_2 = 'player_456';

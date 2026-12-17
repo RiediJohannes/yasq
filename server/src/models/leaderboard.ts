@@ -1,10 +1,10 @@
-import { type PointsBonus, type TimeBonusSummary } from '@yasq/shared';
+import type { PointsBonus, TimeBonusSummary } from '@yasq/shared';
 
 export class RoundResult {
   constructor(
     public round: number,
     public guess: string | undefined,
-    public points: number | null,
+    public points: number,
     public scoreValue: number,
     public isFirst: boolean,
     public time: number | null,
@@ -26,7 +26,7 @@ export class LeaderboardEntry {
     this.userId = userId;
   }
 
-  public addRound(result: RoundResult) {
+  public addRound(result: RoundResult): void {
     const alreadyExists = this.roundHistory.some(r => r.round === result.round);
     if (alreadyExists) return;
 
@@ -34,12 +34,12 @@ export class LeaderboardEntry {
     this.recalculateTotal();
   }
 
-  public addAchievementBonus(type: string, reward: number) {
+  public addAchievementBonus(type: string, reward: number): void {
     this.achievementBonuses.set(type, reward);
     this.recalculateTotal();
   }
 
-  private recalculateTotal() {
+  private recalculateTotal(): void {
     const roundPoints = this.roundHistory.reduce((sum, r) => sum + (r.points || 0), 0);
     const achievementPoints = Array.from(this.achievementBonuses.values()).reduce((sum, reward) => sum + reward, 0);
     this.totalScore = roundPoints + achievementPoints;
@@ -63,7 +63,8 @@ export class LeaderboardEntry {
   static fromJSON(data: any): LeaderboardEntry {
     const entry = new LeaderboardEntry(data.userId);
     entry.roundHistory = (data.roundHistory || []).map(
-      (r: any) => new RoundResult(r.round, r.guess, r.points, r.scoreValue, r.isFirst, r.time, r.awardedBonuses)
+      (r: any): RoundResult =>
+        new RoundResult(r.round, r.guess, r.points, r.scoreValue, r.isFirst, r.time, r.awardedBonuses)
     );
     entry.achievementBonuses = new Map<string, number>(
       data.achievementBonuses ? (Object.entries(data.achievementBonuses) as [string, number][]) : []
@@ -101,10 +102,14 @@ export class Leaderboard {
   }
 
   public getOrCreate(userId: string): LeaderboardEntry {
-    if (!this.hasEntry(userId)) {
-      this.addEntry(new LeaderboardEntry(userId));
+    let entry = this.getEntry(userId);
+
+    if (!entry) {
+      entry = new LeaderboardEntry(userId);
+      this.addEntry(entry);
     }
-    return this.getEntry(userId)!;
+
+    return entry;
   }
 
   // Add an entry and maintain the sorted order
@@ -148,9 +153,9 @@ export class Leaderboard {
         const r = entry.roundHistory.findLast(rh => rh.round === round);
         return {
           userId: entry.userId,
-          round: round,
+          round,
           guess: r?.guess ?? undefined,
-          points: r?.points ?? null,
+          points: r?.points ?? 0,
           scoreValue: r?.scoreValue ?? 0.0,
           isFirst: r?.isFirst ?? false,
           time: r?.time ?? null,
@@ -160,12 +165,12 @@ export class Leaderboard {
       .sort((a, b) => (b.points ?? 0) - (a.points ?? 0));
   }
 
-  public getRoundSummary(round: number) {
+  public getRoundSummary(round: number): RoundSummary | null {
     return this.roundSummaries.findLast(summary => summary.round === round) ?? null;
   }
 
   static fromJSON(data: any): Leaderboard {
-    const entries = (data?.entries || []).map((e: any) => LeaderboardEntry.fromJSON(e));
+    const entries = (data?.entries || []).map((e: any): LeaderboardEntry => LeaderboardEntry.fromJSON(e));
     return new Leaderboard(entries, data?.roundSummaries || []);
   }
 }

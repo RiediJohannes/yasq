@@ -1,13 +1,14 @@
-import { expect, test } from './test_setup.js';
 import AxeBuilder from '@axe-core/playwright';
+
 import sessionData from '../../mock_data/fixtures/track_selection.json';
 import { formatViolations, highlightAccessibilityViolations } from '../utils/accessibility.js';
+import { expect, test } from './testSetup';
 
 test.use({
   sessionConfig: {
     playerCount: 3,
     userIndex: 0,
-    sessionData: sessionData,
+    sessionData,
   },
 });
 
@@ -57,7 +58,7 @@ test.describe('Host UI', () => {
     expect(await trackSelectionPage.trackItems.count()).toBe(1);
 
     // Clear all filters
-    await trackSelectionPage.tagFilterDropdown.filter({ hasText: 'Filters (2)' }).click({ force: true });
+    await trackSelectionPage.tagFilterDropdown.filter({ hasText: 'Filters (2)' }).click();
     await trackSelectionPage.clearFiltersButton.click();
 
     // Verify all tracks are visible again after clearing filters (4)
@@ -87,7 +88,7 @@ test.describe('Host UI', () => {
       .disableRules(['color-contrast', 'page-has-heading-one'])
       .analyze();
 
-    highlightAccessibilityViolations(page, accessibilityScanResults.violations);
+    await highlightAccessibilityViolations(page, accessibilityScanResults.violations);
 
     await testInfo.attach('violations', {
       body: JSON.stringify(accessibilityScanResults.violations, null, 2),
@@ -97,6 +98,6 @@ test.describe('Host UI', () => {
     expect(
       accessibilityScanResults.violations.length,
       `Accessibility violations found:${formatViolations(accessibilityScanResults.violations)}\n\nSee attached violations file for more details.`
-    ).toEqual(0);
+    ).toStrictEqual(0);
   });
 });

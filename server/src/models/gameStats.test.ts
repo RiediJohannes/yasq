@@ -1,8 +1,24 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { GameStats } from './game_stats.js';
+import type { TrackInfo } from '@yasq/shared';
+import { BonusType, PointsBonus } from '@yasq/shared';
+
+import { GameStats } from './gameStats.js';
 import type { UserRoundResult } from './leaderboard.js';
-import { BonusType, PointsBonus, type TrackInfo } from '@yasq/shared';
+
+function createUserRoundResult(properties: Partial<UserRoundResult>): UserRoundResult {
+  return {
+    userId: 'Unknown',
+    round: 1,
+    guess: undefined,
+    points: 0,
+    scoreValue: 0,
+    isFirst: false,
+    time: null,
+    awardedBonuses: [],
+    ...properties,
+  } satisfies UserRoundResult;
+}
 
 describe('GameStats', () => {
   let stats: GameStats;
@@ -30,45 +46,45 @@ describe('GameStats', () => {
       ] as UserRoundResult[];
 
       stats.updateBestScoringRound(roundA, mockTrackInfo);
-      expect(stats.bestScoringRound?.roundResults).toEqual(roundA);
+      expect(stats.bestScoringRound?.roundResults).toStrictEqual(roundA);
       expect(stats.bestScoringRound?.timeBonusSum).toBe(215); // (100 + 50) + (50 + 15)
 
       // Higher combined time bonus replaces it
       stats.updateBestScoringRound(roundB, mockTrackInfo);
-      expect(stats.bestScoringRound?.roundResults).toEqual(roundB);
+      expect(stats.bestScoringRound?.roundResults).toStrictEqual(roundB);
       expect(stats.bestScoringRound?.timeBonusSum).toBe(330); // (100 + 90) + (100 + 40)
 
       // Lower combined time bonus does not replace the best
       stats.updateBestScoringRound(roundC, mockTrackInfo);
-      expect(stats.bestScoringRound?.roundResults).toEqual(roundB);
+      expect(stats.bestScoringRound?.roundResults).toStrictEqual(roundB);
     });
 
     it('should only count base points if no time bonus found', () => {
       const roundA = [
-        { userId: 'user-1', scoreValue: 1 },
-        { userId: 'user-2', scoreValue: 0.5 },
+        createUserRoundResult({ userId: 'user-1', scoreValue: 1 }),
+        createUserRoundResult({ userId: 'user-2', scoreValue: 0.5 }),
       ] as UserRoundResult[];
       const roundB = [
-        { userId: 'user-1', scoreValue: 1 },
-        { userId: 'user-2', scoreValue: 1 },
+        createUserRoundResult({ userId: 'user-1', scoreValue: 1 }),
+        createUserRoundResult({ userId: 'user-2', scoreValue: 1 }),
       ] as UserRoundResult[];
       const roundC = [
-        { userId: 'user-1', scoreValue: 1 },
-        { userId: 'user-2', scoreValue: 0 },
+        createUserRoundResult({ userId: 'user-1', scoreValue: 1 }),
+        createUserRoundResult({ userId: 'user-2', scoreValue: 0 }),
       ] as UserRoundResult[];
 
       stats.updateBestScoringRound(roundA, mockTrackInfo);
-      expect(stats.bestScoringRound?.roundResults).toEqual(roundA);
+      expect(stats.bestScoringRound?.roundResults).toStrictEqual(roundA);
       expect(stats.bestScoringRound?.timeBonusSum).toBe(150); // 100 + 50
 
       // Higher combined time bonus replaces it
       stats.updateBestScoringRound(roundB, mockTrackInfo);
-      expect(stats.bestScoringRound?.roundResults).toEqual(roundB);
+      expect(stats.bestScoringRound?.roundResults).toStrictEqual(roundB);
       expect(stats.bestScoringRound?.timeBonusSum).toBe(200); // 100 + 100
 
       // Lower combined time bonus does not replace the best
       stats.updateBestScoringRound(roundC, mockTrackInfo);
-      expect(stats.bestScoringRound?.roundResults).toEqual(roundB);
+      expect(stats.bestScoringRound?.roundResults).toStrictEqual(roundB);
     });
   });
 
@@ -90,17 +106,17 @@ describe('GameStats', () => {
       ] as UserRoundResult[];
 
       stats.updateLeastScoringRound(roundA, mockTrackInfo);
-      expect(stats.leastScoringRound?.roundResults).toEqual(roundA);
+      expect(stats.leastScoringRound?.roundResults).toStrictEqual(roundA);
       expect(stats.leastScoringRound?.timeBonusSum).toBe(330); // (100 + 90) + (100 + 40)
 
       // Lower combined time bonus replaces it
       stats.updateLeastScoringRound(roundB, mockTrackInfo);
-      expect(stats.leastScoringRound?.roundResults).toEqual(roundB);
+      expect(stats.leastScoringRound?.roundResults).toStrictEqual(roundB);
       expect(stats.leastScoringRound?.timeBonusSum).toBe(215); // (100 + 50) + (50 + 15)
 
       // Higher combined time bonus does not replace the lowest
       stats.updateLeastScoringRound(roundC, mockTrackInfo);
-      expect(stats.leastScoringRound?.roundResults).toEqual(roundB);
+      expect(stats.leastScoringRound?.roundResults).toStrictEqual(roundB);
     });
   });
 });

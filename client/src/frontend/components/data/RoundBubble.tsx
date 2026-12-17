@@ -1,3 +1,5 @@
+import type { JSX } from 'preact';
+
 import type { RoundResultDto } from '@yasq/shared';
 
 import { TooltipDiv } from '@components/layout/Tooltip';
@@ -9,14 +11,14 @@ interface RoundBubblesGroupProps {
   userId: string;
 }
 
-export const RoundBubblesGroup = ({ rounds, userId }: RoundBubblesGroupProps) => {
+export const RoundBubblesGroup = ({ rounds, userId }: RoundBubblesGroupProps): JSX.Element => {
   const { getTabProps, handleKeyDown } = useRovingTabIndex(rounds.length);
 
   return (
     <div className="round-bubbles">
       {rounds.map((r, index) => (
         <RoundBubble
-          key={r.round ?? index}
+          key={r.round}
           roundResult={r}
           userId={userId}
           {...getTabProps(index)}
@@ -36,7 +38,14 @@ interface RoundBubbleProps {
   onKeyDown?: (e: KeyboardEvent) => void;
 }
 
-export const RoundBubble = ({ roundResult, userId, elementRef, tabIndex, onFocus, onKeyDown }: RoundBubbleProps) => {
+export const RoundBubble = ({
+  roundResult,
+  userId,
+  elementRef,
+  tabIndex,
+  onFocus,
+  onKeyDown,
+}: RoundBubbleProps): JSX.Element => {
   const tooltipId = roundResult.round ? `round-${userId}-${roundResult.round}` : `user-${userId}`;
   const optionalRoundPrefix = roundResult.round ? `Round ${roundResult.round}: ` : '';
   const tooltipContent = `${optionalRoundPrefix}${roundResult.guess || 'No guess'}`;

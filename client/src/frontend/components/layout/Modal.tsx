@@ -1,11 +1,11 @@
-import { ComponentChildren, CSSProperties, TargetedKeyboardEvent, TargetedMouseEvent } from 'preact';
-import { Signal } from '@preact/signals';
+import type { Signal } from '@preact/signals';
+import type { ComponentChildren, CSSProperties, JSX, TargetedKeyboardEvent, TargetedMouseEvent } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 
 import { CrossIcon } from '@components/data/Icons';
 import { TooltipBoundaryContext } from '@components/layout/Tooltip';
 
-import { CommonCSSProperties } from '../../../common/types';
+import type { CommonCSSProperties } from '../../../common/types';
 import { isTouchDevice } from '../../../utils/helper';
 
 let numOpenModals: number = 0;
@@ -37,7 +37,7 @@ export const Modal = ({
   forceBigCloseButton = false,
   children,
   ...styleProps
-}: ModalProps) => {
+}: ModalProps): JSX.Element => {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const modalContentRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -77,20 +77,20 @@ export const Modal = ({
     const dialog = dialogRef.current;
     if (!dialog) return;
 
-    const handleClose = () => onCloseRef.current?.();
+    const handleClose = (): void => onCloseRef.current?.();
 
     dialog.addEventListener('close', handleClose);
     return () => dialog.removeEventListener('close', handleClose); // cleanup
   }, []);
 
-  const handleKeyDown = (e: TargetedKeyboardEvent<HTMLDialogElement>) => {
+  const handleKeyDown = (e: TargetedKeyboardEvent<HTMLDialogElement>): void => {
     if (e.key === 'Tab' && !e.shiftKey && document.activeElement === dialogRef.current) {
       e.preventDefault();
       closeButtonRef.current?.focus();
     }
   };
 
-  const closeDialog = (e: TargetedMouseEvent<HTMLDialogElement | HTMLButtonElement>) => {
+  const closeDialog = (e: TargetedMouseEvent<HTMLDialogElement | HTMLButtonElement>): void => {
     if (e.target === closeButtonRef.current || e.target === dialogRef.current) {
       dialogRef.current?.close();
     }

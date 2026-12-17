@@ -1,12 +1,13 @@
+import type { Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Server } from 'http';
-import { AddressInfo } from 'net';
 
+import { LogCategory, logger } from '@yasq/server/src/utils/logger';
+import type { AppSettings } from '@yasq/shared';
 import {
   AchievementBonusMode,
   AchievementBonusType,
   APP_SOUNDS_DIR,
-  AppSettings,
   deserializeError,
   FirstBonusMultiplier,
   GamePhase,
@@ -14,18 +15,19 @@ import {
   Joker,
   LogLevel,
   RoundTimings,
-  serializeError,
   StreakBonusMultiplier,
+  serializeError,
   TimeBonus,
 } from '@yasq/shared';
 
-import { AuthenticationResult, BackendApiFacade } from '../../client/src/backend/apiFacade';
+import type { AuthenticationResult } from '../../client/src/backend/apiFacade';
+import { BackendApiFacade } from '../../client/src/backend/apiFacade';
 import { setupServer } from '../../server';
-import { TestBackendApi, TestGameState } from '../utils/testApi';
-import { exchangeCodeForToken, getDiscordUser } from '../../server/src/utils/discord';
-import { LogCategory, logger } from '@yasq/server/src/utils/logger';
 import { getAppSettings } from '../../server/src/config/settings';
-import { Player } from '../utils/helper';
+import { exchangeCodeForToken, getDiscordUser } from '../../server/src/utils/discord';
+import type { Player } from '../utils/helper';
+import type { TestGameState } from '../utils/testApi';
+import { TestBackendApi } from '../utils/testApi';
 
 vi.mock('../../server/src/config/settings', async importOriginal => ({
   ...(await importOriginal()),
@@ -348,7 +350,7 @@ describe('useJoker', () => {
 
     expect(response.status).toBe(200);
     expect(body.type).toBe(Joker.OBFUSCATION);
-    expect(body.data.length).toEqual(6);
+    expect(body.data.length).toStrictEqual(6);
   });
 
   it('should return 200 OK when TRIVIA joker is used', async () => {

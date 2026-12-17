@@ -1,7 +1,11 @@
-import { Signal, useSignal } from '@preact/signals';
+import type { Signal } from '@preact/signals';
+import { useSignal } from '@preact/signals';
+import type { JSX } from 'preact';
 import { useEffect } from 'preact/hooks';
 
-import { AchievementBonuses, AchievementBonusMode, AchievementBonusRule, DEFAULT_RANDOM_COUNT } from '@yasq/shared';
+import type { AchievementBonuses, AchievementBonusRule } from '@yasq/shared';
+import { AchievementBonusMode, DEFAULT_RANDOM_COUNT } from '@yasq/shared';
+
 import { RadioGroup } from '@components/controls/RadioGroup';
 
 type PanelMode = 'off' | AchievementBonusMode;
@@ -28,7 +32,10 @@ const initializeCache = (settings: AchievementBonuses | null, rules: Achievement
   randomCount: settings?.mode === AchievementBonusMode.RANDOM ? settings.randomCount : DEFAULT_RANDOM_COUNT,
 });
 
-export function AchievementBonusSettingsPanel({ settingsSignal, rules }: AchievementBonusSettingsPanelProps) {
+export function AchievementBonusSettingsPanel({
+  settingsSignal,
+  rules,
+}: AchievementBonusSettingsPanelProps): JSX.Element {
   const settings = settingsSignal.value; // AchievementBonuses | null
   const allBonusTypes = rules.map(rule => rule.name);
 
@@ -64,7 +71,7 @@ export function AchievementBonusSettingsPanel({ settingsSignal, rules }: Achieve
   ] satisfies { label: string; value: PanelMode }[];
 
   // Update the real settings signal when the user switches panels
-  const updateBonusState = (activePanel: PanelMode) => {
+  const updateBonusState = (activePanel: PanelMode): void => {
     const cachedState = cache.value;
     switch (activePanel) {
       case 'off':
@@ -85,7 +92,7 @@ export function AchievementBonusSettingsPanel({ settingsSignal, rules }: Achieve
     }
   };
 
-  const toggleBonusType = (bonusType: string) => {
+  const toggleBonusType = (bonusType: string): void => {
     const cacheState = cache.value;
     const updatedEnabledTypes = cacheState.enabledTypes.includes(bonusType)
       ? cacheState.enabledTypes.filter((t: string) => t !== bonusType)
@@ -99,13 +106,13 @@ export function AchievementBonusSettingsPanel({ settingsSignal, rules }: Achieve
     }
   };
 
-  const setRandomCount = (selectedCount: number) => {
+  const setRandomCount = (selectedCount: number): void => {
     const cacheState = cache.value;
 
     const maxVal = allBonusTypes.length - 1;
     const clamped = Math.min(maxVal, Math.max(1, selectedCount));
 
-    const updatedCount = isNaN(clamped) ? DEFAULT_RANDOM_COUNT : clamped;
+    const updatedCount = Number.isFinite(clamped) ? clamped : DEFAULT_RANDOM_COUNT;
     cache.value = { ...cacheState, randomCount: updatedCount };
 
     // Only propagate to the shared settings if random is actually active.

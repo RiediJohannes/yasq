@@ -1,3 +1,5 @@
+import type { JSX } from 'preact';
+
 interface ToggleSwitchProps {
   id: string;
   label: string;
@@ -7,7 +9,14 @@ interface ToggleSwitchProps {
   className?: string;
 }
 
-export const ToggleSwitch = ({ id, label, checked, onChange, disabled = false, className = '' }: ToggleSwitchProps) => {
+export const ToggleSwitch = ({
+  id,
+  label,
+  checked,
+  onChange,
+  disabled = false,
+  className = '',
+}: ToggleSwitchProps): JSX.Element => {
   return (
     <div class={`toggle-switch ${className}`}>
       <input

@@ -1,3 +1,5 @@
+// biome-ignore-all lint/suspicious/noPlaywrightWaitForTimeout: this file is generated
+
 import { test } from '@playwright/test';
 
 import { LONG_PRESS_MILLIS } from '@yasq/shared';

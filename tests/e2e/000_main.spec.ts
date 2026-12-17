@@ -1,4 +1,3 @@
-import { expect, test } from './test_setup.js';
 import {
   AchievementBonusMode,
   FirstBonusMultiplier,
@@ -7,8 +6,10 @@ import {
   StreakBonusMultiplier,
   TimeBonus,
 } from '@yasq/shared';
+
 import { EXPECTED_TIME_BONUS_LABELS, toBonusPercent } from '../utils/helper';
 import { Preference } from './pages/components/UserSettingsModal';
+import { expect, test } from './testSetup';
 
 test.describe('Home', () => {
   test.use({
@@ -66,33 +67,33 @@ test.describe('Home', () => {
 
     // Change theme
     await userSettingsModal.setTheme('light');
-    expect(await page.locator('html').getAttribute('data-theme')).toEqual('light');
+    expect(await page.locator('html').getAttribute('data-theme')).toStrictEqual('light');
 
     await userSettingsModal.setTheme('dark');
-    expect(await page.locator('html').getAttribute('data-theme')).toEqual('dark');
+    expect(await page.locator('html').getAttribute('data-theme')).toStrictEqual('dark');
 
     // Toggle keyboard hints
     await userSettingsModal.setKeyboardHints(false);
-    expect(await page.locator('html').getAttribute('data-keyboard-hints')).toEqual('false');
-    await expect.poll(() => userSettingsModal.getPreference(Preference.KEYBOARD_HINTS)).toEqual('false');
+    expect(await page.locator('html').getAttribute('data-keyboard-hints')).toStrictEqual('false');
+    await expect.poll(() => userSettingsModal.getPreference(Preference.KEYBOARD_HINTS)).toStrictEqual('false');
 
     await userSettingsModal.setKeyboardHints(true);
-    expect(await page.locator('html').getAttribute('data-keyboard-hints')).toEqual('true');
-    await expect.poll(() => userSettingsModal.getPreference(Preference.KEYBOARD_HINTS)).toEqual('true');
+    expect(await page.locator('html').getAttribute('data-keyboard-hints')).toStrictEqual('true');
+    await expect.poll(() => userSettingsModal.getPreference(Preference.KEYBOARD_HINTS)).toStrictEqual('true');
 
     // Toggle show score details
     await userSettingsModal.setShowScoreDetails(true);
-    await expect.poll(() => userSettingsModal.getPreference(Preference.SHOW_SCORE_DETAILS)).toEqual('true');
+    await expect.poll(() => userSettingsModal.getPreference(Preference.SHOW_SCORE_DETAILS)).toStrictEqual('true');
 
     await userSettingsModal.setShowScoreDetails(false);
-    await expect.poll(() => userSettingsModal.getPreference(Preference.SHOW_SCORE_DETAILS)).toEqual('false');
+    await expect.poll(() => userSettingsModal.getPreference(Preference.SHOW_SCORE_DETAILS)).toStrictEqual('false');
 
     // Toggle auto-ready
     await userSettingsModal.setAutoReady(true);
-    await expect.poll(() => userSettingsModal.getPreference(Preference.DEFAULT_READY_STATE)).toEqual('true');
+    await expect.poll(() => userSettingsModal.getPreference(Preference.DEFAULT_READY_STATE)).toStrictEqual('true');
 
     await userSettingsModal.setAutoReady(false);
-    await expect.poll(() => userSettingsModal.getPreference(Preference.DEFAULT_READY_STATE)).toEqual('false');
+    await expect.poll(() => userSettingsModal.getPreference(Preference.DEFAULT_READY_STATE)).toStrictEqual('false');
 
     // Close user settings modal
     await userSettingsModal.closeBtn.click();
@@ -242,7 +243,7 @@ test.describe('In-Game', () => {
     await expect(gameSettingsModal.guessTimeDisplay).toHaveText(`${CUSTOM_SETTINGS.maxGuessTime / 1000}s`);
 
     const displayedJokers = await gameSettingsModal.getEnabledJokerTypes();
-    expect(displayedJokers.sort()).toEqual(Array.from(CUSTOM_SETTINGS.enabledJokers).sort());
+    expect(displayedJokers.sort()).toStrictEqual(Array.from(CUSTOM_SETTINGS.enabledJokers).sort());
     await expect(gameSettingsModal.timeBonusDisplay).toContainText(
       EXPECTED_TIME_BONUS_LABELS[CUSTOM_SETTINGS.timeBonus]
     );

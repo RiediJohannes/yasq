@@ -1,4 +1,5 @@
-import { expect, test } from './test_setup.js';
+import AxeBuilder from '@axe-core/playwright';
+
 import {
   AchievementBonusMode,
   DEFAULT_ENABLED_JOKERS,
@@ -10,8 +11,9 @@ import {
   GamePhase,
   Joker,
 } from '@yasq/shared';
-import AxeBuilder from '@axe-core/playwright';
+
 import { formatViolations, highlightAccessibilityViolations } from '../utils/accessibility.js';
+import { expect, test } from './testSetup';
 
 test.use({
   sessionConfig: {
@@ -30,7 +32,7 @@ test.describe('Host UI', () => {
     await expect(setupPage.advancedSettingsToggle).toBeVisible();
 
     const jokerButtons = await setupPage.getAllJokerButtons();
-    expect(jokerButtons.length).toEqual(Object.values(Joker).length);
+    expect(jokerButtons.length).toStrictEqual(Object.values(Joker).length);
     for (const button of jokerButtons) {
       await expect(button).toBeEnabled();
     }
@@ -53,18 +55,18 @@ test.describe('Host UI', () => {
     const enabledJokers = await setupPage.getEnabledJokerButtons();
     expect(enabledJokers).toHaveLength(DEFAULT_ENABLED_JOKERS.length);
     const enabledJokerTypes = await setupPage.getEnabledJokerTypes();
-    expect(enabledJokerTypes).toEqual(expect.arrayContaining(DEFAULT_ENABLED_JOKERS));
+    expect(enabledJokerTypes).toStrictEqual(expect.arrayContaining(DEFAULT_ENABLED_JOKERS));
 
     await setupPage.advancedSettingsToggle.click();
     await expect(setupPage.advancedSettings).toBeVisible();
 
     await expect(setupPage.timeBonusSelect).toBeVisible();
     const selectedTimeBonus = await setupPage.timeBonusSelect.inputValue();
-    expect(selectedTimeBonus).toEqual(DEFAULT_TIME_BONUS.toString());
+    expect(selectedTimeBonus).toStrictEqual(DEFAULT_TIME_BONUS.toString());
 
-    expect(await setupPage.getActiveFirstBonus()).toEqual(DEFAULT_FIRST_BONUS_MULTIPLIER.toString());
-    expect(await setupPage.getActiveStreakBonus()).toEqual(DEFAULT_STREAK_BONUS_MULTIPLIER.toString());
-    expect(await setupPage.getActiveAchievementMode()).toEqual(AchievementBonusMode.MANUAL);
+    expect(await setupPage.getActiveFirstBonus()).toStrictEqual(DEFAULT_FIRST_BONUS_MULTIPLIER.toString());
+    expect(await setupPage.getActiveStreakBonus()).toStrictEqual(DEFAULT_STREAK_BONUS_MULTIPLIER.toString());
+    expect(await setupPage.getActiveAchievementMode()).toStrictEqual(AchievementBonusMode.MANUAL);
   });
 
   test('should display time bonus plot when time bonus scheme is selected', async ({ setupPage }) => {
@@ -165,7 +167,7 @@ test.describe('Host UI', () => {
     // Achievement mode radio buttons
     await page.keyboard.press('Tab');
     const achievementModeBefore = await setupPage.getActiveAchievementMode();
-    expect(achievementModeBefore).toEqual(AchievementBonusMode.MANUAL);
+    expect(achievementModeBefore).toStrictEqual(AchievementBonusMode.MANUAL);
 
     // Check the first achievement type checkbox
     await page.keyboard.press('Tab');
@@ -231,7 +233,7 @@ test.describe('Host UI', () => {
       .disableRules(['color-contrast', 'page-has-heading-one'])
       .analyze();
 
-    highlightAccessibilityViolations(page, accessibilityScanResults.violations);
+    await highlightAccessibilityViolations(page, accessibilityScanResults.violations);
 
     await testInfo.attach('violations', {
       body: JSON.stringify(accessibilityScanResults.violations, null, 2),
@@ -241,6 +243,6 @@ test.describe('Host UI', () => {
     expect(
       accessibilityScanResults.violations.length,
       `Accessibility violations found:${formatViolations(accessibilityScanResults.violations)}\n\nSee attached violations file for more details.`
-    ).toEqual(0);
+    ).toStrictEqual(0);
   });
 });

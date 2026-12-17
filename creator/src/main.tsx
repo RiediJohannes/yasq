@@ -1,22 +1,23 @@
+import type { JSX } from 'preact';
 import { render } from 'preact';
-import { useState, useEffect, useRef, useMemo } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 
-import { type Playlist, type Track } from '@yasq/shared';
+import type { Playlist, Track } from '@yasq/shared';
+
 import defaultCover from '../../client/src/assets/default.svg';
-
-import { TrackList } from './components/TrackList';
-import { TrackForm } from './components/TrackForm';
-import { PlaylistList } from './components/PlaylistList';
-import { PlaylistForm } from './components/PlaylistForm';
-import { SettingsForm } from './components/SettingsForm';
+import { FilterSidebar } from './components/FilterSidebar';
 import { PermissionsForm } from './components/PermissionsForm';
 import { PermissionsList } from './components/PermissionsList';
-import { FilterSidebar } from './components/FilterSidebar';
+import type { DiscordUser, PermissionRule } from './types';
 import { matchesSearch } from './utils/search';
 
-import type { DiscordUser, PermissionRule } from './types';
-
 import './style.css';
+
+import { PlaylistForm } from './components/PlaylistForm';
+import { PlaylistList } from './components/PlaylistList';
+import { SettingsForm } from './components/SettingsForm';
+import { TrackForm } from './components/TrackForm';
+import { TrackList } from './components/TrackList';
 
 type Route =
   | { type: 'tracks-list'; page: number }
@@ -32,14 +33,20 @@ type Route =
 
 type SelectedTagsState = Record<string, string[]>;
 
-const formatPlayerTime = (time: number) => {
+const formatPlayerTime = (time: number): string => {
   if (!Number.isFinite(time)) return '0:00';
   const minutes = Math.floor(time / 60);
   const seconds = Math.floor(time % 60);
   return `${minutes}:${seconds.toString().padStart(2, '0')}`;
 };
 
-export function App() {
+/** Parses a URL path segment as a list index. Returns `null` for anything but a plain non-negative integer. */
+const parseIndex = (segment: string): number | null => {
+  const index = Number(segment);
+  return /^\d+$/.test(segment) && Number.isSafeInteger(index) ? index : null;
+};
+
+export function App(): JSX.Element {
   const [tracks, setTracks] = useState<Track[]>([]);
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
   const [permissions, setPermissions] = useState<PermissionRule[]>([]);
@@ -67,7 +74,7 @@ export function App() {
   const playRequestId = useRef(0);
   const playbackGeneration = useRef(0);
 
-  const playAudio = () => {
+  const playAudio = (): void => {
     const audio = audioRef.current;
     if (!audio) return;
 
@@ -81,7 +88,7 @@ export function App() {
     });
   };
 
-  const pauseAudio = () => {
+  const pauseAudio = (): void => {
     playRequestId.current++;
     playbackGeneration.current++;
     audioRef.current?.pause();
@@ -113,7 +120,7 @@ export function App() {
     const parts = path.split('/').filter(Boolean);
 
     const p = parseInt(params.get('page') || '1', 10);
-    const page = isNaN(p) || p < 1 ? 1 : p;
+    const page = Number.isFinite(p) ? Math.max(p, 1) : 1;
 
     if (parts[0] === 'settings') {
       return { type: 'settings' };
@@ -122,8 +129,8 @@ export function App() {
     if (parts[0] === 'permissions') {
       if (parts[1] === 'new') return { type: 'permissions-new' };
       if (parts.length === 3 && parts[2] === 'edit') {
-        const index = parseInt(parts[1], 10);
-        return { type: 'permissions-edit', index: isNaN(index) ? 0 : index };
+        const index = parseIndex(parts[1]);
+        if (index !== null) return { type: 'permissions-edit', index };
       }
       return { type: 'permissions-list', page };
     }
@@ -131,8 +138,8 @@ export function App() {
     if (parts[0] === 'playlists') {
       if (parts[1] === 'new') return { type: 'playlists-new' };
       if (parts.length === 3 && parts[2] === 'edit') {
-        const index = parseInt(parts[1], 10);
-        return { type: 'playlists-edit', index: isNaN(index) ? 0 : index };
+        const index = parseIndex(parts[1]);
+        if (index !== null) return { type: 'playlists-edit', index };
       }
       return { type: 'playlists-list', page };
     }
@@ -140,8 +147,8 @@ export function App() {
     // Default or /tracks routes
     if (parts[1] === 'new') return { type: 'tracks-new' };
     if (parts.length === 3 && parts[2] === 'edit') {
-      const index = parseInt(parts[1], 10);
-      return { type: 'tracks-edit', index: isNaN(index) ? 0 : index };
+      const index = parseIndex(parts[1]);
+      if (index !== null) return { type: 'tracks-edit', index };
     }
 
     return { type: 'tracks-list', page };
@@ -173,7 +180,7 @@ export function App() {
     });
   }, [tracks, searchQuery]);
 
-  const activeTagCategories = Object.entries(selectedTags).filter(([_, vals]) => vals.length > 0);
+  const activeTagCategories = Object.entries(selectedTags).filter(([_, vals]): boolean => vals.length > 0);
 
   const filteredTracks = useMemo(() => {
     if (activeTagCategories.length === 0) return baseTracks;
@@ -209,7 +216,7 @@ export function App() {
 
   // Sync route on browser back/forward buttons
   useEffect(() => {
-    const handlePopState = () => setRoute(parseRoute());
+    const handlePopState = (): void => setRoute(parseRoute());
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
@@ -237,14 +244,14 @@ export function App() {
   ]);
 
   // Navigation helper
-  const navigate = (url: string, returnPage?: number) => {
+  const navigate = (url: string, returnPage?: number): void => {
     const currentState = window.history.state || {};
     const newState = returnPage !== undefined ? { ...currentState, returnPage } : currentState;
     window.history.pushState(newState, '', url);
     setRoute(parseRoute());
   };
 
-  const handleTrackFormSuccess = async () => {
+  const handleTrackFormSuccess = async (): Promise<void> => {
     await fetchTracks();
 
     let targetPage: number;
@@ -257,7 +264,7 @@ export function App() {
     navigate(`/tracks?page=${targetPage}`);
   };
 
-  const handlePlaylistFormSuccess = async () => {
+  const handlePlaylistFormSuccess = async (): Promise<void> => {
     await fetchPlaylists();
 
     let targetPage: number;
@@ -270,7 +277,7 @@ export function App() {
     navigate(`/playlists?page=${targetPage}`);
   };
 
-  const handlePermissionFormSuccess = async () => {
+  const handlePermissionFormSuccess = async (): Promise<void> => {
     await fetchPermissions();
 
     let targetPage: number;
@@ -283,22 +290,22 @@ export function App() {
     navigate(`/permissions?page=${targetPage}`);
   };
 
-  const fetchTracks = async () => {
+  const fetchTracks = async (): Promise<void> => {
     const res = await fetch('/api/tracks');
     if (res.ok) setTracks(await res.json());
   };
 
-  const fetchPlaylists = async () => {
+  const fetchPlaylists = async (): Promise<void> => {
     const res = await fetch('/api/playlists');
     if (res.ok) setPlaylists(await res.json());
   };
 
-  const fetchSettings = async () => {
+  const fetchSettings = async (): Promise<void> => {
     const res = await fetch('/api/settings');
     if (res.ok) setSettings(await res.json());
   };
 
-  const fetchPermissions = async () => {
+  const fetchPermissions = async (): Promise<void> => {
     const res = await fetch('/api/permissions');
     if (res.ok) setPermissions(await res.json());
   };
@@ -314,7 +321,7 @@ export function App() {
       };
     }
 
-    const loadProfiles = async () => {
+    const loadProfiles = async (): Promise<void> => {
       try {
         const users: DiscordUser[] = [];
         for (let offset = 0; offset < userIds.length; offset += 100) {
@@ -346,15 +353,15 @@ export function App() {
   }, [permissions]);
 
   useEffect(() => {
-    fetchTracks();
-    fetchPlaylists();
-    fetchSettings();
+    void fetchTracks();
+    void fetchPlaylists();
+    void fetchSettings();
     void fetchPermissions().catch(error => {
       setPermissionsError(error instanceof Error ? error.message : 'Failed to load permissions.');
     });
   }, []);
 
-  const closePlayer = () => {
+  const closePlayer = (): void => {
     pauseAudio();
     setActiveTrack(null);
     setIsPlaying(false);
@@ -364,18 +371,18 @@ export function App() {
     setShowVolumeControl(false);
   };
 
-  const deleteTrack = async (absoluteIndex: number) => {
+  const deleteTrack = async (absoluteIndex: number): Promise<void> => {
     if (!confirm('Are you sure you want to delete this track?')) return;
     const res = await fetch(`/api/tracks/${absoluteIndex}`, { method: 'DELETE' });
     if (res.ok || res.status === 204) {
       if (activeTrack?.audio === tracks[absoluteIndex]?.audio) {
         closePlayer();
       }
-      fetchTracks();
+      void fetchTracks();
     }
   };
 
-  const deletePlaylist = async (absoluteIndex: number) => {
+  const deletePlaylist = async (absoluteIndex: number): Promise<void> => {
     if (!confirm('Are you sure you want to delete this playlist?')) return;
     const res = await fetch(`/api/playlists/${absoluteIndex}`, { method: 'DELETE' });
     if (res.ok || res.status === 204) {
@@ -388,21 +395,21 @@ export function App() {
       } else if (activePlaylistIndex !== null && activePlaylistIndex > absoluteIndex) {
         setActivePlaylistIndex(index => (index === null ? null : index - 1));
       }
-      fetchPlaylists();
+      void fetchPlaylists();
     }
   };
 
-  const deletePermission = async (absoluteIndex: number) => {
+  const deletePermission = async (absoluteIndex: number): Promise<void> => {
     if (!confirm('Are you sure you want to delete this permission rule?')) return;
     const res = await fetch(`/api/permissions/${absoluteIndex}`, { method: 'DELETE' });
-    if (res.ok || res.status === 204) fetchPermissions();
+    if (res.ok || res.status === 204) void fetchPermissions();
   };
 
   const currentTracksPage = route.type === 'tracks-list' ? route.page : 1;
   const currentPlaylistPage = route.type === 'playlists-list' ? route.page : 1;
   const currentPermissionsPage = route.type === 'permissions-list' ? route.page : 1;
 
-  const getPageNumbers = (current: number, total: number) => {
+  const getPageNumbers = (current: number, total: number): (string | number)[] => {
     const delta = 2;
     const range: number[] = [];
     const rangeWithDots: (number | string)[] = [];
@@ -429,7 +436,7 @@ export function App() {
     return rangeWithDots;
   };
 
-  const handlePageSizeChange = (newSize: number) => {
+  const handlePageSizeChange = (newSize: number): void => {
     setPageSize(newSize);
     const currentTab = isTracksActive ? '/tracks' : isPlaylistsActive ? '/playlists' : '/permissions';
     navigate(`${currentTab}?page=1`);
@@ -440,7 +447,7 @@ export function App() {
   const isPermissionsActive = route.type.startsWith('permissions');
   const isSettingsActive = route.type === 'settings';
 
-  const handlePlayTrack = (track: Track) => {
+  const handlePlayTrack = (track: Track): void => {
     if (activeTrack?.audio === track.audio) {
       if (isPlaying) {
         pauseAudio();
@@ -457,7 +464,7 @@ export function App() {
     }
   };
 
-  const handlePlayPlaylist = (playlist: Playlist, absoluteIndex: number) => {
+  const handlePlayPlaylist = (playlist: Playlist, absoluteIndex: number): void => {
     if (activePlaylistIndex === absoluteIndex && activeTrack) {
       if (isPlaying) {
         pauseAudio();
@@ -481,7 +488,7 @@ export function App() {
     setActiveTrack(queue[0]);
   };
 
-  const playQueueTrack = (position: number) => {
+  const playQueueTrack = (position: number): void => {
     const track = playbackQueue[position];
     if (!track) return;
     playbackGeneration.current++;
@@ -497,6 +504,7 @@ export function App() {
         <h2>YASQ Creator Dashboard</h2>
         <nav className="main-tabs">
           <button
+            type="button"
             className={`secondary-btn ${isTracksActive ? 'active' : ''}`}
             onClick={() => navigate('/tracks')}
           >
@@ -504,6 +512,7 @@ export function App() {
           </button>
 
           <button
+            type="button"
             className={`secondary-btn ${isPlaylistsActive ? 'active' : ''}`}
             onClick={() => navigate('/playlists')}
           >
@@ -511,6 +520,7 @@ export function App() {
           </button>
 
           <button
+            type="button"
             className={`secondary-btn ${isPermissionsActive ? 'active' : ''}`}
             onClick={() => navigate('/permissions')}
           >
@@ -518,6 +528,7 @@ export function App() {
           </button>
 
           <button
+            type="button"
             className={`secondary-btn ${isSettingsActive ? 'active' : ''}`}
             onClick={() => navigate('/settings')}
           >
@@ -665,6 +676,7 @@ export function App() {
         {activeTrack && (
           <aside className="card central-audio-player">
             <button
+              type="button"
               className="secondary-btn player-small-btn player-close-btn"
               onClick={closePlayer}
               aria-label="Close player"
@@ -744,6 +756,7 @@ export function App() {
                 <div className="player-track-transport">
                   {playbackQueue.length > 1 && (
                     <button
+                      type="button"
                       className="secondary-btn"
                       onClick={() => playQueueTrack((queuePosition - 1 + playbackQueue.length) % playbackQueue.length)}
                       aria-label="Previous track"
@@ -752,6 +765,7 @@ export function App() {
                     </button>
                   )}
                   <button
+                    type="button"
                     className="primary-btn player-play-btn"
                     onClick={() => {
                       if (isPlaying) {
@@ -766,6 +780,7 @@ export function App() {
                   </button>
                   {playbackQueue.length > 1 && (
                     <button
+                      type="button"
                       className="secondary-btn"
                       onClick={() => playQueueTrack((queuePosition + 1) % playbackQueue.length)}
                       aria-label="Next track"
@@ -787,8 +802,8 @@ export function App() {
                     {volume === 0 ? '🔇' : volume < 0.5 ? '🔉' : '🔊'}
                   </button>
                   {showVolumeControl && (
-                    <div
-                      id="player-volume-popover"
+                    <fieldset
+                      id="field player-volume-popover"
                       className="player-volume-popover"
                       role="group"
                       aria-label="Volume controls"
@@ -828,7 +843,7 @@ export function App() {
                         }}
                       />
                       <span className="player-volume-value">{Math.round(volume * 100)}%</span>
-                    </div>
+                    </fieldset>
                   )}
                 </div>
               </div>
@@ -858,4 +873,8 @@ export function App() {
   );
 }
 
-render(<App />, document.getElementById('app')!);
+const appRoot = document.getElementById('app');
+if (!appRoot) {
+  throw new Error('Boot failed: No element with id "app" found in index.html');
+}
+render(<App />, appRoot);

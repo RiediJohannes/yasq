@@ -1,4 +1,6 @@
-import { Signal, useSignal } from '@preact/signals';
+import type { Signal } from '@preact/signals';
+import { useSignal } from '@preact/signals';
+import type { JSX } from 'preact';
 import { useEffect } from 'preact/hooks';
 
 export const TagFilterDropdown = ({
@@ -9,7 +11,7 @@ export const TagFilterDropdown = ({
   availableTags: Record<string, string[]>;
   selectedTags: Signal<Record<string, string[]>>;
   reachableTags: Map<string, number>;
-}) => {
+}): JSX.Element => {
   const isOpen = useSignal(false);
 
   useEffect(() => {
@@ -19,7 +21,7 @@ export const TagFilterDropdown = ({
     const firstItem = document.querySelector('.dropdown-menu .dropdown-item:not(.disabled)') as HTMLElement;
     firstItem?.focus();
 
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const handleKeyDown = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') {
         isOpen.value = false;
       }
@@ -29,7 +31,7 @@ export const TagFilterDropdown = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen.value]);
 
-  const toggleTag = (type: string, value: string) => {
+  const toggleTag = (type: string, value: string): void => {
     const current = { ...selectedTags.value };
     const typeFilters = current[type] || [];
 
@@ -43,12 +45,12 @@ export const TagFilterDropdown = ({
 
   const activeCount = Object.values(selectedTags.value).flat().length;
 
-  const clearAll = (e: MouseEvent) => {
+  const clearAll = (e: MouseEvent): void => {
     e.stopPropagation();
     selectedTags.value = {};
   };
 
-  const closeMenuAndFocusTrigger = (currentTarget: HTMLElement) => {
+  const closeMenuAndFocusTrigger = (currentTarget: HTMLElement): void => {
     isOpen.value = false;
     // Walk up the DOM tree to find the local dropdown container's trigger button
     const container = currentTarget.closest('.filter-dropdown');
@@ -59,6 +61,7 @@ export const TagFilterDropdown = ({
     <div className="filter-dropdown">
       <div className="dropdown-trigger-wrapper">
         <button
+          type="button"
           className={`dropdown-trigger ${activeCount > 0 ? 'active' : ''}`}
           onClick={() => (isOpen.value = !isOpen.value)}
           onKeyDown={e => {
@@ -74,6 +77,7 @@ export const TagFilterDropdown = ({
 
         {activeCount > 0 && (
           <button
+            type="button"
             onClick={clearAll}
             title="Clear all filters"
           >

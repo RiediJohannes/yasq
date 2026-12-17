@@ -1,11 +1,25 @@
+import fs from 'node:fs';
+import fsAsync from 'node:fs/promises';
+import path from 'node:path';
+import { clearTimeout } from 'node:timers';
+import { fileURLToPath } from 'node:url';
 import MersenneTwister from 'mersenne-twister';
 import sharp from 'sharp';
-import path from 'path';
-import fs from 'fs';
-import fsAsync from 'fs/promises';
-import { fileURLToPath } from 'url';
-import { clearTimeout } from 'node:timers';
 
+import type {
+  GameSettings,
+  GlimpseHint,
+  MultipleChoiceHint,
+  ObfuscationHint,
+  Playback,
+  PlayerTimeBonusPoint,
+  SpyHint,
+  TimeBonusPoint,
+  TimeBonusSummary,
+  Track,
+  TrackInfo,
+  TriviaHint,
+} from '@yasq/shared';
 import {
   AchievementBonusMode,
   BASE_POINTS,
@@ -13,42 +27,30 @@ import {
   EXPONENTIAL_DECAY_INTENSITY,
   GAME_COVERS_DIR,
   GamePhase,
-  GameSettings,
   GLIMPSE_BLUR_INTENSITY,
-  type GlimpseHint,
   Joker,
   MAX_TIME_MULTIPLIER,
   MIN_TIME_MULTIPLIER,
-  type MultipleChoiceHint,
-  type ObfuscationHint,
-  type Playback,
-  type PlayerTimeBonusPoint,
   PointsBonus,
   RoundTimings,
-  type SpyHint,
   STATIC_FILES_DIR,
   TEMP_FILES_DIR,
   TIME_BONUS_SAMPLES,
   TimeBonus,
-  type TimeBonusPoint,
-  type TimeBonusSummary,
-  type Track,
   TRACK_AUDIO_DIR,
-  type TrackInfo,
-  type TriviaHint,
 } from '@yasq/shared';
 
+import { getGameSettings } from '../config/settings.js';
+import { saveLeaderboard } from '../db.js';
 import { getCachedDisplayName, getFilePath, hash } from '../utils/helper.js';
 import { LogCategory, logger } from '../utils/logger.js';
-import { Leaderboard, LeaderboardEntry, RoundResult, RoundSummary } from './leaderboard.js';
-import { GameStats } from './game_stats.js';
-import { saveLeaderboard } from '../db.js';
 import {
   AchievementBonusManager,
   AchievementBonusMetric,
   getConfiguredAchievementBonusRules,
-} from './achievement_bonus.js';
-import { getGameSettings } from '../config/settings.js';
+} from './achievementBonus.js';
+import { GameStats } from './gameStats.js';
+import { Leaderboard, LeaderboardEntry, RoundResult, RoundSummary } from './leaderboard.js';
 
 type UserId = string;
 
@@ -93,7 +95,7 @@ export class GameInstance {
     return this.hostId === userId;
   }
 
-  public addUser(userId: UserId) {
+  public addUser(userId: UserId): void {
     this.registeredUsers.add(userId);
 
     if (!this.clientLatencies.has(userId)) {
@@ -101,7 +103,7 @@ export class GameInstance {
     }
   }
 
-  public removeUser(userId: UserId) {
+  public removeUser(userId: UserId): void {
     this.registeredUsers.delete(userId);
     this.clientLatencies.delete(userId);
   }
@@ -136,7 +138,7 @@ export class GameInstance {
     const achSettings = this.settings.achievementBonuses;
 
     if (achSettings?.mode === AchievementBonusMode.MANUAL) {
-      this.activeAchievementBonuses = achSettings.enabledTypes ?? [];
+      this.activeAchievementBonuses = achSettings.enabledTypes;
     } else if (achSettings?.mode === AchievementBonusMode.RANDOM) {
       // Choose `randomCount` uniformly random values across all achievement bonus types
       const shuffled = [...allTypes].sort(() => Math.random() - 0.5);
@@ -147,15 +149,15 @@ export class GameInstance {
   }
 
   public submitGuess(userId: UserId, guessText: string): { current: number; total: number } {
-    this.guesses[this.state.round] ??= {};
+    const roundGuesses = (this.guesses[this.state.round] ??= {});
 
     const timeTaken = this.state.playback
       ? Math.min(Date.now() - this.state.playback.startTime, this.settings.maxGuessTime)
       : this.settings.maxGuessTime;
 
-    this.guesses[this.state.round]![userId] = new UserGuess(guessText, timeTaken);
+    roundGuesses[userId] = new UserGuess(guessText, timeTaken);
     const totalPlayers = Array.from(this.registeredUsers).filter(userId => !this.isHost(userId)).length;
-    const guessersCount = Object.keys(this.guesses[this.state.round] ?? {}).length;
+    const guessersCount = Object.keys(roundGuesses).length;
 
     if (guessersCount >= totalPlayers) {
       this.state.phase = GamePhase.HOST_REVIEW;
@@ -278,7 +280,7 @@ export class GameInstance {
     }
   }
 
-  public updateStreak(userId: UserId, scoreMultiplier: number) {
+  public updateStreak(userId: UserId, scoreMultiplier: number): void {
     if (this.streaks[userId] === undefined) {
       this.streaks[userId] = 0;
     }
@@ -331,7 +333,7 @@ export class GameInstance {
     for (let i = 0; i <= samples; i++) {
       const time = (i / samples) * this.settings.maxGuessTime;
       const multiplier = this.calculateTimeMultiplier(time, firstPartiallyCorrectTime);
-      curvePoints.push({ time: time, multiplier: multiplier });
+      curvePoints.push({ time, multiplier });
     }
 
     const playerTimePoints: PlayerTimeBonusPoint[] = [...this.registeredUsers.values()]
@@ -352,7 +354,7 @@ export class GameInstance {
 
     return {
       totalTime: this.settings.maxGuessTime,
-      curvePoints: curvePoints,
+      curvePoints,
       playerGuessTimes: playerTimePoints,
     };
   }
@@ -418,9 +420,9 @@ export class GameInstance {
     clearTimeout(this.roundEndTimeout);
   }
 
-  public playNextTrack(startTime: number) {
+  public playNextTrack(startTime: number): void {
     if (!this.trackInfo) {
-      logger.error(`Tried to run playNextTrack without selecting a track first.`, LogCategory.GAME, this.instanceId);
+      logger.error('Tried to run playNextTrack without selecting a track first.', LogCategory.GAME, this.instanceId);
       return;
     }
 
@@ -467,7 +469,7 @@ export class GameInstance {
       RoundTimings;
 
     // Calculate a fitting start/end time for the upcoming round and notify clients about this
-    const scheduleRoundStart = (artificialDelay: number = 0) => {
+    const scheduleRoundStart = (artificialDelay: number = 0): void => {
       clearTimeout(this.roundStartTimeout);
 
       if (this.state.playback !== null || !this.trackInfo) return;
@@ -512,7 +514,7 @@ export class GameInstance {
     return { pendingClientsNumber: this.registeredUsers.size - this.readyClients.size };
   }
 
-  public restart() {
+  public restart(): void {
     this.state.phase = GamePhase.SETUP;
     this.state.round = 0;
     this.readyPlayers = new Set<UserId>();
@@ -624,7 +626,7 @@ export class GameInstance {
     return instanceTempDir;
   }
 
-  private async generateBlurredImage(coverImageFile: string) {
+  private async generateBlurredImage(coverImageFile: string): Promise<void> {
     const outputDir = this.temporaryDirectory(true);
 
     try {
@@ -645,7 +647,7 @@ export class GameInstance {
     }
   }
 
-  private removeTempFiles() {
+  private removeTempFiles(): void {
     const tempDir = this.temporaryDirectory();
     fs.rmSync(tempDir, {
       recursive: true,
@@ -681,7 +683,7 @@ export class GameInstance {
       }
 
       // Apply the bonus and its configured reward to all users who hold or share the record
-      if (state.userIds && state.userIds.length > 0) {
+      if (state.userIds.length > 0) {
         const reward = state.rule.reward ?? 0;
 
         for (const userId of state.userIds) {

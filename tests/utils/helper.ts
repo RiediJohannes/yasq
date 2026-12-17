@@ -1,11 +1,10 @@
 import { TimeBonus } from '@yasq/shared';
 
-export const generatePlayers = (count: number) => {
-  return Array.from({ length: count }, (_, i) => ({
+export const generatePlayers = (count: number) =>
+  Array.from({ length: count }, (_, i) => ({
     id: `${i}`,
     username: `MockPlayer${i}`,
   }));
-};
 
 export interface Player {
   id: string;

@@ -1,4 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
+
+import type { Playlist } from '@yasq/shared';
+import mockTracksData from '@mock/tracks.json';
+
+import type { TrackViewModel } from '../common/types';
 import {
   getAvailableTagsByType,
   getBaseFilteredTracks,
@@ -6,9 +11,6 @@ import {
   getRandomEligibleTrack,
   getReachableTags,
 } from './trackFiltering';
-import { TrackViewModel } from '../common/types';
-import mockTracksData from '@mock/tracks.json';
-import { Playlist } from '@yasq/shared';
 
 // Map the raw JSON data to satisfy the `Track` interface by adding default values for optional/required runtime fields
 const mockTracks: TrackViewModel[] = (mockTracksData as Omit<TrackViewModel, 'played' | 'originalIndex'>[]).map(
@@ -29,7 +31,7 @@ const mockPlaylists: Playlist[] = [
 describe('getBaseFilteredTracks', () => {
   it('should return an empty array if tracks is null', () => {
     const result = getBaseFilteredTracks(null, [], 'All playlists', '', false);
-    expect(result).toEqual([]);
+    expect(result).toStrictEqual([]);
   });
 
   it('should filter by search term', () => {
@@ -125,7 +127,7 @@ describe('getRandomEligibleTrack', () => {
 describe('getAvailableTagsByType', () => {
   it('should extract unique tags grouped by type from mock data', () => {
     const tags = getAvailableTagsByType(mockTracks);
-    expect(tags).toEqual({
+    expect(tags).toStrictEqual({
       platform: ['Platform A', 'Platform B', 'Platform C'],
       release: ['2024', '2025', '2026'],
     });

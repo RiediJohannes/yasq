@@ -1,7 +1,8 @@
 import { signal } from '@preact/signals';
+import type { JSX } from 'preact';
 
-import { GamePhase, IN_GAME_PHASES } from '@yasq/shared';
 import { gameStatus } from '@globals';
+import { GamePhase, IN_GAME_PHASES } from '@yasq/shared';
 
 import { Placement, WithTooltip } from '@components/layout/Tooltip';
 
@@ -9,10 +10,10 @@ export const isGameSettingsOpen = signal(false);
 export const isHowToPlayOpen = signal(false);
 export const isUserSettingsOpen = signal(false);
 
-export const GameHeader = () => {
+export const GameHeader = (): JSX.Element => {
   const { state, settings } = gameStatus.value;
 
-  const renderHeaderContent = () => {
+  const renderHeaderContent = (): string => {
     return IN_GAME_PHASES.has(state.phase) ? `Round ${state.round} of ${settings.rounds}` : 'YASQ';
   };
 

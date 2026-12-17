@@ -1,7 +1,8 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import path from 'path';
-import fs from 'fs';
 
+import type { Playback, StreakBonusMultiplier, Tag, Track, TrackInfo } from '@yasq/shared';
 import {
   BASE_POINTS,
   BonusType,
@@ -14,24 +15,19 @@ import {
   Joker,
   MAX_TIME_MULTIPLIER,
   MIN_TIME_MULTIPLIER,
-  type Playback,
   RoundTimings,
   SAMPLE_DATA_DIR,
   STATIC_FILES_DIR,
-  StreakBonusMultiplier,
-  type Tag,
   TEMP_FILES_DIR,
   TimeBonus,
-  type Track,
   TRACK_AUDIO_DIR,
-  type TrackInfo,
 } from '@yasq/shared';
 
-import { GameInstance, UserGuess } from './game_instance.js';
-import { LeaderboardEntry } from './leaderboard.js';
 import { saveLeaderboard } from '../db.js';
 import { setServerRootDir, setupTempDir } from '../utils/helper.js';
 import { logger } from '../utils/logger.js';
+import { GameInstance, UserGuess } from './gameInstance.js';
+import { LeaderboardEntry } from './leaderboard.js';
 
 const HOST = 'host_123';
 const INSTANCE_ID = 'mock_instance';
@@ -542,17 +538,17 @@ describe('GameInstance - submitResults', () => {
 
     // Check rounding of time bonus
     const fractionalTimeMultiplier1 = game.calculateTimeMultiplier(GUESS_TIME_1, FIRST_SUCCESS_TIME);
-    const timeBonus1 = awardedBonuses1.find(bonus => bonus.type == BonusType.TIME_BONUS);
+    const timeBonus1 = awardedBonuses1.find(bonus => bonus.type === BonusType.TIME_BONUS);
     expect(timeBonus1).toBeDefined();
     expect(timeBonus1?.multiplier).toBeCloseTo(fractionalTimeMultiplier1, 3);
-    expect(timeBonus1?.toAbsolute(BASE_POINTS_1)).toEqual(50);
+    expect(timeBonus1?.toAbsolute(BASE_POINTS_1)).toStrictEqual(50);
     // Check rounding (+ pity point) of streak bonus
-    const streakBonus1 = awardedBonuses1.find(bonus => bonus.type == BonusType.STREAK_BONUS);
+    const streakBonus1 = awardedBonuses1.find(bonus => bonus.type === BonusType.STREAK_BONUS);
     expect(streakBonus1).toBeDefined();
     expect(streakBonus1!.multiplier * BASE_POINTS_1).toBeLessThan(0.5);
-    expect(streakBonus1!.toAbsolute(BASE_POINTS_1)).toEqual(1); // pity point even though the fractional result was less than 0.5
+    expect(streakBonus1!.toAbsolute(BASE_POINTS_1)).toStrictEqual(1); // pity point even though the fractional result was less than 0.5
     // Total points math is also correct
-    expect(entry1!.totalScore).toEqual(
+    expect(entry1!.totalScore).toStrictEqual(
       Math.round(BASE_POINTS_1) + EXPECTED_TIME_BONUS_POINTS_1 + EXPECTED_STREAK_BONUS_POINTS_1
     );
 
@@ -568,16 +564,16 @@ describe('GameInstance - submitResults', () => {
 
     // Check rounding of time bonus
     const fractionalTimeMultiplier2 = game.calculateTimeMultiplier(GUESS_TIME_2, FIRST_SUCCESS_TIME);
-    const timeBonus2 = awardedBonuses2.find(bonus => bonus.type == BonusType.TIME_BONUS);
+    const timeBonus2 = awardedBonuses2.find(bonus => bonus.type === BonusType.TIME_BONUS);
     expect(timeBonus2).toBeDefined();
     expect(timeBonus2?.multiplier).toBeCloseTo(fractionalTimeMultiplier2, 3);
-    expect(BASE_POINTS_2 * fractionalTimeMultiplier2).not.toEqual(EXPECTED_TIME_BONUS_POINTS_2); // result would be fractional
-    expect(timeBonus2?.toAbsolute(BASE_POINTS_2)).toEqual(EXPECTED_TIME_BONUS_POINTS_2); // absolute points were rounded correctly
+    expect(BASE_POINTS_2 * fractionalTimeMultiplier2).not.toStrictEqual(EXPECTED_TIME_BONUS_POINTS_2); // result would be fractional
+    expect(timeBonus2?.toAbsolute(BASE_POINTS_2)).toStrictEqual(EXPECTED_TIME_BONUS_POINTS_2); // absolute points were rounded correctly
     // Check rounding of streak bonus
-    const streakBonus2 = awardedBonuses2.find(bonus => bonus.type == BonusType.STREAK_BONUS);
+    const streakBonus2 = awardedBonuses2.find(bonus => bonus.type === BonusType.STREAK_BONUS);
     expect(streakBonus2).toBeUndefined(); // no streak bonus awarded at all, not even a pity point, since the streak was 0
     // Total points math is also correct
-    expect(entry2?.totalScore).toEqual(
+    expect(entry2?.totalScore).toStrictEqual(
       Math.round(BASE_POINTS_2) + EXPECTED_TIME_BONUS_POINTS_2 + EXPECTED_STREAK_BONUS_POINTS_2
     );
 
@@ -593,20 +589,20 @@ describe('GameInstance - submitResults', () => {
 
     // Check rounding of time bonus
     const fractionalTimeMultiplier3 = game.calculateTimeMultiplier(GUESS_TIME_3, FIRST_SUCCESS_TIME);
-    const timeBonus3 = awardedBonuses3.find(bonus => bonus.type == BonusType.TIME_BONUS);
+    const timeBonus3 = awardedBonuses3.find(bonus => bonus.type === BonusType.TIME_BONUS);
     expect(timeBonus3).toBeDefined();
     expect(timeBonus3?.multiplier).toBeCloseTo(fractionalTimeMultiplier3, 3);
-    expect(BASE_POINTS_3 * fractionalTimeMultiplier3).not.toEqual(EXPECTED_TIME_BONUS_POINTS_3); // result would be fractional
-    expect(timeBonus3?.toAbsolute(BASE_POINTS_3)).toEqual(EXPECTED_TIME_BONUS_POINTS_3); // absolute points were rounded correctly
+    expect(BASE_POINTS_3 * fractionalTimeMultiplier3).not.toStrictEqual(EXPECTED_TIME_BONUS_POINTS_3); // result would be fractional
+    expect(timeBonus3?.toAbsolute(BASE_POINTS_3)).toStrictEqual(EXPECTED_TIME_BONUS_POINTS_3); // absolute points were rounded correctly
     // Check rounding (+ pity point) of streak bonus
     const fractionalStreakBonus = 4 * 0.008 * BASE_POINTS_3; // streak of four
-    const streakBonus3 = awardedBonuses3.find(bonus => bonus.type == BonusType.STREAK_BONUS);
+    const streakBonus3 = awardedBonuses3.find(bonus => bonus.type === BonusType.STREAK_BONUS);
     expect(streakBonus3).toBeDefined();
     expect(streakBonus3!.multiplier * BASE_POINTS_3).toBeCloseTo(fractionalStreakBonus, 3);
-    expect(streakBonus3!.multiplier * BASE_POINTS_3).not.toEqual(EXPECTED_STREAK_BONUS_POINTS_3); // result would be fractional
-    expect(streakBonus3?.toAbsolute(BASE_POINTS_3)).toEqual(EXPECTED_STREAK_BONUS_POINTS_3); // was rounded DOWN correctly
+    expect(streakBonus3!.multiplier * BASE_POINTS_3).not.toStrictEqual(EXPECTED_STREAK_BONUS_POINTS_3); // result would be fractional
+    expect(streakBonus3?.toAbsolute(BASE_POINTS_3)).toStrictEqual(EXPECTED_STREAK_BONUS_POINTS_3); // was rounded DOWN correctly
     // Total points math is also correct
-    expect(entry3?.totalScore).toEqual(
+    expect(entry3?.totalScore).toStrictEqual(
       Math.round(BASE_POINTS_3) + EXPECTED_TIME_BONUS_POINTS_3 + EXPECTED_STREAK_BONUS_POINTS_3
     );
   });
@@ -1223,7 +1219,7 @@ describe('GameInstance - getPartialHint', () => {
       cover: '',
       tags: [],
     } satisfies Track;
-    const newGame = new GameInstance('NEW_' + INSTANCE_ID, HOST);
+    const newGame = new GameInstance(`NEW_${INSTANCE_ID}`, HOST);
 
     await game.selectNextTrack(track);
     await newGame.selectNextTrack(track);
@@ -1419,7 +1415,7 @@ describe('GameInstance - getGlimpseHint', () => {
       path.join(serverDir, STATIC_FILES_DIR, SAMPLE_DATA_DIR, GAME_COVERS_DIR, track.cover)
     );
     const modifiedImg = fs.readFileSync(path.join(instanceTempDir, modifiedImgName));
-    expect(originalImg).not.toEqual(modifiedImg);
+    expect(originalImg).not.toStrictEqual(modifiedImg);
   });
 
   it('should clean up its own temp directory when the round timer runs out', async () => {

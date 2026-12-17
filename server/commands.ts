@@ -1,4 +1,3 @@
-import dotenv from 'dotenv';
 import {
   ApplicationCommandOptionType,
   ApplicationCommandType,
@@ -6,6 +5,8 @@ import {
   REST,
   Routes,
 } from 'discord.js';
+import dotenv from 'dotenv';
+
 import { LogCategory, logger } from './src/utils/logger.js';
 
 dotenv.config({ path: '../.env' });
@@ -92,19 +93,18 @@ const rest = new REST({ version: '10' }).setToken(TOKEN);
 
 const shouldDeregister = process.argv.includes('--deregister');
 
-(async () => {
-  try {
-    if (shouldDeregister) {
-      logger.debug('Deregistering chat commands (preserving Primary Entry Point)...', LogCategory.SETUP);
-      await rest.put(Routes.applicationCommands(CLIENT_ID), { body: [primaryEntryPointCommand] });
-      logger.info('Successfully deregistered global YASQ chat commands.', LogCategory.SETUP);
-    } else {
-      logger.debug('Registering global YASQ commands...', LogCategory.SETUP);
-      await rest.put(Routes.applicationCommands(CLIENT_ID), { body: commands });
-      logger.info('Successfully registered global YASQ commands.', LogCategory.SETUP);
-    }
-  } catch (err) {
-    const action = shouldDeregister ? 'deregister' : 'register';
-    logger.error(`Failed to ${action} global YASQ commands.`, LogCategory.SETUP, null, err as Error);
+try {
+  if (shouldDeregister) {
+    logger.debug('Deregistering chat commands (preserving Primary Entry Point)...', LogCategory.SETUP);
+    await rest.put(Routes.applicationCommands(CLIENT_ID), { body: [primaryEntryPointCommand] });
+    logger.info('Successfully deregistered global YASQ chat commands.', LogCategory.SETUP);
+  } else {
+    logger.debug('Registering global YASQ commands...', LogCategory.SETUP);
+    await rest.put(Routes.applicationCommands(CLIENT_ID), { body: commands });
+    logger.info('Successfully registered global YASQ commands.', LogCategory.SETUP);
   }
-})();
+} catch (err) {
+  const action = shouldDeregister ? 'deregister' : 'register';
+  logger.error(`Failed to ${action} global YASQ commands.`, LogCategory.SETUP, null, err as Error);
+  process.exitCode = 1;
+}

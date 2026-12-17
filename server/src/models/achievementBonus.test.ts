@@ -1,14 +1,16 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
+
+import type { TrackInfo } from '@yasq/shared';
+
+import type { AchievementRule } from './achievementBonus.js';
 import {
   AchievementBonusAggregate,
   AchievementBonusFilter,
   AchievementBonusGoal,
   AchievementBonusManager,
   AchievementBonusMetric,
-  type AchievementRule,
-} from './achievement_bonus.js';
+} from './achievementBonus.js';
 import type { UserRoundResult } from './leaderboard.js';
-import type { TrackInfo } from '@yasq/shared';
 
 const SAMPLE_TRACK = {
   url: '',
@@ -73,19 +75,19 @@ describe('AchievementBonusManager', () => {
     achievements.updateMetric('user2', AchievementBonusMetric.STREAK, 5);
 
     let state = achievements.achievements.get('highestStreak');
-    expect(state?.userIds).toEqual(['user2']);
+    expect(state?.userIds).toStrictEqual(['user2']);
     expect(state?.value).toBe(5);
 
     // Test a tie
     achievements.updateMetric('user1', AchievementBonusMetric.STREAK, 5);
     state = achievements.achievements.get('highestStreak');
-    expect(state?.userIds.sort()).toEqual(['user1', 'user2'].sort());
+    expect(state?.userIds.sort()).toStrictEqual(['user1', 'user2'].sort());
     expect(state?.value).toBe(5);
 
     // Test a new high score
     achievements.updateMetric('user2', AchievementBonusMetric.STREAK, 6);
     state = achievements.achievements.get('highestStreak');
-    expect(state?.userIds).toEqual(['user2']);
+    expect(state?.userIds).toStrictEqual(['user2']);
     expect(state?.value).toBe(6);
   });
 
@@ -94,12 +96,12 @@ describe('AchievementBonusManager', () => {
     achievements.updateMetric('user1', AchievementBonusMetric.STREAK, 2, (current, incoming) => incoming > current);
 
     const state = achievements.achievements.get('highestStreak');
-    expect(state?.userIds).toEqual(['user1']);
+    expect(state?.userIds).toStrictEqual(['user1']);
     expect(state?.value).toBe(3);
 
     achievements.updateMetric('user1', AchievementBonusMetric.STREAK, 4, (current, incoming) => incoming > current);
     const updatedState = achievements.achievements.get('highestStreak');
-    expect(updatedState?.userIds).toEqual(['user1']);
+    expect(updatedState?.userIds).toStrictEqual(['user1']);
     expect(updatedState?.value).toBe(4);
   });
 
@@ -121,7 +123,7 @@ describe('AchievementBonusManager', () => {
     // user2 averages: (4000 + 2000) / 2 = 3000
     // Goal is highest average guess time -> user2 wins
     const state = achievements.achievements.get('slowestAverageGuess');
-    expect(state?.userIds).toEqual(['user2']);
+    expect(state?.userIds).toStrictEqual(['user2']);
     expect(state?.value).toBe(3000);
   });
 
@@ -137,7 +139,7 @@ describe('AchievementBonusManager', () => {
     // user1 valid time: 2000 (avg = 2000)
     // user2 valid time: 3000 (avg = 3000)
     const state = achievements.achievements.get('slowestAverageGuess');
-    expect(state?.userIds).toEqual(['user2']);
+    expect(state?.userIds).toStrictEqual(['user2']);
     expect(state?.value).toBe(3000);
   });
 
@@ -152,7 +154,7 @@ describe('AchievementBonusManager', () => {
     achievements.processRound(roundResults, mockTrackInfo);
 
     const state = achievements.achievements.get('mostPartiallyCorrectGuesses');
-    expect(state?.userIds).toEqual(['user1']);
+    expect(state?.userIds).toStrictEqual(['user1']);
     expect(state?.value).toBe(2); // user1 has 2 partially correct guesses
   });
 
@@ -165,10 +167,10 @@ describe('AchievementBonusManager', () => {
     achievements.processRound(roundResults, mockTrackInfo);
 
     let state = achievements.achievements.get('fastestCorrectGuess');
-    expect(state?.userIds).toEqual(['user2']);
+    expect(state?.userIds).toStrictEqual(['user2']);
     expect(state?.value).toBe(2000);
     expect(state?.extraData?.round).toBe(1);
-    expect(state?.extraData?.trackInfo).toEqual(mockTrackInfo);
+    expect(state?.extraData?.trackInfo).toStrictEqual(mockTrackInfo);
 
     // Now process a new round where user1 is faster than user2 in round 1
     const roundResults2: UserRoundResult[] = [
@@ -189,10 +191,10 @@ describe('AchievementBonusManager', () => {
     achievements.processRound(roundResults2, newTrackInfo);
 
     state = achievements.achievements.get('fastestCorrectGuess');
-    expect(state?.userIds).toEqual(['user1']);
+    expect(state?.userIds).toStrictEqual(['user1']);
     expect(state?.value).toBe(1000);
     expect(state?.extraData?.round).toBe(2); // Round number updated to round 2
-    expect(state?.extraData?.trackInfo).toEqual(newTrackInfo); // Track info updated to new track
+    expect(state?.extraData?.trackInfo).toStrictEqual(newTrackInfo); // Track info updated to new track
 
     // Now process a new round where no one beats the current fastest time
     const roundResults3: UserRoundResult[] = [
@@ -213,9 +215,9 @@ describe('AchievementBonusManager', () => {
     achievements.processRound(roundResults3, anotherTrackInfo);
 
     state = achievements.achievements.get('fastestCorrectGuess');
-    expect(state?.userIds).toEqual(['user1']); // User remains the same
+    expect(state?.userIds).toStrictEqual(['user1']); // User remains the same
     expect(state?.value).toBe(1000); // Value remains the same
     expect(state?.extraData?.round).toBe(2); // Round number remains the same
-    expect(state?.extraData?.trackInfo).toEqual(newTrackInfo); // Track info remains the same
+    expect(state?.extraData?.trackInfo).toStrictEqual(newTrackInfo); // Track info remains the same
   });
 });

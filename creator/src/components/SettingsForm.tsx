@@ -1,12 +1,13 @@
+import type { JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 
+import type { AchievementBonusRule } from '@yasq/shared';
 import {
   AchievementBonusAggregate,
   AchievementBonusFilter,
   AchievementBonusGoal,
   AchievementBonusMetric,
   AchievementBonusMode,
-  type AchievementBonusRule,
   capitalize,
   DEFAULT_ACHIEVEMENT_BONUS_RULES,
   FirstBonusMultiplier,
@@ -76,7 +77,7 @@ const TIME_BONUS_OPTIONS = [
   { label: 'Logistic', value: TimeBonus.LOGISTIC },
 ];
 
-export function SettingsForm({ initialSettings }: SettingsFormProps) {
+export function SettingsForm({ initialSettings }: SettingsFormProps): JSX.Element {
   const [activeTab, setActiveTab] = useState<SettingsTab>('game');
   const [settings, setSettings] = useState<Settings>(initialSettings);
   const [finalResultsJingleFile, setFinalResultsJingleFile] = useState<File | null>(null);
@@ -95,14 +96,14 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
   const [achievementRuleError, setAchievementRuleError] = useState('');
   const [isAchievementRuleFormOpen, setIsAchievementRuleFormOpen] = useState(false);
 
-  const handleGameChange = (field: string, value: any) => {
+  const handleGameChange = (field: string, value: any): void => {
     setSettings(prev => ({
       ...prev,
       gameSettings: { ...prev.gameSettings, [field]: value },
     }));
   };
 
-  const handleToggleJoker = (joker: string) => {
+  const handleToggleJoker = (joker: string): void => {
     const current = settings.gameSettings.enabledJokers;
     const updated = current.includes(joker) ? current.filter(j => j !== joker) : [...current, joker];
     handleGameChange('enabledJokers', updated);
@@ -111,7 +112,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
   const achievementBonuses = settings.gameSettings.achievementBonuses;
   const currentMode = !achievementBonuses ? null : achievementBonuses.mode;
 
-  const handleAchievementModeChange = (newMode: string | null) => {
+  const handleAchievementModeChange = (newMode: string | null): void => {
     if (newMode === null) {
       handleGameChange('achievementBonuses', newMode);
     } else if (newMode === AchievementBonusMode.MANUAL) {
@@ -127,7 +128,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
     }
   };
 
-  const handleToggleAchievementType = (type: string) => {
+  const handleToggleAchievementType = (type: string): void => {
     if (!achievementBonuses || achievementBonuses.mode !== AchievementBonusMode.MANUAL) return;
 
     const currentTypes = achievementBonuses.enabledTypes || [];
@@ -140,7 +141,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
     });
   };
 
-  const handleSoundChange = (field: string, value: string | null | undefined) => {
+  const handleSoundChange = (field: string, value: string | null | undefined): void => {
     setSettings(prev => ({
       ...prev,
       appSettings: {
@@ -156,7 +157,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
     ? ACHIEVEMENT_MODE_OPTIONS
     : ACHIEVEMENT_MODE_OPTIONS.slice(0, 1);
 
-  const updateAchievementRules = (rules: AchievementBonusRule[]) => {
+  const updateAchievementRules = (rules: AchievementBonusRule[]): void => {
     setSettings(prev => {
       const previousTypes =
         prev.appSettings.achievementBonuses !== undefined
@@ -193,7 +194,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
     });
   };
 
-  const restoreDefaultAchievementRules = () => {
+  const restoreDefaultAchievementRules = (): void => {
     const defaultNames = new Set(DEFAULT_ACHIEVEMENT_BONUS_RULES.map(rule => rule.name.toLowerCase()));
     const currentRulesByName = new Map(configuredRules.map(rule => [rule.name.toLowerCase(), rule]));
     const restoredDefaults = DEFAULT_ACHIEVEMENT_BONUS_RULES.map(
@@ -208,7 +209,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
     rule => !configuredRules.some(existing => existing.name.toLowerCase() === rule.name.toLowerCase())
   );
 
-  const addAchievementRule = () => {
+  const addAchievementRule = (): void => {
     const name = achievementRuleDraft.name.trim();
 
     if (!name) {
@@ -252,7 +253,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
     setIsAchievementRuleFormOpen(false);
   };
 
-  const handleSubmit = async (e: Event) => {
+  const handleSubmit = async (e: Event): Promise<void> => {
     e.preventDefault();
 
     if (finalResultsJingleFile) {
@@ -290,7 +291,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
     }
   };
 
-  const handleReset = async () => {
+  const handleReset = async (): Promise<void> => {
     if (!confirm('Are you sure you want to delete the settings file and reset to defaults?')) return;
 
     try {
@@ -362,29 +363,29 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
               />
             </div>
 
-            <div className="field">
-              <label>Enabled Jokers</label>
+            <fieldset className="field">
+              <legend>Enabled Jokers</legend>
               <div className="tag-checkboxes-list">
                 {Object.values(Joker).map(joker => (
                   <label
                     key={joker}
                     className="tag-checkbox-label"
                   >
-                    <div className="tag-checkbox-content">
+                    <span className="tag-checkbox-content">
                       <input
                         type="checkbox"
                         checked={settings.gameSettings.enabledJokers.includes(joker)}
                         onChange={() => handleToggleJoker(joker)}
                       />
                       <span>{joker}</span>
-                    </div>
+                    </span>
                   </label>
                 ))}
               </div>
-            </div>
+            </fieldset>
 
-            <div className="field">
-              <label>First Bonus Multiplier</label>
+            <fieldset className="field">
+              <legend>First Bonus Multiplier</legend>
               <div className="radio-group-pills">
                 {FIRST_BONUS_OPTIONS.map(opt => (
                   <label
@@ -397,16 +398,16 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
                       value={opt.value}
                       checked={settings.gameSettings.firstBonusMultiplier === opt.value}
                       onChange={() => handleGameChange('firstBonusMultiplier', opt.value)}
-                      style={{ display: 'none' }}
+                      className="visually-hidden"
                     />
                     <span>{opt.label}</span>
                   </label>
                 ))}
               </div>
-            </div>
+            </fieldset>
 
-            <div className="field">
-              <label htmlFor="streakBonusMultiplier">Streak Bonus Multiplier</label>
+            <fieldset className="field">
+              <legend>Streak Bonus Multiplier</legend>
               <div className="radio-group-pills">
                 {STREAK_BONUS_OPTIONS.map(opt => (
                   <label
@@ -419,20 +420,20 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
                       value={opt.value}
                       checked={settings.gameSettings.streakBonusMultiplier === opt.value}
                       onChange={() => handleGameChange('streakBonusMultiplier', opt.value)}
-                      style={{ display: 'none' }}
+                      className="visually-hidden"
                     />
                     <span>{opt.label}</span>
                   </label>
                 ))}
               </div>
-            </div>
+            </fieldset>
 
-            <div className="field">
-              <label htmlFor="timeBonus">Time Bonus</label>
+            <fieldset className="field">
+              <legend>Time Bonus</legend>
               <div className="radio-group-pills">
                 {TIME_BONUS_OPTIONS.map(opt => (
                   <label
-                    key={opt.value}
+                    key={opt.label}
                     className={`radio-pill ${settings.gameSettings.timeBonus === opt.value ? 'active' : ''}`}
                   >
                     <input
@@ -440,24 +441,24 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
                       name="timeBonus"
                       checked={settings.gameSettings.timeBonus === opt.value}
                       onChange={() => handleGameChange('timeBonus', opt.value)}
-                      style={{ display: 'none' }}
+                      className="visually-hidden"
                     />
                     <span>{opt.label}</span>
                   </label>
                 ))}
               </div>
-            </div>
+            </fieldset>
 
             <h3>Achievement Bonuses</h3>
-            <div className="field">
-              <label>Mode</label>
+            <fieldset className="field">
+              <legend>Mode</legend>
               <div
                 className="radio-group-pills"
                 style={{ gridTemplateColumns: `repeat(${achievementModeOptions.length}, 1fr)` }}
               >
                 {achievementModeOptions.map(opt => (
                   <label
-                    key={opt.value}
+                    key={opt.label}
                     className={`radio-pill ${currentMode === opt.value ? 'active' : ''}`}
                   >
                     <input
@@ -465,35 +466,35 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
                       name="achievementMode"
                       checked={currentMode === opt.value}
                       onChange={() => handleAchievementModeChange(opt.value)}
-                      style={{ display: 'none' }}
+                      className="visually-hidden"
                     />
                     <span>{opt.label}</span>
                   </label>
                 ))}
               </div>
-            </div>
+            </fieldset>
 
             {achievementBonuses?.mode === AchievementBonusMode.MANUAL && (
-              <div className="field">
-                <label>Enabled Achievement Types</label>
+              <fieldset className="field">
+                <legend>Enabled Achievement Types</legend>
                 <div className="tag-checkboxes-list">
                   {availableRules.map(rule => (
                     <label
                       key={rule.name}
                       className="tag-checkbox-label"
                     >
-                      <div className="tag-checkbox-content">
+                      <span className="tag-checkbox-content">
                         <input
                           type="checkbox"
                           checked={achievementBonuses.enabledTypes?.includes(rule.name)}
                           onChange={() => handleToggleAchievementType(rule.name)}
                         />
                         <span>{rule.name === rule.name.toUpperCase() ? capitalize(rule.name) : rule.name}</span>
-                      </div>
+                      </span>
                     </label>
                   ))}
                 </div>
-              </div>
+              </fieldset>
             )}
 
             {achievementBonuses?.mode === AchievementBonusMode.RANDOM && (
@@ -526,7 +527,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
             className="settings-section"
           >
             <div className="field">
-              <label>Achievement Bonuses</label>
+              <h4 id="achievement-bonuses-heading">Achievement Bonuses</h4>
               {hasMissingDefaultRules && (
                 <button
                   type="button"
@@ -539,7 +540,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
             </div>
             <ul
               className="achievement-bonus-list"
-              aria-label="Achievement bonuses"
+              aria-labelledby="achievement-bonuses-heading"
             >
               {configuredRules.map(rule => (
                 <li key={rule.name}>
@@ -719,7 +720,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
                   accept="audio/*"
                   onChange={e => {
                     const files = (e.target as HTMLInputElement).files;
-                    if (files && files[0]) {
+                    if (files?.[0]) {
                       setFinalResultsJingleFile(files[0]);
                       handleSoundChange('finalResultsJingle', files[0].name);
                     }
@@ -776,7 +777,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
                   accept="audio/*"
                   onChange={e => {
                     const files = (e.target as HTMLInputElement).files;
-                    if (files && files[0]) {
+                    if (files?.[0]) {
                       setFinalResultsLoopFile(files[0]);
                       handleSoundChange('finalResultsLoop', files[0].name);
                     }

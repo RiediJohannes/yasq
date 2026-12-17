@@ -1,13 +1,13 @@
-import { Connect } from 'vite';
-import { randomUUID } from 'crypto';
-import fs from 'fs';
-import http from 'http';
-import path from 'path';
-import { pipeline } from 'stream/promises';
+import { randomUUID } from 'node:crypto';
+import fs from 'node:fs';
+import type http from 'node:http';
+import path from 'node:path';
+import { pipeline } from 'node:stream/promises';
+import type { Connect } from 'vite';
 
 import { paths } from './paths.js';
 
-export function registerUploadMiddleware(server: { middlewares: Connect.Server }) {
+export function registerUploadMiddleware(server: { middlewares: Connect.Server }): void {
   server.middlewares.use('/api/upload', async (req: http.IncomingMessage, res: http.ServerResponse) => {
     if (req.method !== 'POST') return;
 

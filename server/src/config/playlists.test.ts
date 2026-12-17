@@ -1,10 +1,10 @@
+import fs from 'node:fs';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import fs from 'fs';
 
-import { LogCategory, logger } from '../utils/logger.js';
 import { setServerRootDir } from '../utils/helper.js';
+import { LogCategory, logger } from '../utils/logger.js';
 import { loadPlaylists } from './playlists.js';
-import { ValidationError } from './validate_config.js';
+import { ValidationError } from './validateConfig.js';
 
 vi.mock('fs');
 
@@ -43,7 +43,7 @@ describe('loadPlaylists', () => {
 
     const result = loadPlaylists('playlists.json');
 
-    expect(result).toEqual(customPlaylists);
+    expect(result).toStrictEqual(customPlaylists);
     expect(debugSpy).toHaveBeenCalledWith("Loading playlists from 'playlists.json'.", LogCategory.SETUP);
   });
 
@@ -59,9 +59,7 @@ describe('loadPlaylists', () => {
       },
     ];
 
-    vi.mocked(fs.existsSync).mockImplementation(filePath => {
-      return !String(filePath).endsWith('track003.mp3');
-    });
+    vi.mocked(fs.existsSync).mockImplementation(filePath => !String(filePath).endsWith('track003.mp3'));
     vi.mocked(fs.readFileSync).mockReturnValue(JSON.stringify(invalidPlaylists));
 
     let error: unknown;

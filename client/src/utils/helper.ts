@@ -1,5 +1,6 @@
-import { Participant } from '@yasq/shared';
-import { Signal } from '@preact/signals';
+import type { Signal } from '@preact/signals';
+
+import type { Participant } from '@yasq/shared';
 
 const userCache = new Map<string, Participant>();
 
@@ -33,13 +34,9 @@ export function formatBonusMultiplier(rate: number, nullValue = 'Off'): string {
   return `+${percent}%`;
 }
 
-export const getActionKeyLabel = (isMac: boolean) => {
-  return isMac ? '⌘' : 'Alt';
-};
+export const getActionKeyLabel = (isMac: boolean) => (isMac ? '⌘' : 'Alt');
 
-export const getStreakTier = (streak: number): number => {
-  return Math.min(Math.ceil(streak / 2), 4);
-};
+export const getStreakTier = (streak: number): number => Math.min(Math.ceil(streak / 2), 4);
 
 export const getGameDuration = (startTime: number | null, endTime: number | null): string => {
   if (startTime === null || endTime === null) {
@@ -84,9 +81,7 @@ export const isTouchDevice = (): boolean => {
 
 const MOBILE_BREAKPOINT_PX = 768;
 
-export const isMobileSize = (): boolean => {
-  return window.innerWidth <= MOBILE_BREAKPOINT_PX;
-};
+export const isMobileSize = (): boolean => window.innerWidth <= MOBILE_BREAKPOINT_PX;
 
 /** Extracts the x-coordinate in client viewport pixels from a mouse or touch event. */
 export const getPointerX = (e: MouseEvent | TouchEvent): number | null => {

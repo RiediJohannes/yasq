@@ -1,4 +1,4 @@
-const normalizeSearchText = (value: string) =>
+const normalizeSearchText = (value: string): string =>
   value
     .normalize('NFKD')
     .replace(/\p{Diacritic}/gu, '')
@@ -6,7 +6,7 @@ const normalizeSearchText = (value: string) =>
     .replace(/[^\p{Letter}\p{Number}]+/gu, ' ')
     .trim();
 
-export function matchesSearch(query: string, ...searchableValues: string[]) {
+export function matchesSearch(query: string, ...searchableValues: string[]): boolean {
   const searchTerms = normalizeSearchText(query).split(/\s+/).filter(Boolean);
   if (searchTerms.length === 0) return true;
 

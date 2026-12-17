@@ -1,3 +1,4 @@
+import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 
 import type { Track } from '@yasq/shared';
@@ -27,7 +28,13 @@ async function fetchJson<T>(url: string): Promise<T> {
   return result as T;
 }
 
-export function PermissionsForm({ isEditing, indexedRule, tracks, onSuccess, onCancel }: PermissionsFormProps) {
+export function PermissionsForm({
+  isEditing,
+  indexedRule,
+  tracks,
+  onSuccess,
+  onCancel,
+}: PermissionsFormProps): JSX.Element {
   const [guilds, setGuilds] = useState<DiscordGuild[]>([]);
   const [guildId, setGuildId] = useState('');
   const [users, setUsers] = useState<DiscordUser[]>([]);
@@ -43,7 +50,7 @@ export function PermissionsForm({ isEditing, indexedRule, tracks, onSuccess, onC
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
-    const loadGuilds = async () => {
+    const loadGuilds = async (): Promise<void> => {
       try {
         setGuilds(await fetchJson<DiscordGuild[]>('/api/discord-guilds'));
       } catch (loadError) {
@@ -62,7 +69,7 @@ export function PermissionsForm({ isEditing, indexedRule, tracks, onSuccess, onC
     setSelectedFiles(indexedRule?.rule.files ?? []);
   }, [isEditing, indexedRule?.originalIndex, indexedRule?.rule]);
 
-  const selectGuild = async (id: string) => {
+  const selectGuild = async (id: string): Promise<void> => {
     setGuildId(id);
     setUsers([]);
     setError('');
@@ -79,7 +86,7 @@ export function PermissionsForm({ isEditing, indexedRule, tracks, onSuccess, onC
     }
   };
 
-  const submitRule = async (event: Event) => {
+  const submitRule = async (event: Event): Promise<void> => {
     event.preventDefault();
     if (selectedUserIds.length === 0 || selectedFiles.length === 0) {
       setError('Select at least one user and one track file for the rule.');
@@ -122,13 +129,13 @@ export function PermissionsForm({ isEditing, indexedRule, tracks, onSuccess, onC
   const manualUserIds = selectedUserIds.filter(userId => !users.some(user => user.id === userId));
   const showManualUserIdInput = !guildId || guilds.length === 0 || (!isLoadingMembers && users.length === 0);
 
-  const toggleUser = (userId: string) => {
+  const toggleUser = (userId: string): void => {
     setSelectedUserIds(current =>
       current.includes(userId) ? current.filter(id => id !== userId) : [...current, userId]
     );
   };
 
-  const addManualUserId = () => {
+  const addManualUserId = (): void => {
     const userId = manualUserId.trim();
     if (!userId) return;
 
@@ -136,7 +143,7 @@ export function PermissionsForm({ isEditing, indexedRule, tracks, onSuccess, onC
     setManualUserId('');
   };
 
-  const toggleTrack = (audio: string) => {
+  const toggleTrack = (audio: string): void => {
     setSelectedFiles(current =>
       current.includes(audio) ? current.filter(file => file !== audio) : [...current, audio]
     );

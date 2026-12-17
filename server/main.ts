@@ -12,7 +12,7 @@ httpServer.listen(port, () => {
   logger.info(`Server listening at http://localhost:${port}`, LogCategory.SETUP);
 });
 
-const shutdown = () => {
+const shutdown = (): void => {
   logger.info('Shutting down server...', LogCategory.GENERAL);
   closeDatabase();
   httpServer.close(() => process.exit(0));

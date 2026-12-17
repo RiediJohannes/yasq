@@ -1,4 +1,4 @@
-import { signal, effect } from '@preact/signals';
+import { effect, signal } from '@preact/signals';
 
 export type ThemePreference = 'auto' | 'dark' | 'light';
 
@@ -8,7 +8,7 @@ export const themePreference = signal<ThemePreference>(
 
 const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
-function syncTheme() {
+function syncTheme(): void {
   const pref = themePreference.value;
   let resolved: 'dark' | 'light';
 

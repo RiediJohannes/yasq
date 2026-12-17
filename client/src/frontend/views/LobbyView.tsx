@@ -1,21 +1,24 @@
+import type { JSX } from 'preact';
+
 import { gameStatus, participants, useBackend } from '@globals';
 
-import { ReadyButton } from '@components/controls/ReadyButton';
-import { InviteButton } from '@components/controls/InviteButton';
 import { GameSettings } from '@views/nested/GameSettings';
 
-export const LobbyView = ({ isHost }: { isHost: boolean }) => {
+import { InviteButton } from '@components/controls/InviteButton';
+import { ReadyButton } from '@components/controls/ReadyButton';
+
+export const LobbyView = ({ isHost }: { isHost: boolean }): JSX.Element => {
   const backend = useBackend();
 
   const playersExcludingHost = participants.value.filter(p => p.id !== gameStatus.value.hostId);
   const readyPlayers = playersExcludingHost.filter(p => gameStatus.value.readyPlayers.includes(p.id)).length;
   const allPlayersAreReady = playersExcludingHost.length > 0 && readyPlayers === playersExcludingHost.length;
 
-  const handleStart = async () => {
+  const handleStart = async (): Promise<void> => {
     await backend.startGame();
   };
 
-  const handleEditSettings = async () => {
+  const handleEditSettings = async (): Promise<void> => {
     await backend.restartGame();
   };
 
@@ -38,6 +41,7 @@ export const LobbyView = ({ isHost }: { isHost: boolean }) => {
         {isHost ? (
           <>
             <button
+              type="button"
               id="btn-start"
               disabled={!allPlayersAreReady}
               onClick={handleStart}

@@ -1,6 +1,6 @@
-import { Connect } from 'vite';
-import fs from 'fs';
-import http from 'http';
+import fs from 'node:fs';
+import type http from 'node:http';
+import type { Connect } from 'vite';
 
 import { paths } from './paths.js';
 
@@ -41,7 +41,7 @@ function writePermissions(permissions: PermissionRule[]): void {
   fs.writeFileSync(paths.permissionsFile, JSON.stringify(permissions, null, 2));
 }
 
-export function registerPermissionsMiddleware(server: { middlewares: Connect.Server }) {
+export function registerPermissionsMiddleware(server: { middlewares: Connect.Server }): void {
   server.middlewares.use('/api/permissions', (req: http.IncomingMessage, res: http.ServerResponse) => {
     const url = new URL(req.url || '', `http://${req.headers.host}`);
     const pathSegments = url.pathname.split('/').filter(Boolean);

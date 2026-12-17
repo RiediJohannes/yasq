@@ -1,4 +1,6 @@
-export const LoadingSpinner = () => {
+import type { JSX } from 'preact';
+
+export const LoadingSpinner = (): JSX.Element => {
   return (
     <div className="centered">
       <Spinner />
@@ -6,7 +8,7 @@ export const LoadingSpinner = () => {
   );
 };
 
-export const LoadingState = ({ label }: { label: string }) => (
+export const LoadingState = ({ label }: { label: string }): JSX.Element => (
   <div className="centered">
     <div className="loading-container">
       <Spinner />
@@ -15,7 +17,7 @@ export const LoadingState = ({ label }: { label: string }) => (
   </div>
 );
 
-const Spinner = () => (
+const Spinner = (): JSX.Element => (
   <div
     className="loading-spinner"
     role="progressbar"

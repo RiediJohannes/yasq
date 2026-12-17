@@ -36,7 +36,7 @@ export class ApiError extends Error {
   }
 }
 
-export const handleNotFound = (req: Request, res: Response, _next: NextFunction) => {
+export const handleNotFound = (req: Request, res: Response, _next: NextFunction): void => {
   res.status(404).send(`<p>The requested endpoint <code>'${req.path}'</code> does not exist.</p>`);
 };
 

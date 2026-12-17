@@ -1,6 +1,8 @@
-import { CDPSession, expect, Locator, Page } from '@playwright/test';
+import type { CDPSession, Locator, Page } from '@playwright/test';
+import { expect } from '@playwright/test';
 
-import { getDisplayName, PlayerTimeBonusPoint, TimeBonusSummary } from '@yasq/shared';
+import type { PlayerTimeBonusPoint, TimeBonusSummary } from '@yasq/shared';
+import { getDisplayName } from '@yasq/shared';
 
 import type { TimeBonusPlotPayload } from '../../client/src/backend/apiFacade';
 
@@ -206,7 +208,7 @@ export class TimeBonusPlotComponent {
 
   private cdpSession?: CDPSession;
 
-  public static async create(mount: Mount, story = 'TimeBonusPlot/Linear') {
+  static async create(mount: Mount, story = 'TimeBonusPlot/Linear') {
     const component = await mount(story);
     const plot = new TimeBonusPlotComponent(component);
     const peripherals = new TimeBonusPlotPeripherals(component);

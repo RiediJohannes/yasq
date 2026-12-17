@@ -1,20 +1,22 @@
 import { useSignal } from '@preact/signals';
+import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 
-import { AchievementStateDto, FinalResultsResponse, GameStatsDto, LeaderboardEntryDto } from '@yasq/shared';
 import { audioPlayer, discordSdk, gameStatus, participants, useBackend } from '@globals';
+import type { AchievementStateDto, FinalResultsResponse, GameStatsDto, LeaderboardEntryDto } from '@yasq/shared';
 
-import { Leaderboard } from '@views/nested/Leaderboard';
-import { LoadingSpinner } from '@components/data/LoadingSpinner';
 import { GameStatsSummary } from '@views/nested/GameStatsSummary';
+import { Leaderboard } from '@views/nested/Leaderboard';
+
 import { ReadyButton } from '@components/controls/ReadyButton';
+import { LoadingSpinner } from '@components/data/LoadingSpinner';
 
 import { UrlToAudioSource } from '../../utils/helper';
 
 const DEFAULT_RESULTS_JINGLE = '/final_results_default_jingle.mp3';
 const DEFAULT_RESULTS_LOOP = '/final_results_default_loop.mp3';
 
-export const FinalResultsView = ({ isHost }: { isHost: boolean }) => {
+export const FinalResultsView = ({ isHost }: { isHost: boolean }): JSX.Element => {
   const backend = useBackend();
   const leaderboard = useSignal<LeaderboardEntryDto[]>([]);
   const gameStats = useSignal<GameStatsDto | null>(null);
@@ -34,38 +36,41 @@ export const FinalResultsView = ({ isHost }: { isHost: boolean }) => {
     audioPlayer.currentTime = 0;
     audioPlayer.src = '';
 
-    backend.getFinalResults().then((data: FinalResultsResponse) => {
-      if (!viewIsActive) return;
-
-      leaderboard.value = data.leaderboard.map((player: any) => ({
-        ...player,
-        achievementBonuses: new Map(player.achievementBonuses || []),
-      }));
-      gameStats.value = data.gameStats;
-      achievements.value = data.achievementBonuses;
-      setCanExport(data.canExport);
-
-      // Preserve explicit 'null' values but replace missing properties (undefined) with the default tracks
-      const { jingleUrl = DEFAULT_RESULTS_JINGLE, loopUrl = DEFAULT_RESULTS_LOOP } = data.music ?? {};
-
-      playResultsLoopTrack = () => {
+    backend
+      .getFinalResults()
+      .then((data: FinalResultsResponse) => {
         if (!viewIsActive) return;
-        audioPlayer.currentTime = 0;
-        audioPlayer.src = UrlToAudioSource(loopUrl);
-        audioPlayer.loop = true;
-        void audioPlayer.play();
-      };
 
-      if (jingleUrl) {
-        audioPlayer.src = UrlToAudioSource(jingleUrl);
-        audioPlayer.loop = false;
-        void audioPlayer.play();
+        leaderboard.value = data.leaderboard.map((player: any) => ({
+          ...player,
+          achievementBonuses: new Map(player.achievementBonuses || []),
+        }));
+        gameStats.value = data.gameStats;
+        achievements.value = data.achievementBonuses;
+        setCanExport(data.canExport);
 
-        audioPlayer.addEventListener('ended', playResultsLoopTrack);
-      } else {
-        playResultsLoopTrack();
-      }
-    });
+        // Preserve explicit 'null' values but replace missing properties (undefined) with the default tracks
+        const { jingleUrl = DEFAULT_RESULTS_JINGLE, loopUrl = DEFAULT_RESULTS_LOOP } = data.music ?? {};
+
+        playResultsLoopTrack = () => {
+          if (!viewIsActive) return;
+          audioPlayer.currentTime = 0;
+          audioPlayer.src = UrlToAudioSource(loopUrl);
+          audioPlayer.loop = true;
+          void audioPlayer.play();
+        };
+
+        if (jingleUrl) {
+          audioPlayer.src = UrlToAudioSource(jingleUrl);
+          audioPlayer.loop = false;
+          void audioPlayer.play();
+
+          audioPlayer.addEventListener('ended', playResultsLoopTrack);
+        } else {
+          playResultsLoopTrack();
+        }
+      })
+      .catch(() => {});
 
     // Clean-up on component unmount
     return () => {
@@ -80,13 +85,13 @@ export const FinalResultsView = ({ isHost }: { isHost: boolean }) => {
     };
   }, []);
 
-  const handleDownload = async () => {
+  const handleDownload = async (): Promise<void> => {
     setIsDownloading(true);
     await backend.downloadResultsImage(discordSdk);
     setIsDownloading(false);
   };
 
-  const handlePostToChannel = async () => {
+  const handlePostToChannel = async (): Promise<void> => {
     setIsPosting(true);
     try {
       const response = await backend.postResultsToDiscordChannel(selectedChannel);
@@ -104,9 +109,12 @@ export const FinalResultsView = ({ isHost }: { isHost: boolean }) => {
   };
 
   useEffect(() => {
-    if (!isHost) return;
+    if (!isHost || !discordSdk.guildId) return;
 
-    backend.getDiscordChannels(discordSdk.guildId!).then((data: any) => setChannels(data));
+    backend
+      .getDiscordChannels(discordSdk.guildId)
+      .then((data: any) => setChannels(data))
+      .catch(() => setChannels([]));
   }, [isHost]);
 
   const playersExcludingHost = participants.value.filter(p => p.id !== gameStatus.value.hostId);
@@ -114,7 +122,7 @@ export const FinalResultsView = ({ isHost }: { isHost: boolean }) => {
   const allPlayersReady =
     playersExcludingHost.length > 0 && playersExcludingHost.every(p => gameStatus.value.readyPlayers.includes(p.id));
 
-  const handleRestart = async (e: MouseEvent) => {
+  const handleRestart = async (e: MouseEvent): Promise<void> => {
     const btn = e.currentTarget as HTMLButtonElement;
     btn.disabled = true;
     await backend.restartGame();
@@ -156,6 +164,7 @@ export const FinalResultsView = ({ isHost }: { isHost: boolean }) => {
             {canExport && (
               <div className="export-section">
                 <button
+                  type="button"
                   id="btn-download-image"
                   onClick={handleDownload}
                   disabled={isDownloading}
@@ -189,6 +198,7 @@ export const FinalResultsView = ({ isHost }: { isHost: boolean }) => {
                 </select>
 
                 <button
+                  type="button"
                   onClick={handlePostToChannel}
                   disabled={isPosting || hasPosted || !selectedChannel}
                 >
@@ -202,6 +212,7 @@ export const FinalResultsView = ({ isHost }: { isHost: boolean }) => {
             )}
 
             <button
+              type="button"
               id="btn-restart"
               disabled={!allPlayersReady}
               onClick={handleRestart}

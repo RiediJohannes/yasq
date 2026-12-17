@@ -1,10 +1,10 @@
+import fs from 'node:fs';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import fs from 'fs';
 
-import { LogCategory, logger } from '../utils/logger.js';
 import { setServerRootDir } from '../utils/helper.js';
+import { LogCategory, logger } from '../utils/logger.js';
 import { loadTracks } from './tracks.js';
-import { ValidationError } from './validate_config.js';
+import { ValidationError } from './validateConfig.js';
 
 vi.mock('fs');
 
@@ -50,7 +50,7 @@ describe('loadTrackas', () => {
 
     const result = loadTracks('custom.json');
 
-    expect(result).toEqual([
+    expect(result).toStrictEqual([
       {
         game: 'Game A',
         title: 'Track A',
@@ -84,9 +84,7 @@ describe('loadTrackas', () => {
       },
     ];
 
-    vi.mocked(fs.existsSync).mockImplementation(filePath => {
-      return !String(filePath).endsWith('track002.mp3');
-    });
+    vi.mocked(fs.existsSync).mockImplementation(filePath => !String(filePath).endsWith('track002.mp3'));
     vi.mocked(fs.readFileSync).mockReturnValue(JSON.stringify(invalidConfig));
 
     let error: unknown;

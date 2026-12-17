@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 
 import { BackendContext, gameStatus } from '@globals';
+
 import { ReadyButton } from '@components/controls/ReadyButton';
 
 import { defaultReadyState } from '../../src/utils/preferences';
@@ -60,6 +61,7 @@ const ReadyButtonStory = ({
         <ReadyButton promptText={promptText} />
 
         <button
+          type="button"
           id="toggle-settings-btn"
           onClick={() => {
             defaultReadyState.value = !defaultReadyState.value;
