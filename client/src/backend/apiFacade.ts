@@ -1,5 +1,6 @@
 import type { AbstractDiscordSdk } from '@globals';
 import type {
+  AvailableJokersDto,
   BonusType,
   Fallible,
   FinalResultsResponse,
@@ -173,7 +174,7 @@ export class BackendApiFacade {
     return response.json();
   }
 
-  public async getAvailableJokers() {
+  public async getAvailableJokers(): Promise<AvailableJokersDto> {
     const response = await BackendApiFacade.apiFetch(`/instance/${this.instanceId}/available-jokers`, {
       token: this.auth.access_token,
     });

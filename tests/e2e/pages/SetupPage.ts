@@ -1,6 +1,14 @@
 import type { Locator, Page } from '@playwright/test';
 
-import type { AchievementBonusMode, FirstBonusMultiplier, Joker, StreakBonusMultiplier, TimeBonus } from '@yasq/shared';
+import type {
+  AchievementBonusMode,
+  FirstBonusMultiplier,
+  Joker,
+  JokerUsageLimitation,
+  JokerUsageScheme,
+  StreakBonusMultiplier,
+  TimeBonus,
+} from '@yasq/shared';
 
 import { BasePage } from './BasePage';
 
@@ -13,6 +21,9 @@ export class SetupPage extends BasePage {
   readonly firstJoker: Locator;
 
   readonly advancedSettingsToggle: Locator;
+  readonly jokerUsageSchemeSelect: Locator;
+  readonly jokerBudgetInput: Locator;
+  readonly jokerUsesPerRoundSelect: Locator;
   readonly timeBonusSelect: Locator;
   readonly timeBonusPlot: Locator;
   readonly firstBonusGroup: Locator;
@@ -39,6 +50,9 @@ export class SetupPage extends BasePage {
     this.firstJoker = this.content.locator('.joker-config-btn').first();
 
     this.advancedSettingsToggle = this.content.locator('#advanced-settings-btn');
+    this.jokerUsageSchemeSelect = this.content.locator('#joker-usage-game-select');
+    this.jokerBudgetInput = this.content.locator('#joker-budget-input');
+    this.jokerUsesPerRoundSelect = this.content.locator('#joker-usage-round-select');
     this.timeBonusSelect = this.content.locator('#time-bonus-select');
     this.timeBonusPlot = this.content.locator('.time-bonus-plot');
     this.firstBonusGroup = this.content.locator('#first-bonus-group');
@@ -71,6 +85,16 @@ export class SetupPage extends BasePage {
 
   async setTimeBonus(bonus: TimeBonus | '❌ No time bonus') {
     await this.timeBonusSelect.selectOption(bonus.toString());
+  }
+
+  async setJokerUsageScheme(scheme: JokerUsageScheme): Promise<void> {
+    await this.jokerUsageSchemeSelect.selectOption(scheme);
+    await this.jokerUsageSchemeSelect.focus();
+  }
+
+  async setJokerUsesPerRound(limitation: JokerUsageLimitation): Promise<void> {
+    await this.jokerUsesPerRoundSelect.selectOption(limitation);
+    await this.jokerUsesPerRoundSelect.focus();
   }
 
   getActiveFirstBonus(): Promise<string> {

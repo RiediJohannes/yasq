@@ -1,7 +1,7 @@
 import type { JSX } from 'preact';
 
 import type { AchievementStateDto, LeaderboardEntryDto, Participant } from '@yasq/shared';
-import { getAvatarUrl, getDisplayName } from '@yasq/shared';
+import { AchievementBonusMetric, getAvatarUrl, getDisplayName } from '@yasq/shared';
 
 import { DiscordAvatar } from '@components/data/DiscordAvatar';
 import { RoundBubblesGroup } from '@components/data/RoundBubble';
@@ -64,7 +64,13 @@ export const Leaderboard = ({ leaderboard, achievements, participants }: Leaderb
                     {playerAchievements.map(([ruleId, state]: [string, AchievementStateDto], aIndex: number) => {
                       const points = state.rule.reward || 0;
                       const icon =
-                        state.rule.metric === 'streak' ? '🔥' : state.rule.metric === 'guessTime' ? '⌚' : '🏆';
+                        state.rule.metric === AchievementBonusMetric.STREAK
+                          ? '🔥'
+                          : state.rule.metric === AchievementBonusMetric.GUESS_TIME
+                            ? '⌚'
+                            : state.rule.metric === AchievementBonusMetric.JOKER_BUDGET
+                              ? '🎭'
+                              : '🏆';
 
                       const tooltipId = `${player.userId}-${aIndex}`;
 

@@ -29,7 +29,10 @@ export interface TrackViewModel {
 export interface ReviewDataViewModel {
   round: number;
   answer: string;
-  guesses: Record<string, { text: string; joker: Joker }>;
+  trackTitle: string | undefined;
+  tags: Tag[];
+  gameCover: string | undefined;
+  guesses: Record<string, { text: string; jokers: Joker[] }>;
   timedOut: string[];
 }
 

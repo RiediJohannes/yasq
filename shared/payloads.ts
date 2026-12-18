@@ -102,3 +102,14 @@ export type JokerHintDto =
   | { type: Joker.SPY; data: SpyHint }
   | { type: Joker.GLIMPSE; data: GlimpseHint }
   | { type: Joker.SHIELD; data: boolean };
+
+export interface JokerBudgetStatusDto {
+  remaining: number;
+  costs: Partial<Record<Joker, number>>;
+}
+
+export interface AvailableJokersDto {
+  available: Joker[];
+  used: Joker[];
+  budget: JokerBudgetStatusDto | null;
+}

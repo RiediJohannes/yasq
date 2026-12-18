@@ -247,6 +247,11 @@ values initially prefilled on this setup screen.
       "mode": <mode of how to select achievement bonuses (manual/random)> (default: "manual"),
       "enabledTypes": <list of achievement bonuses enabled for the quiz (only if mode = manual)> (default: all),
       "randomCount": <number of unique achievement bonuses to select at random (only if mode = random)> (default: 1)
+    },
+    "jokerRule": {
+      "scheme": <usage scheme (classic: each joker can be used once per game, budget: repeated uses with increasing costs)> (default: "classic"),
+      "usesPerRound": <per-round limit (single: one joker, multiple: multiple different jokers)> (default: "single"),
+      "budget": <total joker budget points available to each player (only if scheme = budget)> (default: 5)
     }
   }
 }
@@ -271,7 +276,7 @@ This section supports customizing a few sound effects and defining achievement b
     "achievementBonuses": [
       {
         "name": <display name>,
-        "metric": < (guessTime/score/timeBonus/streak)>,
+        "metric": < (guessTime/score/timeBonus/streak/jokerBudget)>,
         "filter": < (correct/partiallyCorrect/incorrect/any)>,
         "aggregate": < (average/sum/min/max/count)>,
         "goal": < (highest/lowest)>,

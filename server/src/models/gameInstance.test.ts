@@ -4,15 +4,20 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 
 import type { Playback, StreakBonusMultiplier, Tag, Track, TrackInfo } from '@yasq/shared';
 import {
+  AchievementBonusGoal,
+  AchievementBonusMetric,
   BASE_POINTS,
   BonusType,
   DEFAULT_ACHIEVEMENT_BONUSES,
   DEFAULT_FIRST_BONUS_MULTIPLIER,
+  DEFAULT_JOKER_RULE,
   DEFAULT_STREAK_BONUS_MULTIPLIER,
   FirstBonusMultiplier,
   GAME_COVERS_DIR,
   GamePhase,
   Joker,
+  JokerUsageLimitation,
+  JokerUsageScheme,
   MAX_TIME_MULTIPLIER,
   MIN_TIME_MULTIPLIER,
   RoundTimings,
@@ -26,6 +31,7 @@ import {
 import { saveLeaderboard } from '../db.js';
 import { setServerRootDir, setupTempDir } from '../utils/helper.js';
 import { logger } from '../utils/logger.js';
+import { AchievementBonusManager } from './achievementBonus.js';
 import { GameInstance, UserGuess } from './gameInstance.js';
 import { LeaderboardEntry } from './leaderboard.js';
 
@@ -79,6 +85,7 @@ describe('GameInstance - startGame', () => {
       rounds: 5,
       maxGuessTime: 15,
       enabledJokers: new Set([Joker.OBFUSCATION, Joker.MULTIPLE_CHOICE]),
+      jokerRule: DEFAULT_JOKER_RULE,
       firstBonusMultiplier: DEFAULT_FIRST_BONUS_MULTIPLIER,
       timeBonus: TimeBonus.LINEAR,
       streakBonusMultiplier: DEFAULT_STREAK_BONUS_MULTIPLIER,
@@ -103,6 +110,7 @@ describe('GameInstance - startGame', () => {
       rounds: 5,
       maxGuessTime: 15,
       enabledJokers: new Set(),
+      jokerRule: DEFAULT_JOKER_RULE,
       firstBonusMultiplier: DEFAULT_FIRST_BONUS_MULTIPLIER,
       timeBonus: TimeBonus.LINEAR,
       streakBonusMultiplier: DEFAULT_STREAK_BONUS_MULTIPLIER,
@@ -223,6 +231,7 @@ describe('GameInstance - submitResults', () => {
       rounds: 10,
       maxGuessTime: 20, // 20s duration = 20000ms
       enabledJokers: new Set(),
+      jokerRule: DEFAULT_JOKER_RULE,
       firstBonusMultiplier: DEFAULT_FIRST_BONUS_MULTIPLIER,
       timeBonus: TimeBonus.LINEAR,
       streakBonusMultiplier: DEFAULT_STREAK_BONUS_MULTIPLIER,
@@ -435,8 +444,8 @@ describe('GameInstance - submitResults', () => {
 
     // Player 1 used Shield in the current round; Player 2 only used Shield in a previous round; Player 3 had no Shield
     const currentRound = game.state.round;
-    game.usedJokers[PLAYER_1] = { [Joker.SHIELD]: currentRound };
-    game.usedJokers[PLAYER_2] = { [Joker.SHIELD]: currentRound - 1 };
+    game.usedJokers[PLAYER_1] = { [Joker.SHIELD]: [currentRound] };
+    game.usedJokers[PLAYER_2] = { [Joker.SHIELD]: [currentRound - 1] };
 
     game.submitResults({ [PLAYER_1]: 0, [PLAYER_2]: 0, [PLAYER_3]: 0 });
 
@@ -465,6 +474,12 @@ describe('GameInstance - submitResults', () => {
     expect(game.streaks[PLAYER_3]).toBe(0);
     expect(roundResult3.scoreValue).toBe(0);
     expect(roundResult3.awardedBonuses.length).toBe(0);
+
+    // Player 2 and 3 have lost their streaks, Player 1 kept current streak
+    expect(game.currentRoundLostStreaks).toStrictEqual({
+      [PLAYER_2]: 2,
+      [PLAYER_3]: 4,
+    });
   });
 
   it('should not award deactivated bonuses', () => {
@@ -472,6 +487,7 @@ describe('GameInstance - submitResults', () => {
       rounds: 10,
       maxGuessTime: 20,
       enabledJokers: new Set(),
+      jokerRule: DEFAULT_JOKER_RULE,
       timeBonus: null, // no time bonus
       firstBonusMultiplier: 0.0, // no first bonus
       streakBonusMultiplier: 0.0, // no streak bonus,
@@ -511,6 +527,7 @@ describe('GameInstance - submitResults', () => {
       rounds: 10,
       maxGuessTime: 20,
       enabledJokers: new Set(),
+      jokerRule: DEFAULT_JOKER_RULE,
       timeBonus: TimeBonus.EXPONENTIAL,
       firstBonusMultiplier: 0.0, // no first bonus
       streakBonusMultiplier: 0.008 as StreakBonusMultiplier, // tiny streak bonus
@@ -628,6 +645,7 @@ describe('GameInstance - time multiplier edge-cases', () => {
       rounds: 1,
       maxGuessTime: MAX_GUESS_TIME / 1000,
       enabledJokers: new Set(),
+      jokerRule: DEFAULT_JOKER_RULE,
       firstBonusMultiplier: DEFAULT_FIRST_BONUS_MULTIPLIER,
       timeBonus: bonusType,
       streakBonusMultiplier: DEFAULT_STREAK_BONUS_MULTIPLIER,
@@ -697,6 +715,7 @@ describe('GameInstance - timeMultiplier:LINEAR', () => {
     rounds: 1,
     maxGuessTime: MAX_GUESS_TIME / 1000,
     enabledJokers: new Set(),
+    jokerRule: DEFAULT_JOKER_RULE,
     firstBonusMultiplier: FirstBonusMultiplier.OFF,
     timeBonus: TimeBonus.LINEAR,
     streakBonusMultiplier: DEFAULT_STREAK_BONUS_MULTIPLIER,
@@ -725,6 +744,7 @@ describe('GameInstance - timeMultiplier:EXPONENTIAL', () => {
     rounds: 1,
     maxGuessTime: MAX_GUESS_TIME / 1000,
     enabledJokers: new Set(),
+    jokerRule: DEFAULT_JOKER_RULE,
     firstBonusMultiplier: FirstBonusMultiplier.OFF,
     timeBonus: TimeBonus.EXPONENTIAL,
     streakBonusMultiplier: DEFAULT_STREAK_BONUS_MULTIPLIER,
@@ -756,6 +776,7 @@ describe('GameInstance - timeMultiplier:LOGISTIC', () => {
     rounds: 1,
     maxGuessTime: MAX_GUESS_TIME / 1000,
     enabledJokers: new Set(),
+    jokerRule: DEFAULT_JOKER_RULE,
     firstBonusMultiplier: FirstBonusMultiplier.OFF,
     timeBonus: TimeBonus.LOGISTIC,
     streakBonusMultiplier: DEFAULT_STREAK_BONUS_MULTIPLIER,
@@ -787,6 +808,7 @@ describe('GameInstance - timeMultiplier:CONSTANT', () => {
     rounds: 1,
     maxGuessTime: MAX_GUESS_TIME / 1000,
     enabledJokers: new Set(),
+    jokerRule: DEFAULT_JOKER_RULE,
     firstBonusMultiplier: DEFAULT_FIRST_BONUS_MULTIPLIER,
     timeBonus: null, // no time bonus
     streakBonusMultiplier: DEFAULT_STREAK_BONUS_MULTIPLIER,
@@ -822,6 +844,7 @@ describe('GameInstance - advanceRound', () => {
       rounds: 3,
       maxGuessTime: 20,
       enabledJokers: new Set(),
+      jokerRule: DEFAULT_JOKER_RULE,
       firstBonusMultiplier: DEFAULT_FIRST_BONUS_MULTIPLIER,
       timeBonus: TimeBonus.LINEAR,
       streakBonusMultiplier: DEFAULT_STREAK_BONUS_MULTIPLIER,
@@ -865,6 +888,38 @@ describe('GameInstance - advanceRound', () => {
     expect(saveLeaderboard).toHaveBeenCalled();
 
     vi.useRealTimers();
+  });
+
+  it('should update remaining joker budget achievement metric at the final round', () => {
+    game.addUser(PLAYER_1);
+    game.addUser(PLAYER_2);
+    game.settings.jokerRule = {
+      scheme: JokerUsageScheme.BUDGET,
+      usesPerRound: JokerUsageLimitation.SINGLE,
+      budget: 10,
+    };
+    game.usedJokers = {
+      [PLAYER_1]: { [Joker.TRIVIA]: [1, 2] },
+      [PLAYER_2]: { [Joker.TRIVIA]: [1, 2, 3] },
+    };
+
+    const ruleName = 'remainingJokerBudget';
+    game.achievementBonusManager = new AchievementBonusManager([
+      {
+        name: ruleName,
+        metric: AchievementBonusMetric.JOKER_BUDGET,
+        goal: AchievementBonusGoal.HIGHEST,
+        reward: 100,
+      },
+    ]);
+    game.activeAchievementBonuses = [ruleName];
+    game.state.round = 3;
+
+    game.advanceRound();
+
+    const state = game.achievementBonusManager.achievements.get(ruleName);
+    expect(state?.value).toBe(7);
+    expect(state?.userIds).toStrictEqual([PLAYER_1]);
   });
 });
 
@@ -1154,12 +1209,107 @@ describe('GameInstance - canUseJoker', () => {
   it('should allow player to use joker if joker not yet used', () => {
     const allowed = game.canUseJoker(PLAYER_1, Joker.OBFUSCATION);
     expect(allowed).toBe(true);
+    game.markJokerUsed(PLAYER_1, Joker.OBFUSCATION);
+    expect(game.canUseJoker(PLAYER_1, Joker.TRIVIA)).toBe(false);
   });
 
   it('should forbid player to use joker if joker already used', () => {
     game.markJokerUsed(PLAYER_1, Joker.OBFUSCATION);
     const allowed = game.canUseJoker(PLAYER_1, Joker.OBFUSCATION);
     expect(allowed).toBe(false);
+  });
+
+  it('should allow multiple different jokers per round in classic mode when configured', () => {
+    game.settings.jokerRule = {
+      scheme: JokerUsageScheme.CLASSIC,
+      usesPerRound: JokerUsageLimitation.MULTIPLE,
+    };
+
+    expect(game.canUseJoker(PLAYER_1, Joker.OBFUSCATION)).toBe(true);
+    game.markJokerUsed(PLAYER_1, Joker.OBFUSCATION);
+    expect(game.canUseJoker(PLAYER_1, Joker.TRIVIA)).toBe(true);
+    game.markJokerUsed(PLAYER_1, Joker.TRIVIA);
+    expect(game.canUseJoker(PLAYER_1, Joker.OBFUSCATION)).toBe(false);
+  });
+
+  it('should enforce escalating budget costs across rounds', () => {
+    game.settings.jokerRule = {
+      scheme: JokerUsageScheme.BUDGET,
+      usesPerRound: JokerUsageLimitation.SINGLE,
+      budget: 6,
+    };
+
+    // Budget 6
+    game.state.round = 1;
+    expect(game.canUseJoker(PLAYER_1, Joker.OBFUSCATION)).toBe(true);
+    game.markJokerUsed(PLAYER_1, Joker.OBFUSCATION);
+
+    // Budget 5
+    game.state.round += 1;
+    expect(game.canUseJoker(PLAYER_1, Joker.OBFUSCATION)).toBe(true);
+    game.markJokerUsed(PLAYER_1, Joker.OBFUSCATION);
+
+    // Budget 3
+    game.state.round += 1;
+    expect(game.canUseJoker(PLAYER_1, Joker.MULTIPLE_CHOICE)).toBe(true);
+    game.markJokerUsed(PLAYER_1, Joker.MULTIPLE_CHOICE);
+    expect(game.getJokerBudgetStatus(PLAYER_1)).toStrictEqual(
+      expect.objectContaining({
+        remaining: 2,
+        costs: expect.objectContaining({
+          [Joker.OBFUSCATION]: 3,
+          [Joker.MULTIPLE_CHOICE]: 2,
+          [Joker.SPY]: 1,
+        }),
+      })
+    );
+
+    // Budget 2 (Obfuscation costs 3)
+    game.state.round += 1;
+    expect(game.canUseJoker(PLAYER_1, Joker.OBFUSCATION)).toBe(false);
+    expect(game.canUseJoker(PLAYER_1, Joker.SPY)).toBe(true);
+    game.markJokerUsed(PLAYER_1, Joker.SPY);
+
+    // Budget 1
+    game.state.round += 1;
+    expect(game.canUseJoker(PLAYER_1, Joker.GLIMPSE)).toBe(true);
+    game.markJokerUsed(PLAYER_1, Joker.GLIMPSE);
+
+    // Budget 0
+    game.state.round += 1;
+    expect(game.canUseJoker(PLAYER_1, Joker.TRIVIA)).toBe(false);
+
+    // Final Joker Usages
+    expect(game.usedJokers[PLAYER_1]?.[Joker.OBFUSCATION]).toStrictEqual([1, 2]);
+    expect(game.usedJokers[PLAYER_1]?.[Joker.MULTIPLE_CHOICE]).toStrictEqual([3]);
+    expect(game.usedJokers[PLAYER_1]?.[Joker.SPY]).toStrictEqual([4]);
+    expect(game.usedJokers[PLAYER_1]?.[Joker.GLIMPSE]).toStrictEqual([5]);
+  });
+
+  it('should allow multiple joker uses in the same round in budget mode when configured', () => {
+    game.settings.jokerRule = {
+      scheme: JokerUsageScheme.BUDGET,
+      usesPerRound: JokerUsageLimitation.MULTIPLE,
+      budget: 3,
+    };
+
+    // Budget 3
+    expect(game.canUseJoker(PLAYER_1, Joker.OBFUSCATION)).toBe(true);
+    game.markJokerUsed(PLAYER_1, Joker.OBFUSCATION);
+
+    // Cannot use same Joker again in same Round
+    expect(game.canUseJoker(PLAYER_1, Joker.OBFUSCATION)).toBe(false);
+
+    // Budget 2
+    expect(game.canUseJoker(PLAYER_1, Joker.TRIVIA)).toBe(true);
+    game.markJokerUsed(PLAYER_1, Joker.TRIVIA);
+
+    // Budget 1
+    expect(game.canUseJoker(PLAYER_1, Joker.MULTIPLE_CHOICE)).toBe(true);
+    game.markJokerUsed(PLAYER_1, Joker.MULTIPLE_CHOICE);
+
+    // Budget 0
+    expect(game.canUseJoker(PLAYER_1, Joker.SPY)).toBe(false);
   });
 });
 
@@ -1394,6 +1544,7 @@ describe('GameInstance - getGlimpseHint', () => {
       rounds: 3,
       maxGuessTime: 20,
       enabledJokers: new Set([Joker.OBFUSCATION, Joker.MULTIPLE_CHOICE, Joker.GLIMPSE]),
+      jokerRule: DEFAULT_JOKER_RULE,
       firstBonusMultiplier: DEFAULT_FIRST_BONUS_MULTIPLIER,
       timeBonus: TimeBonus.LINEAR,
       streakBonusMultiplier: DEFAULT_STREAK_BONUS_MULTIPLIER,
@@ -1425,6 +1576,7 @@ describe('GameInstance - getGlimpseHint', () => {
       rounds: 3,
       maxGuessTime: 10,
       enabledJokers: new Set([Joker.OBFUSCATION, Joker.MULTIPLE_CHOICE, Joker.GLIMPSE]),
+      jokerRule: DEFAULT_JOKER_RULE,
       firstBonusMultiplier: DEFAULT_FIRST_BONUS_MULTIPLIER,
       timeBonus: TimeBonus.LINEAR,
       streakBonusMultiplier: DEFAULT_STREAK_BONUS_MULTIPLIER,
@@ -1450,6 +1602,7 @@ describe('GameInstance - getGlimpseHint', () => {
       rounds: 3,
       maxGuessTime: 10,
       enabledJokers: new Set([Joker.OBFUSCATION, Joker.MULTIPLE_CHOICE, Joker.GLIMPSE]),
+      jokerRule: DEFAULT_JOKER_RULE,
       firstBonusMultiplier: DEFAULT_FIRST_BONUS_MULTIPLIER,
       timeBonus: TimeBonus.LINEAR,
       streakBonusMultiplier: DEFAULT_STREAK_BONUS_MULTIPLIER,
@@ -1478,6 +1631,7 @@ describe('GameInstance - getGlimpseHint', () => {
       rounds: 3,
       maxGuessTime: 20,
       enabledJokers: new Set([Joker.OBFUSCATION, Joker.MULTIPLE_CHOICE]),
+      jokerRule: DEFAULT_JOKER_RULE,
       firstBonusMultiplier: DEFAULT_FIRST_BONUS_MULTIPLIER,
       timeBonus: TimeBonus.LINEAR,
       streakBonusMultiplier: DEFAULT_STREAK_BONUS_MULTIPLIER,

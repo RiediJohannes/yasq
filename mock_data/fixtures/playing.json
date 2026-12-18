@@ -10,7 +10,16 @@
   "settings": {
     "rounds": 5,
     "maxGuessTime": 60000,
-    "enabledJokers": ["OBFUSCATION", "TRIVIA", "MULTIPLE_CHOICE", "SPY", "SHIELD"]
+    "enabledJokers": ["OBFUSCATION", "TRIVIA", "MULTIPLE_CHOICE", "SPY", "SHIELD"],
+    "jokerRule": {
+      "scheme": "classic",
+      "usesPerRound": "single"
+    }
+  },
+  "usedJokers": {
+    "2": {
+      "OBFUSCATION": [1]
+    }
   },
   "trackInfo": {
     "url": "some url",

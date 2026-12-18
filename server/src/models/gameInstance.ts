@@ -9,6 +9,7 @@ import sharp from 'sharp';
 import type {
   GameSettings,
   GlimpseHint,
+  JokerBudgetStatusDto,
   MultipleChoiceHint,
   ObfuscationHint,
   Playback,
@@ -21,14 +22,18 @@ import type {
   TriviaHint,
 } from '@yasq/shared';
 import {
+  AchievementBonusMetric,
   AchievementBonusMode,
   BASE_POINTS,
   BonusType,
+  DEFAULT_JOKER_RULE,
   EXPONENTIAL_DECAY_INTENSITY,
   GAME_COVERS_DIR,
   GamePhase,
   GLIMPSE_BLUR_INTENSITY,
   Joker,
+  JokerUsageLimitation,
+  JokerUsageScheme,
   MAX_TIME_MULTIPLIER,
   MIN_TIME_MULTIPLIER,
   PointsBonus,
@@ -44,11 +49,7 @@ import { getGameSettings } from '../config/settings.js';
 import { saveLeaderboard } from '../db.js';
 import { getCachedDisplayName, getFilePath, hash } from '../utils/helper.js';
 import { LogCategory, logger } from '../utils/logger.js';
-import {
-  AchievementBonusManager,
-  AchievementBonusMetric,
-  getConfiguredAchievementBonusRules,
-} from './achievementBonus.js';
+import { AchievementBonusManager, getConfiguredAchievementBonusRules } from './achievementBonus.js';
 import { GameStats } from './gameStats.js';
 import { Leaderboard, LeaderboardEntry, RoundResult, RoundSummary } from './leaderboard.js';
 
@@ -69,7 +70,7 @@ export class GameInstance {
   public leaderboard: Leaderboard = new Leaderboard();
   public trackHistory: string[] = [];
   public lastWinnerId: UserId | null = null;
-  public usedJokers: Record<UserId, Partial<Record<Joker, number>>> = {};
+  public usedJokers: Record<UserId, Partial<Record<Joker, number[]>>> = {};
   public streaks: Record<UserId, number> = {};
   public currentRoundLostStreaks: Record<UserId, number> = {};
   public gameStats: GameStats = new GameStats();
@@ -111,6 +112,7 @@ export class GameInstance {
   public setupGame(settings: GameSettings<Iterable<Joker>>): void {
     this.settings = {
       ...settings,
+      jokerRule: settings.jokerRule ?? DEFAULT_JOKER_RULE,
       maxGuessTime: settings.maxGuessTime * 1000,
       enabledJokers: new Set(settings.enabledJokers),
     };
@@ -280,6 +282,11 @@ export class GameInstance {
     }
   }
 
+  private hasShield(userId: UserId): boolean {
+    const shieldUses = this.usedJokers[userId]?.[Joker.SHIELD];
+    return shieldUses?.includes(this.state.round) ?? false;
+  }
+
   public updateStreak(userId: UserId, scoreMultiplier: number): void {
     if (this.streaks[userId] === undefined) {
       this.streaks[userId] = 0;
@@ -288,8 +295,7 @@ export class GameInstance {
     if (scoreMultiplier === 1) {
       this.streaks[userId] += 1;
     } else if (scoreMultiplier === 0) {
-      const hasShield = this.usedJokers[userId]?.[Joker.SHIELD] === this.state.round;
-      if (!hasShield) {
+      if (!this.hasShield(userId)) {
         this.streaks[userId] = 0;
       }
     }
@@ -314,7 +320,7 @@ export class GameInstance {
       const currentStreak = this.streaks[userId] || 0;
 
       // If they had a streak of 2 or higher but failed this round (scoreMultiplier === 0)
-      if (scoreMultiplier === 0 && currentStreak >= 2) {
+      if (scoreMultiplier === 0 && currentStreak >= 2 && !this.hasShield(userId)) {
         lostStreaks[userId] = currentStreak;
       }
     });
@@ -390,6 +396,7 @@ export class GameInstance {
 
     if (this.state.round >= this.settings.rounds) {
       this.state.phase = GamePhase.FINAL_RESULTS;
+      this.updateJokerBudgetMetrics();
       this.applyAchievementBonuses();
       this.leaderboard.sort();
       this.lastWinnerId = this.leaderboard.winnerId;
@@ -536,11 +543,61 @@ export class GameInstance {
       this.usedJokers[userId] = {};
     }
 
-    // Check if joker was used in the past
-    if (jokerType in this.usedJokers[userId]) return false;
+    const rule = this.settings.jokerRule;
+    const jokerUses = this.usedJokers[userId][jokerType];
 
-    // Check if any joker has already been used in this round
-    return !Object.values(this.usedJokers[userId]).includes(this.state.round);
+    if (jokerUses?.includes(this.state.round)) return false;
+    if (rule.scheme === JokerUsageScheme.CLASSIC && jokerUses !== undefined) {
+      return false;
+    }
+
+    if (rule.scheme === JokerUsageScheme.BUDGET) {
+      const spentBudget = Object.values(this.usedJokers[userId]).reduce(
+        (total, uses) => total + (uses.length * (uses.length + 1)) / 2,
+        0
+      );
+      const nextCost = (jokerUses?.length ?? 0) + 1;
+      if (spentBudget + nextCost > rule.budget) return false;
+    }
+
+    if (rule.usesPerRound === JokerUsageLimitation.SINGLE) {
+      return !Object.values(this.usedJokers[userId]).some(uses => uses.includes(this.state.round));
+    }
+
+    return true;
+  }
+
+  public getJokerBudgetStatus(userId: UserId): JokerBudgetStatusDto | null {
+    const rule = this.settings.jokerRule;
+    if (rule.scheme !== JokerUsageScheme.BUDGET) return null;
+
+    const userJokers = this.usedJokers[userId] ?? {};
+    const spentBudget = Object.values(userJokers).reduce(
+      (total, uses) => total + (uses.length * (uses.length + 1)) / 2,
+      0
+    );
+    const costs: Partial<Record<Joker, number>> = {};
+    for (const joker of this.settings.enabledJokers) {
+      costs[joker] = (userJokers[joker]?.length ?? 0) + 1;
+    }
+
+    return {
+      remaining: Math.max(0, rule.budget - spentBudget),
+      costs,
+    };
+  }
+
+  private updateJokerBudgetMetrics(): void {
+    if (this.settings.jokerRule.scheme !== JokerUsageScheme.BUDGET) return;
+
+    this.registeredUsers.forEach(userId => {
+      if (this.isHost(userId)) return;
+
+      const status = this.getJokerBudgetStatus(userId);
+      if (status) {
+        this.achievementBonusManager.updateMetric(userId, AchievementBonusMetric.JOKER_BUDGET, status.remaining);
+      }
+    });
   }
 
   private hashWithGameState(str: string): number {
@@ -660,7 +717,8 @@ export class GameInstance {
       this.usedJokers[userId] = {};
     }
 
-    this.usedJokers[userId][joker] = this.state.round;
+    const previousUses = this.usedJokers[userId][joker];
+    this.usedJokers[userId][joker] = [...(previousUses ?? []), this.state.round];
   }
 
   public pickNewHost(): boolean {

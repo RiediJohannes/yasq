@@ -80,6 +80,7 @@ export enum AchievementBonusMetric {
   SCORE = 'score',
   TIME_BONUS = 'timeBonus',
   STREAK = 'streak',
+  JOKER_BUDGET = 'jokerBudget',
 }
 
 export enum AchievementBonusFilter {
@@ -161,6 +162,29 @@ export interface RandomAchievementBonuses {
 
 export type AchievementBonuses = ManualAchievementBonuses | RandomAchievementBonuses;
 
+export enum JokerUsageScheme {
+  CLASSIC = 'classic',
+  BUDGET = 'budget',
+}
+
+export enum JokerUsageLimitation {
+  SINGLE = 'single',
+  MULTIPLE = 'multiple',
+}
+
+export interface JokerRuleClassic {
+  scheme: JokerUsageScheme.CLASSIC;
+  usesPerRound: JokerUsageLimitation;
+}
+
+export interface JokerRuleBudget {
+  scheme: JokerUsageScheme.BUDGET;
+  usesPerRound: JokerUsageLimitation;
+  budget: number;
+}
+
+export type JokerRule = JokerRuleClassic | JokerRuleBudget;
+
 export enum LogLevel {
   DEBUG = 0,
   INFO = 1,
@@ -214,10 +238,17 @@ export const DEFAULT_ACHIEVEMENT_BONUSES: AchievementBonuses = {
   enabledTypes: DEFAULT_ENABLED_ACHIEVEMENT_TYPES,
 } as const;
 
+export const DefaultJokerBudget = 5;
+export const DEFAULT_JOKER_RULE: JokerRule = {
+  scheme: JokerUsageScheme.CLASSIC,
+  usesPerRound: JokerUsageLimitation.SINGLE,
+} as const;
+
 export const DEFAULT_GAME_SETTINGS = {
   rounds: DEFAULT_ROUNDS,
   maxGuessTime: DEFAULT_MAX_GUESS_TIME,
   enabledJokers: DEFAULT_ENABLED_JOKERS,
+  jokerRule: DEFAULT_JOKER_RULE,
   firstBonusMultiplier: DEFAULT_FIRST_BONUS_MULTIPLIER,
   timeBonus: DEFAULT_TIME_BONUS,
   streakBonusMultiplier: DEFAULT_STREAK_BONUS_MULTIPLIER,

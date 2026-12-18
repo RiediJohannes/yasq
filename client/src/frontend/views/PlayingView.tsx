@@ -3,7 +3,7 @@ import type { JSX } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 
 import { audioPlayer, gameStatus, isMac, participants, useBackend } from '@globals';
-import type { JokerHintDto, Playback, Tag } from '@yasq/shared';
+import type { JokerBudgetStatusDto, JokerHintDto, Playback, Tag } from '@yasq/shared';
 import {
   capitalize,
   getAvatarUrl,
@@ -139,30 +139,24 @@ export const PlayingView = ({ isHost }: { isHost: boolean }): JSX.Element => {
   const setupControllerRef = useRef<AbortController | null>(null);
 
   const jokerError = useSignal<string | null>(null);
-  const activeHint = useSignal<JokerHintDto | null>(null);
-  const availableJokers = useSignal<string[]>([]);
+  const activeHints = useSignal<JokerHintDto[]>([]);
+  const availableJokers = useSignal<Joker[]>([]);
+  const jokerBudgetStatus = useSignal<JokerBudgetStatusDto | null>(null);
   const isSelectingSpyTarget = useSignal(false);
   const activeTrackInfo = useSignal<any>(null);
 
   const hasSubmitted = submittedGuess.value !== null;
 
+  const refreshAvailableJokers = async () => {
+    const data = await backend.getAvailableJokers();
+    availableJokers.value = data.available;
+    jokerBudgetStatus.value = data.budget;
+  };
+
   useEffect(() => {
+    activeHints.value = [];
     if (isHost) return;
-    backend
-      .getAvailableJokers()
-      .then(data => {
-        availableJokers.value = data.available;
-      })
-      .catch(async reason => {
-        try {
-          await backend.logToServer(
-            LogLevel.ERROR,
-            `Failed to fetch available jokers on PlayingView! Reason: ${reason}`
-          );
-        } catch (logError) {
-          console.error('Could not log to server:', logError, reason);
-        }
-      });
+    void refreshAvailableJokers().catch(err => console.error('Failed to load available jokers:', err));
   }, [gameStatus.value.state.round, isHost]);
 
   const handleJokerUsage = async (jokerType: Joker, targetId?: string): Promise<void> => {
@@ -175,12 +169,16 @@ export const PlayingView = ({ isHost }: { isHost: boolean }): JSX.Element => {
       const response = await backend.useJoker(jokerType, targetId);
       const payload = await response.json();
       if (response.status === 200) {
-        activeHint.value = payload;
+        activeHints.value = [...activeHints.value, payload];
       } else {
         jokerError.value = payload.error;
       }
-      availableJokers.value = availableJokers.value.filter(j => j !== jokerType);
       isSelectingSpyTarget.value = false;
+      try {
+        await refreshAvailableJokers();
+      } catch (err) {
+        console.error('Failed to refresh available jokers:', err);
+      }
     } catch (err) {
       console.error('Failed to use joker:', err);
       isSelectingSpyTarget.value = false;
@@ -512,12 +510,21 @@ export const PlayingView = ({ isHost }: { isHost: boolean }): JSX.Element => {
             </div>
           )}
 
-          {activeHint.value && (!hasSubmitted || activeHint.value.type === Joker.SHIELD) && (
+          {activeHints.value.some(hint => !hasSubmitted || hint.type === Joker.SHIELD) && (
             <div
               className="card-container"
               id="hint-container"
             >
-              {renderJokerHint(activeHint.value, submitGuess)}
+              {activeHints.value
+                .filter(hint => !hasSubmitted || hint.type === Joker.SHIELD)
+                .map((hint, index) => (
+                  <div
+                    key={`${hint.type}-${index}`}
+                    className="joker-hint"
+                  >
+                    {renderJokerHint(hint, submitGuess)}
+                  </div>
+                ))}
             </div>
           )}
 
@@ -559,8 +566,21 @@ export const PlayingView = ({ isHost }: { isHost: boolean }): JSX.Element => {
                 <button
                   type="submit"
                   id="btn-submit"
+                  aria-label="Submit Guess"
                 >
-                  Submit Guess
+                  <span className="submit-button-label">Submit Guess</span>
+                  <svg
+                    className="submit-button-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
                 </button>
               </form>
             ) : (
@@ -581,59 +601,82 @@ export const PlayingView = ({ isHost }: { isHost: boolean }): JSX.Element => {
               </>
             )}
 
-            <div className="joker-list">
-              {ALL_JOKER_ICONS
-                // Only show jokers that were enabled by the host during setup
-                .filter(Icon => gameStatus.value.settings.enabledJokers.includes(Icon.jokerType))
-                .map((Icon, index) => {
-                  const type = Icon.jokerType;
-                  const isAvailable = availableJokers.value.includes(type);
-                  const hasUsedJokerThisRound = activeHint.value !== null;
-                  const blockedBySubmission = type !== Joker.SHIELD && hasSubmitted;
-                  const isDisabled = !isAvailable || hasUsedJokerThisRound || blockedBySubmission;
+            <div className="joker-controls">
+              <div className="joker-controls-header">
+                <span className="joker-controls-title">Jokers</span>
+                {jokerBudgetStatus.value && (
+                  <span
+                    className="joker-budget-remaining"
+                    aria-live="polite"
+                  >
+                    {jokerBudgetStatus.value.remaining} pts left
+                  </span>
+                )}
+              </div>
 
-                  // Format name: MULTIPLE_CHOICE -> Multiple Choice
-                  const jokerName = capitalize(Icon.jokerType);
+              <div className="joker-list">
+                {ALL_JOKER_ICONS
+                  // Only show jokers that were enabled by the host during setup
+                  .filter(Icon => gameStatus.value.settings.enabledJokers.includes(Icon.jokerType))
+                  .map((Icon, index) => {
+                    const type = Icon.jokerType;
+                    const isAvailable = availableJokers.value.includes(type);
+                    const blockedBySubmission = type !== Joker.SHIELD && hasSubmitted;
+                    const isDisabled = !isAvailable || blockedBySubmission;
+                    const jokerCost = jokerBudgetStatus.value?.costs[type];
 
-                  // Construct the tooltip text
-                  const tooltipText = isAvailable ? jokerName : `${jokerName} (Already Used)`;
+                    // Format name: MULTIPLE_CHOICE -> Multiple Choice
+                    const jokerName = capitalize(Icon.jokerType);
 
-                  useKeyboardShortcut(
-                    {
-                      key: (index + 1).toString(),
-                      altKey: !isMac,
-                      metaKey: isMac,
-                    },
-                    () => {
-                      if (!isDisabled) {
-                        void handleJokerUsage(type);
+                    // Construct the tooltip text
+                    const tooltipText = isAvailable ? jokerName : `${jokerName} (Already Used)`;
+
+                    useKeyboardShortcut(
+                      {
+                        key: (index + 1).toString(),
+                        altKey: !isMac,
+                        metaKey: isMac,
+                      },
+                      () => {
+                        if (!isDisabled) {
+                          void handleJokerUsage(type);
+                        }
                       }
-                    }
-                  );
+                    );
 
-                  return (
-                    <div
-                      key={type}
-                      className="joker-btn-wrapper"
-                    >
-                      <WithTooltip text={tooltipText}>
-                        <button
-                          type="button"
-                          id={`btn-joker-${type.toLowerCase().replace(/_/g, '-')}`}
-                          className="joker-icon-btn"
-                          onClick={() => handleJokerUsage(type)}
-                          disabled={isDisabled}
-                        >
-                          <Icon />
-                        </button>
-                      </WithTooltip>
+                    return (
+                      <div
+                        key={type}
+                        className="joker-btn-wrapper"
+                      >
+                        <WithTooltip text={tooltipText}>
+                          <button
+                            type="button"
+                            className="joker-icon-btn"
+                            id={`btn-joker-${type.toLowerCase().replace(/_/g, '-')}`}
+                            onClick={() => handleJokerUsage(type)}
+                            disabled={isDisabled}
+                          >
+                            <Icon />
+                          </button>
+                        </WithTooltip>
 
-                      <span className="shortcut-badge">
-                        <kbd>{getActionKeyLabel(isMac)}</kbd>+<kbd>{index + 1}</kbd>
-                      </span>
-                    </div>
-                  );
-                })}
+                        {jokerCost !== undefined && (
+                          <span
+                            className="joker-cost-badge"
+                            aria-label={`Next use costs ${jokerCost} joker point${jokerCost === 1 ? '' : 's'}`}
+                          >
+                            {jokerCost}
+                          </span>
+                        )}
+
+                        <span className="shortcut-badge">
+                          <kbd>{getActionKeyLabel(isMac)}</kbd>+<kbd>{index + 1}</kbd>
+                        </span>
+                      </div>
+                    );
+                  })}
+              </div>
             </div>
           </div>
         </div>

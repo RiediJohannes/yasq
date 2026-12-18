@@ -12,6 +12,8 @@ import {
   DEFAULT_GAME_SETTINGS,
   FirstBonusMultiplier,
   Joker,
+  JokerUsageLimitation,
+  JokerUsageScheme,
   StreakBonusMultiplier,
   TimeBonus,
 } from '@yasq/shared';
@@ -71,6 +73,7 @@ describe('settings', () => {
       expect(settings.rounds).toBe(DEFAULT_GAME_SETTINGS.rounds);
       expect(settings.maxGuessTime).toBe(DEFAULT_GAME_SETTINGS.maxGuessTime);
       expect(settings.firstBonusMultiplier).toBe(DEFAULT_GAME_SETTINGS.firstBonusMultiplier);
+      expect(settings.jokerRule).toStrictEqual(DEFAULT_GAME_SETTINGS.jokerRule);
       expect(settings.timeBonus).toBe(DEFAULT_GAME_SETTINGS.timeBonus);
       expect(settings.streakBonusMultiplier).toBe(DEFAULT_GAME_SETTINGS.streakBonusMultiplier);
       expect(settings.achievementBonuses).toStrictEqual(DEFAULT_GAME_SETTINGS.achievementBonuses);
@@ -248,6 +251,11 @@ describe('settings', () => {
           rounds: 8,
           maxGuessTime: 45,
           enabledJokers: [Joker.OBFUSCATION, Joker.SPY],
+          jokerRule: {
+            scheme: JokerUsageScheme.BUDGET,
+            usesPerRound: JokerUsageLimitation.MULTIPLE,
+            budget: 8,
+          },
           firstBonusMultiplier: FirstBonusMultiplier.SMALL,
           timeBonus: TimeBonus.LOGISTIC,
           streakBonusMultiplier: StreakBonusMultiplier.LARGE,
@@ -266,6 +274,11 @@ describe('settings', () => {
           rounds: 8,
           maxGuessTime: 45_000, // guess time was converted from seconds to milliseconds
           enabledJokers: new Set([Joker.OBFUSCATION, Joker.SPY]),
+          jokerRule: {
+            scheme: JokerUsageScheme.BUDGET,
+            usesPerRound: JokerUsageLimitation.MULTIPLE,
+            budget: 8,
+          },
           firstBonusMultiplier: FirstBonusMultiplier.SMALL,
           timeBonus: TimeBonus.LOGISTIC,
           streakBonusMultiplier: StreakBonusMultiplier.LARGE,
@@ -291,6 +304,7 @@ describe('settings', () => {
         expect(result.rounds).toBe(12);
         expect(result.maxGuessTime).toBe(DEFAULT_GAME_SETTINGS.maxGuessTime);
         expect(result.enabledJokers).toStrictEqual(new Set(DEFAULT_GAME_SETTINGS.enabledJokers));
+        expect(result.jokerRule).toStrictEqual(DEFAULT_GAME_SETTINGS.jokerRule);
         expect(result.firstBonusMultiplier).toBe(DEFAULT_GAME_SETTINGS.firstBonusMultiplier);
         expect(result.timeBonus).toBe(DEFAULT_GAME_SETTINGS.timeBonus);
         expect(result.streakBonusMultiplier).toBe(DEFAULT_GAME_SETTINGS.streakBonusMultiplier);

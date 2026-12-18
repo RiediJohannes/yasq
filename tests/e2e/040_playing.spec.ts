@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 
-import { RoundTimings } from '@yasq/shared';
+import { Joker, JokerUsageLimitation, JokerUsageScheme, RoundTimings } from '@yasq/shared';
 
 import sessionData from '../../mock_data/fixtures/playing.json';
 import { formatViolations, highlightAccessibilityViolations } from '../utils/accessibility.js';
@@ -257,6 +257,45 @@ test.describe('Player UI', () => {
       // Verify UI change
       await expect(playingPage.hintContainer).toBeVisible();
       await expect(playingPage.hintContainer).toContainText(/shield activated/i);
+    });
+
+    test('should be able to use multiple jokers per round if activated', async ({ playingPage, session, page }) => {
+      await session.api.patchSettings({
+        jokerRule: {
+          scheme: JokerUsageScheme.CLASSIC,
+          usesPerRound: JokerUsageLimitation.MULTIPLE,
+        },
+      });
+      await page.reload();
+      await playingPage.waitForLoaded();
+
+      await playingPage.jokerTriviaBtn.click();
+      await expect(playingPage.jokerMcBtn).toBeEnabled();
+
+      await playingPage.jokerMcBtn.click();
+      await expect(playingPage.jokerMcBtn).toBeDisabled();
+      await expect(playingPage.choiceButtons).toHaveCount(4);
+    });
+
+    test('should correctly use budget points if using budget joker scheme', async ({ playingPage, session, page }) => {
+      await session.api.patchSettings({
+        jokerRule: {
+          scheme: JokerUsageScheme.BUDGET,
+          usesPerRound: JokerUsageLimitation.MULTIPLE,
+          budget: 6,
+        },
+      });
+      await page.reload();
+      await playingPage.waitForLoaded();
+
+      const triviaCostBadge = playingPage.getJokerCostBadge(Joker.TRIVIA);
+
+      await expect(playingPage.jokerBudgetText).toContainText('6');
+      await expect(triviaCostBadge).toHaveText('1');
+      await playingPage.jokerTriviaBtn.click();
+      await expect(triviaCostBadge).toHaveText('2');
+      await expect(playingPage.jokerTriviaBtn).toBeDisabled();
+      await expect(playingPage.jokerBudgetText).toContainText('5');
     });
 
     test('should not have any automatically detectable accessibility issues', async ({

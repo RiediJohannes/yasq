@@ -10,16 +10,7 @@ import {
 import { getAppSettings } from '../config/settings.js';
 import type { UserRoundResult } from './leaderboard.js';
 
-export {
-  AchievementBonusAggregate,
-  AchievementBonusFilter,
-  AchievementBonusGoal,
-  AchievementBonusMetric,
-} from '@yasq/shared';
-
-export type AchievementRule = AchievementBonusRule;
-
-export function getConfiguredAchievementBonusRules(): AchievementRule[] {
+export function getConfiguredAchievementBonusRules(): AchievementBonusRule[] {
   const configuredRules = getAppSettings().achievementBonuses;
   return configuredRules ?? DEFAULT_ACHIEVEMENT_BONUS_RULES;
 }
@@ -33,7 +24,7 @@ interface UserAccumulator {
 }
 
 export interface AchievementState {
-  rule: AchievementRule;
+  rule: AchievementBonusRule;
   userIds: string[];
   value: number | null;
   userValues: Map<string, UserAccumulator | number>; // Holds user states right inside the achievement
@@ -44,7 +35,7 @@ export class AchievementBonusManager {
   // One single map containing all achievement definitions and their current state
   public achievements: Map<string, AchievementState> = new Map();
 
-  constructor(rules: AchievementRule[]) {
+  constructor(rules: AchievementBonusRule[]) {
     for (const rule of rules) {
       this.achievements.set(rule.name, {
         rule,

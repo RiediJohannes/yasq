@@ -179,7 +179,8 @@ export const attachCommonRoutes = (
 
     res.send({
       available,
-      used: Object.keys(game.usedJokers[userId] || []),
+      used: Object.keys(game.usedJokers[userId] || []) as Joker[],
+      budget: game.getJokerBudgetStatus(userId),
     });
   });
 

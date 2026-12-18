@@ -141,6 +141,12 @@ export const HowToPlay = ({ isHost }: { isHost: boolean }): JSX.Element => {
                   );
                 })}
               </ul>
+              <p>
+                Joker usage follows the host's rules. In <strong>Classic</strong> mode, each joker can be used once. In{' '}
+                <strong>Budget</strong> mode, each player has a point budget and each joker costs 1 point the first
+                time, 2 points the second time, and so on. The host can also allow either one joker per round or
+                multiple different jokers per round.
+              </p>
             </div>
           </div>
 
@@ -206,6 +212,24 @@ export const HowToPlay = ({ isHost }: { isHost: boolean }): JSX.Element => {
               </ul>
               <p>You can also fine-tune the rules by opening the Advanced Settings:</p>
               <ul>
+                <li>
+                  <div>
+                    <strong>Joker Usage Scheme</strong>
+                    <span>
+                      Classic mode allows each joker to be used once. Budget mode allows repeated uses, with each joker
+                      costing 1 point the first time, 2 points the second time, and so on. The amount of joker budget
+                      points can be set manually, when choosing this mode.
+                    </span>
+                  </div>
+                </li>
+                <li>
+                  <div>
+                    <strong>Joker Uses Per Round</strong>
+                    <span>
+                      Choose whether players may use one joker per round or multiple different jokers per round.
+                    </span>
+                  </div>
+                </li>
                 <li>
                   <div>
                     <strong>Time Bonus</strong>

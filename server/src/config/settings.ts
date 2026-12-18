@@ -13,8 +13,11 @@ import {
   DEFAULT_APP_SETTINGS,
   DEFAULT_GAME_SETTINGS,
   DEFAULT_SETTINGS,
+  DefaultJokerBudget,
   FirstBonusMultiplier,
   Joker,
+  JokerUsageLimitation,
+  JokerUsageScheme,
   StreakBonusMultiplier,
   TimeBonus,
 } from '@yasq/shared';
@@ -37,6 +40,7 @@ export function loadSettingsConfig(configPath: string): void {
   userDefinedGameSettings = {
     ...settings.gameSettings,
     enabledJokers: new Set(settings.gameSettings.enabledJokers),
+    jokerRule: settings.gameSettings.jokerRule,
   };
 
   userDefinedAppSettings = settings.appSettings;
@@ -97,6 +101,19 @@ namespace Schemas {
     enabledJokers: z
       .array(z.enum(Joker))
       .catch(fallbackWithWarning('enabledJokers', DEFAULT_GAME_SETTINGS.enabledJokers)),
+    jokerRule: z
+      .discriminatedUnion('scheme', [
+        z.object({
+          scheme: z.literal(JokerUsageScheme.CLASSIC),
+          usesPerRound: z.enum(JokerUsageLimitation),
+        }),
+        z.object({
+          scheme: z.literal(JokerUsageScheme.BUDGET),
+          usesPerRound: z.enum(JokerUsageLimitation),
+          budget: z.number().int().nonnegative().default(DefaultJokerBudget),
+        }),
+      ])
+      .catch(fallbackWithWarning('jokerRule', DEFAULT_GAME_SETTINGS.jokerRule)),
     firstBonusMultiplier: z
       .enum(FirstBonusMultiplier)
       .catch(fallbackWithWarning('firstBonusMultiplier', DEFAULT_GAME_SETTINGS.firstBonusMultiplier)),

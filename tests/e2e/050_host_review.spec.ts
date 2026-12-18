@@ -25,7 +25,7 @@ test.describe('Host UI', () => {
 
     // Verify host view elements
     await expect(hostReviewPage.guessList).toBeVisible();
-    await expect(hostReviewPage.resultsTitle).toContainText('Results');
+    await expect(hostReviewPage.resultsTitle).toContainText('Correct Answer');
     await expect(hostReviewPage.resultsTrackName).toHaveText(/Game A/i);
 
     // Verify guesses correctly displayed

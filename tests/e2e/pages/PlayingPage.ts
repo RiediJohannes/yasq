@@ -1,5 +1,7 @@
 import type { JSHandle, Locator, Page } from '@playwright/test';
 
+import type { Joker } from '@yasq/shared';
+
 import { BasePage } from './BasePage';
 
 type CountdownRecorder = { records: string[]; stop: () => void };
@@ -14,6 +16,7 @@ export class PlayingPage extends BasePage {
   readonly countdownOverlay: Locator;
   readonly countdownText: Locator;
   readonly countdownNumber: Locator;
+  readonly jokerBudgetText: Locator;
   readonly jokerObfuscationBtn: Locator;
   readonly jokerTriviaBtn: Locator;
   readonly jokerMcBtn: Locator;
@@ -47,6 +50,7 @@ export class PlayingPage extends BasePage {
     this.countdownOverlay = this.content.locator('#countdown-overlay');
     this.countdownText = this.content.locator('#countdown-text');
     this.countdownNumber = this.content.locator('#countdown-number');
+    this.jokerBudgetText = this.content.locator('.joker-budget-remaining');
     this.jokerObfuscationBtn = this.content.locator('#btn-joker-obfuscation');
     this.jokerTriviaBtn = this.content.locator('#btn-joker-trivia');
     this.jokerMcBtn = this.content.locator('#btn-joker-multiple-choice');
@@ -73,6 +77,11 @@ export class PlayingPage extends BasePage {
 
   getSpyPlayerButton(username: string): Locator {
     return this.spyOverlay.locator('button').filter({ hasText: username });
+  }
+
+  getJokerCostBadge(jokerType: Joker): Locator {
+    const jokerId = jokerType.toLowerCase().replace(/_/g, '-');
+    return this.content.locator(`#btn-joker-${jokerId}`).locator('..').locator('.joker-cost-badge');
   }
 
   /** Observe and record distinct values shown in #countdown-number. */

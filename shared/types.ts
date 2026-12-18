@@ -9,6 +9,7 @@ import type {
   FirstBonusMultiplier,
   GamePhase,
   Joker,
+  JokerRule,
   StreakBonusMultiplier,
   TimeBonus,
 } from './index.js';
@@ -16,6 +17,7 @@ import {
   DEFAULT_ACHIEVEMENT_BONUSES,
   DEFAULT_ENABLED_JOKERS,
   DEFAULT_FIRST_BONUS_MULTIPLIER,
+  DEFAULT_JOKER_RULE,
   DEFAULT_MAX_GUESS_TIME,
   DEFAULT_ROUNDS,
   DEFAULT_STREAK_BONUS_MULTIPLIER,
@@ -58,6 +60,7 @@ export class GameSettings<T extends Iterable<Joker>> {
   public rounds: number;
   public maxGuessTime: number;
   public enabledJokers: T;
+  public jokerRule: JokerRule;
   public firstBonusMultiplier: FirstBonusMultiplier;
   public timeBonus: TimeBonus | null;
   public streakBonusMultiplier: StreakBonusMultiplier;
@@ -67,6 +70,7 @@ export class GameSettings<T extends Iterable<Joker>> {
     this.rounds = options.rounds ?? DEFAULT_ROUNDS;
     this.maxGuessTime = options.maxGuessTime ?? DEFAULT_MAX_GUESS_TIME;
     this.enabledJokers = options.enabledJokers as T;
+    this.jokerRule = options.jokerRule ?? DEFAULT_JOKER_RULE;
     this.firstBonusMultiplier = options.firstBonusMultiplier ?? DEFAULT_FIRST_BONUS_MULTIPLIER;
     this.timeBonus = options.timeBonus !== undefined ? options.timeBonus : DEFAULT_TIME_BONUS;
     this.streakBonusMultiplier = options.streakBonusMultiplier ?? DEFAULT_STREAK_BONUS_MULTIPLIER;

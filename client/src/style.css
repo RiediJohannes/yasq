@@ -41,6 +41,7 @@
   background-color: var(--bg-main);
 
   --sidebar-width: 350px;
+  --card-width: 600px;
   --space-tiny: 5px;
   --space-small: 10px;
   --space-medium: 15px;
@@ -260,13 +261,18 @@ img {
   flex-flow: column;
   gap: var(--space-large);
   width: 100%;
-  max-width: 500px;
+  max-width: var(--card-width);
   margin: 0 auto 20px;
   padding: var(--space-large);
   background: var(--bg-sidebar-card);
   border-radius: var(--border-radius-medium);
   box-sizing: border-box;
   color: var(--text-main);
+}
+
+#hint-container > .joker-hint + .joker-hint {
+  padding-top: var(--space-large);
+  border-top: 1px solid var(--border-muted);
 }
 
 fieldset.inputs-group {
@@ -1134,6 +1140,26 @@ input[type='radio']:checked + .radio-btn-label {
   gap: var(--space-small);
 }
 
+#game-guesser-ui {
+  width: inherit;
+}
+
+.game-guesser-form {
+  width: 100%;
+  min-width: 0;
+}
+
+.game-guesser-form input {
+  flex: 1;
+  min-width: 0;
+}
+
+.submit-button-icon {
+  display: none;
+  width: 1.25em;
+  height: 1.25em;
+}
+
 .controls {
   width: auto;
   max-width: none;
@@ -1561,8 +1587,59 @@ input[type='radio']:checked + .radio-btn-label {
 
 .joker-list {
   display: flex;
+  flex-flow: wrap;
   justify-content: center;
   gap: 16px;
+}
+
+.joker-controls {
+  margin-top: var(--space-medium);
+}
+
+.joker-controls-header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-small);
+  margin-bottom: var(--space-small);
+}
+
+.joker-controls-title {
+  font-weight: 600;
+}
+
+.joker-budget-remaining {
+  padding: 2px 8px;
+  border: 1px solid var(--border-muted);
+  border-radius: 999px;
+  background-color: var(--bg-input);
+  color: var(--text-main);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.joker-btn-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-small);
+}
+
+.joker-cost-badge {
+  position: absolute;
+  top: -0.4rem;
+  right: -0.4rem;
+  z-index: 1;
+  padding: 2px 5px;
+  border: 1px solid var(--border-muted);
+  border-radius: 999px;
+  background-color: var(--bg-input);
+  color: var(--text-main);
+  font-size: 0.7rem;
+  font-weight: bold;
+  line-height: 1.2;
+  pointer-events: none;
 }
 
 .shortcut-badge-btn-wrapper {
@@ -1718,7 +1795,10 @@ kbd {
 }
 
 #guess-list {
-  max-width: 1000px;
+  display: flex;
+  flex-flow: column;
+  gap: var(--space-small);
+  max-width: var(--card-width);
   width: 100%;
   margin-bottom: var(--space-large);
 }
@@ -1726,7 +1806,6 @@ kbd {
 .guess-item {
   background: var(--bg-sidebar-card);
   padding: var(--space-small);
-  margin-bottom: 8px;
   border-radius: var(--border-radius-medium);
   display: flex;
   flex-direction: column;
@@ -2006,7 +2085,7 @@ kbd {
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 500px;
+  max-width: var(--card-width);
   margin-bottom: 20px;
   isolation: isolate;
 }
@@ -2263,7 +2342,7 @@ kbd {
 
 .game-stats {
   width: 100%;
-  max-width: 500px;
+  max-width: var(--card-width);
   border-radius: var(--border-radius-medium);
   margin: auto auto var(--space-large);
   background: var(--bg-dark);
@@ -3506,11 +3585,27 @@ kbd {
     display: none !important;
   }
 
-  .card-container,
   .track-picker-container {
     width: 100%;
     box-sizing: border-box;
     max-width: none;
+  }
+
+  .game-guesser-form button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.6em;
+  }
+
+  .submit-button-label {
+    display: none;
+  }
+
+  .submit-button-icon {
+    display: block;
   }
 
   .obfuscated-text {

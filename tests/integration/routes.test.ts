@@ -13,6 +13,8 @@ import {
   GamePhase,
   INT32_MAX_VALUE,
   Joker,
+  JokerUsageLimitation,
+  JokerUsageScheme,
   LogLevel,
   RoundTimings,
   StreakBonusMultiplier,
@@ -174,6 +176,10 @@ describe('setupGame', () => {
         mode: AchievementBonusMode.MANUAL,
         enabledTypes: [AchievementBonusType.FASTEST_CORRECT_GUESS, AchievementBonusType.MOST_PARTIALLY_CORRECT_GUESSES],
       },
+      jokerRule: {
+        scheme: JokerUsageScheme.CLASSIC,
+        usesPerRound: JokerUsageLimitation.SINGLE,
+      },
     });
     const body = await response.json();
 
@@ -190,6 +196,10 @@ describe('setupGame', () => {
       timeBonus: TimeBonus.LINEAR,
       streakBonusMultiplier: StreakBonusMultiplier.OFF,
       achievementBonuses: null,
+      jokerRule: {
+        scheme: JokerUsageScheme.CLASSIC,
+        usesPerRound: JokerUsageLimitation.SINGLE,
+      },
     });
     const body = await response.json();
 
@@ -207,6 +217,10 @@ describe('setupGame', () => {
       timeBonus: TimeBonus.LINEAR,
       streakBonusMultiplier: StreakBonusMultiplier.OFF,
       achievementBonuses: null,
+      jokerRule: {
+        scheme: JokerUsageScheme.CLASSIC,
+        usesPerRound: JokerUsageLimitation.SINGLE,
+      },
     });
     const body = await response.json();
 
@@ -225,6 +239,10 @@ describe('setupGame', () => {
       timeBonus: TimeBonus.LINEAR,
       streakBonusMultiplier: StreakBonusMultiplier.OFF,
       achievementBonuses: null,
+      jokerRule: {
+        scheme: JokerUsageScheme.CLASSIC,
+        usesPerRound: JokerUsageLimitation.SINGLE,
+      },
     });
     const body = await response.json();
 

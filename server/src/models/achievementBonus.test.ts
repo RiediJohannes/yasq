@@ -1,15 +1,14 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import type { TrackInfo } from '@yasq/shared';
-
-import type { AchievementRule } from './achievementBonus.js';
+import type { AchievementBonusRule, TrackInfo } from '@yasq/shared';
 import {
   AchievementBonusAggregate,
   AchievementBonusFilter,
   AchievementBonusGoal,
-  AchievementBonusManager,
   AchievementBonusMetric,
-} from './achievementBonus.js';
+} from '@yasq/shared';
+
+import { AchievementBonusManager } from './achievementBonus.js';
 import type { UserRoundResult } from './leaderboard.js';
 
 const SAMPLE_TRACK = {
@@ -28,7 +27,7 @@ const SAMPLE_TRACK = {
 } satisfies TrackInfo;
 
 describe('AchievementBonusManager', () => {
-  let rules: AchievementRule[];
+  let rules: AchievementBonusRule[];
   let achievements: AchievementBonusManager;
   let mockTrackInfo: TrackInfo;
 

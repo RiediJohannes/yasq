@@ -10,6 +10,8 @@ import {
   DEFAULT_TIME_BONUS,
   GamePhase,
   Joker,
+  JokerUsageLimitation,
+  JokerUsageScheme,
 } from '@yasq/shared';
 
 import { formatViolations, highlightAccessibilityViolations } from '../utils/accessibility.js';
@@ -141,6 +143,20 @@ test.describe('Host UI', () => {
 
     // Open advanced settings
     await page.keyboard.press('Enter');
+
+    // Joker rule settings
+    await setupPage.setJokerUsageScheme(JokerUsageScheme.BUDGET);
+    await expect(setupPage.jokerBudgetInput).toBeVisible();
+
+    await page.keyboard.press('Tab');
+    await expect(setupPage.jokerBudgetInput).toBeFocused();
+    await page.keyboard.press('Control+A');
+    await page.keyboard.type('7');
+    await expect(setupPage.jokerBudgetInput).toHaveValue('7');
+
+    await setupPage.setJokerUsesPerRound(JokerUsageLimitation.MULTIPLE);
+    await expect(setupPage.jokerUsesPerRoundSelect).toBeFocused();
+    await expect(setupPage.jokerUsesPerRoundSelect).toHaveValue(JokerUsageLimitation.MULTIPLE);
 
     // Time bonus select
     await page.keyboard.press('Tab');
